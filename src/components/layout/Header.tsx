@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, Bell, BookOpen, Flame, X, Loader2, ChevronRight, WifiOff, RefreshCw, AlertCircle } from 'lucide-react';
+import { Search, Bell, BookOpen, Flame, X, Loader2, ChevronRight, WifiOff, RefreshCw, AlertCircle, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { getUserAvatar } from '../../utils/avatar';
 import { VibeTriggerButton } from '../theme/VibeTriggerButton';
@@ -16,6 +16,8 @@ interface HeaderProps {
   onSelectBookForTimer?: (title: string, author: string, cover?: string) => void;
   onShareBook?: (book: { title: string; author: string; coverImageUrl?: string }) => void;
   onViewBookDetails?: (book: SuggestedBook) => void;
+  isSidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({ 
@@ -28,6 +30,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectBookForTimer,
   onShareBook,
   onViewBookDetails,
+  isSidebarCollapsed = false,
+  onToggleSidebar,
 }) => {
   const { user, isAuthenticated, isGuest } = useAuthStore();
   const [searchVal, setSearchVal] = useState('');
@@ -427,7 +431,25 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-vibe-border bg-vibe-card/95 backdrop-blur-md">
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-14 sm:h-15 gap-2 sm:gap-4">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-14 sm:h-15 gap-2 sm:gap-3.5">
+
+        {/* Top-Left Corner Sidebar Collapse / Maximize Toggle */}
+        {onToggleSidebar && (
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            aria-label={isSidebarCollapsed ? 'Expand sidebar menu' : 'Minimize sidebar to icons'}
+            aria-expanded={!isSidebarCollapsed}
+            title={isSidebarCollapsed ? 'Maximize sidebar' : 'Minimize sidebar to icons'}
+            className="hidden md:flex w-9 h-9 items-center justify-center rounded-xl border border-vibe-border/80 bg-vibe-card hover:bg-vibe-card-subtle hover:border-vibe-accent/40 text-vibe-ink-secondary hover:text-vibe-ink transition-all active:scale-95 flex-shrink-0 cursor-pointer shadow-2xs"
+          >
+            {isSidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4 text-vibe-accent" strokeWidth={1.8} />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" strokeWidth={1.8} />
+            )}
+          </button>
+        )}
 
         {/* Brand / Logo */}
         <button

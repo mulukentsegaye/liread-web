@@ -79,6 +79,25 @@ export const App: React.FC = () => {
   const [exploreSearchQuery, setExploreSearchQuery] = useState('');
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
   const [isGuestBannerDismissed, setIsGuestBannerDismissed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const saved = localStorage.getItem('liread_sidebar_collapsed');
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+    } catch {}
+    return window.innerWidth < 1024;
+  });
+
+  const handleToggleSidebar = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('liread_sidebar_collapsed', String(next));
+      } catch {}
+      return next;
+    });
+  };
   const [preSelectedBook, setPreSelectedBook] = useState<{
     title: string;
     author: string;
@@ -593,6 +612,8 @@ export const App: React.FC = () => {
         onSelectBookForTimer={handleSelectBookForTimer}
         onShareBook={(book) => handleOpenCreateModal(book)}
         onViewBookDetails={handleViewBookDetails}
+        isSidebarCollapsed={isSidebarCollapsed}
+        onToggleSidebar={handleToggleSidebar}
       />
 
       <div 
@@ -606,6 +627,7 @@ export const App: React.FC = () => {
           onTabChange={handleTabChange}
           onGoToLanding={handleGoToLanding}
           onGoToLogin={() => openAuthModal('signin')}
+          collapsed={isSidebarCollapsed}
         />
 
         <main
@@ -617,10 +639,12 @@ export const App: React.FC = () => {
           }`}
         >
 
-          <TabletSummaryBar
-            onViewLeaderboard={() => handleTabChange('sanctuary')}
-            onAdjustGoal={handleAdjustGoal}
-          />
+          {activeTab !== 'book_details' && (
+            <TabletSummaryBar
+              onViewLeaderboard={() => handleTabChange('sanctuary')}
+              onAdjustGoal={handleAdjustGoal}
+            />
+          )}
 
           <div key={activeTab} className="tab-content-enter">
             {activeTab === 'feed' && (
@@ -654,6 +678,7 @@ export const App: React.FC = () => {
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
                   handleViewBookDetails({ title, author, coverImageUrl: cover })
                 }
+                onOpenBookshelf={() => handleTabChange('bookshelf')}
                 onViewUserProfile={handleViewUserProfile}
               />
             )}
@@ -707,11 +732,13 @@ export const App: React.FC = () => {
           </div>
         </main>
 
-        <SidebarRight
-          onViewLeaderboard={() => handleTabChange('sanctuary')}
-          onAdjustGoal={handleAdjustGoal}
-          onViewUserProfile={handleViewUserProfile}
-        />
+        {activeTab !== 'book_details' && (
+          <SidebarRight
+            onViewLeaderboard={() => handleTabChange('sanctuary')}
+            onAdjustGoal={handleAdjustGoal}
+            onViewUserProfile={handleViewUserProfile}
+          />
+        )}
 
       </div>
 

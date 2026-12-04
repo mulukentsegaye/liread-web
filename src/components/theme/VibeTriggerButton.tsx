@@ -4,40 +4,55 @@ import { useTheme } from '../../context/ThemeContext';
 
 interface VibeTriggerButtonProps {
   variant?: 'header' | 'sidebar' | 'compact';
+  collapsed?: boolean;
   className?: string;
 }
 
 export const VibeTriggerButton: React.FC<VibeTriggerButtonProps> = ({ 
   variant = 'header',
+  collapsed,
   className = ''
 }) => {
   const { isDark, toggleTheme } = useTheme();
 
   if (variant === 'sidebar') {
+    const isCollapsed = collapsed === true;
+    const useResponsiveFallback = collapsed === undefined;
+
     return (
       <button
         type="button"
         onClick={toggleTheme}
         title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        className={`w-full min-h-[44px] flex items-center justify-center lg:justify-between px-3 lg:px-4 py-2.5 rounded-xl text-sm transition-all text-vibe-ink-secondary hover:bg-vibe-card-subtle hover:text-vibe-ink group ${className}`}
+        className={`h-9 flex items-center text-[13px] rounded-lg transition-all text-vibe-ink-muted hover:bg-vibe-ink/[0.04] hover:text-vibe-ink group cursor-pointer ${
+          isCollapsed
+            ? 'w-10 mx-auto justify-center px-0'
+            : useResponsiveFallback
+            ? 'w-full justify-center lg:justify-between px-3'
+            : 'w-full justify-between px-3'
+        } ${className}`}
       >
-        <div className="flex items-center gap-3.5">
-          <div className="relative flex items-center justify-center w-5 h-5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative flex items-center justify-center w-5 h-5 shrink-0">
             {isDark ? (
-              <Sun className="w-5 h-5 text-amber-400 group-hover:rotate-45 transition-transform flex-shrink-0" />
+              <Sun className="w-4 h-4 text-amber-400 group-hover:rotate-45 transition-transform flex-shrink-0" strokeWidth={1.6} />
             ) : (
-              <Moon className="w-5 h-5 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors flex-shrink-0" />
+              <Moon className="w-4 h-4 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors flex-shrink-0" strokeWidth={1.6} />
             )}
           </div>
-          <span className="hidden lg:inline truncate font-medium">
-            {isDark ? 'Light Mode' : 'Dark Mode'}
-          </span>
+          {!isCollapsed && (
+            <span className={`${useResponsiveFallback ? 'hidden lg:inline' : 'inline'} truncate font-normal`}>
+              {isDark ? 'Light Mode' : 'Dark Mode'}
+            </span>
+          )}
         </div>
 
-        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-vibe-card border border-vibe-border text-[11px] font-medium text-vibe-ink-muted shadow-xs">
-          <span>{isDark ? 'Dark' : 'Light'}</span>
-        </div>
+        {!isCollapsed && (
+          <div className={`${useResponsiveFallback ? 'hidden lg:flex' : 'flex'} items-center gap-1.5 px-2 py-0.5 rounded-full bg-vibe-card border border-vibe-border text-[10px] font-mono font-medium text-vibe-ink-muted shadow-xs`}>
+            <span>{isDark ? 'Dark' : 'Light'}</span>
+          </div>
+        )}
       </button>
     );
   }
