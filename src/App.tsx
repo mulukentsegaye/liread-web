@@ -515,6 +515,32 @@ export const App: React.FC = () => {
           onEnterApp={handleEnterApp}
           onGoToLogin={handleGoToLogin}
           onGuest={handleGuestEnterApp}
+          onOpenExploreWithQuery={(query) => {
+            const authState = useAuthStore.getState();
+            if (!authState.isAuthenticated && !authState.isGuest) {
+              authState.signInAsGuest();
+            }
+            setExploreSearchQuery(query);
+            setActiveTab('explore');
+            navigateWithTransition('app');
+          }}
+          onOpenBookFromLanding={(book) => {
+            const authState = useAuthStore.getState();
+            if (!authState.isAuthenticated && !authState.isGuest) {
+              authState.signInAsGuest();
+            }
+            setPreviousTab('explore');
+            setSelectedBookDetails({
+              title: book.title,
+              author: book.author,
+              coverImageUrl: book.coverImageUrl,
+              firstPublishYear: book.firstPublishYear,
+              workKey: book.workKey,
+              description: book.description,
+            });
+            setActiveTab('book_details');
+            navigateWithTransition('app');
+          }}
           onOpenTimer={() => {
             const hasAccess = isAuthenticated || isGuest;
             if (!hasAccess) {
