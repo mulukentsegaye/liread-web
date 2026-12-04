@@ -16,11 +16,11 @@ import {
   Download,
   Send,
   Bell,
-  X,
   Eye,
   ArrowDown,
   Library,
 } from 'lucide-react';
+import { BookPreviewModal } from './BookPreviewModal';
 import { BookDetailsData, BookSummaryData } from '../../types';
 import { aiSummaryService } from '../../services/aiSummaryService';
 import { bookSearchService, sanitizeOpenLibraryCover } from '../../services/bookSearchService';
@@ -1547,105 +1547,18 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
         )}
       </div>
 
-      {/* =========================================================================
-          BOOK PREVIEW MODAL (Triggered by clicking Cover or CLICK FOR PREVIEW)
-          ========================================================================= */}
-      {isPreviewOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={() => setIsPreviewOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[85vh] rounded-3xl bg-vibe-card border border-vibe-border shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200"
-          >
-            {/* Preview Top Bar */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-vibe-border">
-              <div className="flex items-center gap-3 min-w-0">
-                <BookOpen className="w-4 h-4 text-vibe-accent flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-xs font-mono uppercase tracking-widest text-vibe-ink-muted">Manuscript Preview</p>
-                  <h3 className="font-display text-base sm:text-lg font-medium text-vibe-ink truncate">
-                    {detailedBook.title}
-                  </h3>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsPreviewOpen(false)}
-                aria-label="Close preview"
-                className="w-8 h-8 rounded-full flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Preview Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
-              <p className="font-display italic text-lg sm:text-xl text-vibe-ink leading-relaxed">
-                “{heroItalicHook}”
-              </p>
-
-              <div className="space-y-4">
-                {detailedBook.description ? (
-                  renderMarkdownContent(detailedBook.description, bodyFontClass)
-                ) : summary?.fullSummaryMarkdown ? (
-                  renderMarkdownContent(summary.fullSummaryMarkdown, bodyFontClass)
-                ) : (
-                  <p className={bodyFontClass}>{heroBodyExcerpt || 'Explore full themes and insights directly in Liread.'}</p>
-                )}
-              </div>
-
-              {summary?.notableQuotes?.[0] && (
-                <blockquote className="p-4 rounded-2xl bg-vibe-card-subtle border-l-2 border-vibe-accent font-display italic text-sm sm:text-base text-vibe-ink">
-                  {summary.notableQuotes[0]}
-                </blockquote>
-              )}
-            </div>
-
-            {/* Preview Footer Actions */}
-            <div className="px-6 py-4 border-t border-vibe-border bg-vibe-card-subtle/60 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPreviewOpen(false);
-                  scrollToOverview();
-                }}
-                className="text-xs font-semibold text-vibe-accent hover:underline cursor-pointer"
-              >
-                Continue to Full Overview ↓
-              </button>
-
-              <div className="flex items-center gap-2">
-                {availability?.available && isSelectedFormatInstant && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsPreviewOpen(false);
-                      handleDownload(selectedFormat);
-                    }}
-                    className="h-9 px-4 rounded-xl text-xs font-semibold border border-vibe-border bg-vibe-card text-vibe-ink hover:border-vibe-accent transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5 text-vibe-accent" />
-                    <span>Download {selectedFormat}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsPreviewOpen(false);
-                    onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl);
-                  }}
-                  className="h-9 px-4 rounded-xl text-xs font-semibold bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Start Reading Timer</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <BookPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        book={detailedBook}
+        summary={summary}
+        availability={availability}
+        selectedFormat={selectedFormat}
+        onDownload={handleDownload}
+        onStartTimer={onStartTimer}
+        onShareBook={onShareBook}
+        telegramUrl={telegramBotUrl}
+      />
     </div>
   );
 };
