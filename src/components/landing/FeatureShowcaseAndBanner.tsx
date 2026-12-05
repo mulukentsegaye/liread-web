@@ -4,6 +4,8 @@ import { FAVORITE_GRID_BOOKS } from './landingData';
 import { LandingBookItem } from './landingTypes';
 import { ScrollRevealCard } from './ScrollRevealCard';
 import { SmartBookCover } from './SmartBookCover';
+import heroCover1 from '../../assets/images/landing/hero-cover-1.jpg';
+import spotlightOpenBook from '../../assets/images/landing/spotlight-open-book.jpg';
 
 interface FeatureShowcaseAndBannerProps {
   onSelectBook: (book: LandingBookItem) => void;
@@ -27,7 +29,7 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
       title: weeklyBook.title,
       author: weeklyBook.author,
       coverSrc: weeklyBook.coverImageUrl,
-      fallbackCoverSrc: '/images/landing/hero-cover-1.jpg',
+      fallbackCoverSrc: heroCover1,
       badgeText: `${weeklyBook.readTimeMinutes}m Summary`,
       accentLabel: 'Book of the Week',
       category: weeklyBook.categoryLabel,
@@ -187,7 +189,7 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
                 className="group relative w-full cursor-pointer focus-visible:outline-none"
               >
                 <img
-                  src="/images/landing/spotlight-open-book.jpg"
+                  src={spotlightOpenBook}
                   alt="Open literary volume featured in Liread weekly spotlight"
                   loading="lazy"
                   decoding="async"

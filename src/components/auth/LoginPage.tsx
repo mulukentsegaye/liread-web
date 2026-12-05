@@ -17,6 +17,7 @@ import { useNoticeStore } from '../../stores/noticeStore';
 import { useFeedStore } from '../../stores/feedStore';
 import { describeAuthError } from '../../lib/authErrors';
 import { emailValidationService, EmailTypoSuggestion } from '../../services/emailValidationService';
+import authSanctuaryBg from '../../assets/images/auth-sanctuary-bg.jpg';
 
 interface LoginPageProps {
   onSuccess: () => void;
@@ -238,7 +239,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoBack, onGue
       {/* Full-Bleed Descriptive Studio Background Photo */}
       <div className="fixed inset-0 z-0 pointer-events-none select-none" aria-hidden="true">
         <img
-          src="/images/auth-sanctuary-bg.jpg"
+          src={authSanctuaryBg}
           alt=""
           className="w-full h-full object-cover object-center"
         />

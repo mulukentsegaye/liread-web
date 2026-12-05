@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <rect width="600" height="800" fill="#F4F2EC"/>
+  <circle cx="300" cy="400" r="190" fill="none" stroke="#DEDAD0" stroke-width="1.5"/>
+  <circle cx="300" cy="400" r="115" fill="none" stroke="#2D6A4F" stroke-width="1.5" opacity="0.5"/>
+  <circle cx="300" cy="400" r="42" fill="#D97706" opacity="0.88"/>
+  <text x="300" y="112" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="6" fill="#6E7175" text-anchor="middle">RICK RUBIN</text>
+  <text x="300" y="218" font-family="Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="7" fill="#0F766E" text-anchor="middle">THE</text>
+  <text x="300" y="274" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="7" fill="#1E2022" text-anchor="middle">CREATIVE</text>
+  <text x="300" y="330" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="7" fill="#C2410C" text-anchor="middle">ACT</text>
+  <text x="300" y="688" font-family="Georgia, serif" font-size="22" font-style="italic" fill="#4B5563" text-anchor="middle">A Way of Being</text>
+</svg>

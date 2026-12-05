@@ -15,6 +15,7 @@ import { LireadLogo } from '../ui/LireadLogo';
 import { useAmbientAudioStore } from '../../stores/ambientAudioStore';
 import { READER_EXPERIENCE_CARDS } from './landingData';
 import { ScrollRevealCard } from './ScrollRevealCard';
+import experienceReaderImg from '../../assets/images/landing/experience-reader.jpg';
 
 interface LandingPillarsAndExperienceProps {
   onGoToLogin?: () => void;
@@ -242,7 +243,7 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
               {/* Left 50%: Monochrome Reader Editorial Photo */}
               <div className="relative min-h-[280px] sm:min-h-[380px] lg:min-h-[450px] overflow-hidden bg-[#26282B] group">
                 <img
-                  src="/images/landing/experience-reader.jpg"
+                  src={experienceReaderImg}
                   alt="Thoughtful reader immersed in a hardcover book with floating letters"
                   loading="lazy"
                   decoding="async"
