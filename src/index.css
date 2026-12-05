@@ -179,6 +179,16 @@
     border-radius: 6px;
   }
 
+  /* Keep text inputs, search bars, and textareas free of colored outer outlines/shadows */
+  input:focus,
+  input:focus-visible,
+  textarea:focus,
+  textarea:focus-visible,
+  select:focus,
+  select:focus-visible {
+    outline: none;
+  }
+
   /* Prose and heading text balancing */
   h1, h2, h3 {
     text-wrap: balance;

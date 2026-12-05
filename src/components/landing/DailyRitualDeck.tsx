@@ -481,7 +481,7 @@ export const DailyRitualDeck: React.FC<DailyRitualDeckProps> = ({
                               setIsReflectionSaved(false);
                             }}
                             rows={2}
-                            className="w-full text-xs font-display italic text-vibe-ink bg-transparent border-0 focus:ring-0 p-0 resize-none leading-relaxed"
+                            className="w-full text-xs font-display italic text-vibe-ink bg-transparent border-0 focus:outline-none focus:ring-0 p-0 resize-none leading-relaxed"
                             placeholder="Write one thought you absorbed tonight..."
                           />
 

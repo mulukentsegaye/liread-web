@@ -28,7 +28,7 @@ interface LoginPageProps {
 type AuthViewMode = 'signin' | 'signup' | 'forgot';
 
 const CREAM_INPUT_WRAPPER =
-  'bg-white rounded-[11px] px-3.5 h-[46px] flex items-center gap-2.5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.04)] border border-[#EFE4D8] focus-within:border-[#2D6A4F] focus-within:ring-2 focus-within:ring-[#2D6A4F]/15 transition-all';
+  'bg-white rounded-[11px] px-3.5 h-[46px] flex items-center gap-2.5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.04)] border border-[#EFE4D8] focus-within:border-[#D6C8B8] transition-colors';
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoBack, onGuest }) => {
   const {

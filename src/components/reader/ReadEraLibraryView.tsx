@@ -261,7 +261,7 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search local documents..."
-            className="w-full text-xs pl-8 pr-3 py-1.5 rounded-xl border border-vibe-border bg-vibe-card text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent focus:outline-none"
+            className="w-full text-xs pl-8 pr-3 py-1.5 rounded-xl border border-vibe-border bg-vibe-card text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:outline-none"
           />
         </div>
       </div>

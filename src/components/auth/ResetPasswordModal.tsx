@@ -185,7 +185,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   placeholder="At least 6 characters"
                   required
                   autoFocus
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-hidden focus:border-vibe-accent transition-colors"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
                 />
                 <button
                   type="button"
@@ -214,7 +214,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   }}
                   placeholder="Repeat new password"
                   required
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-hidden focus:border-vibe-accent transition-colors"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
                 />
                 <button
                   type="button"

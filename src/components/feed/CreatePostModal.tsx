@@ -331,7 +331,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                     value={quoteText}
                     onChange={(e) => setQuoteText(e.target.value)}
                     placeholder="“What words stayed with you today? Type or paste a passage...”"
-                    className="w-full text-xs sm:text-sm pl-9 pr-3.5 py-3 rounded-2xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-accent focus:bg-vibe-card focus:outline-none font-display italic font-normal leading-relaxed resize-none transition-all shadow-inner/5"
+                    className="w-full text-xs sm:text-sm pl-9 pr-3.5 py-3 rounded-2xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-ink-muted/50 focus:bg-vibe-card focus:outline-none font-display italic font-normal leading-relaxed resize-none transition-all shadow-inner/5"
                     autoFocus
                   />
                 </div>
@@ -372,7 +372,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       ? 'What were your biggest takeaways or impressions?'
                       : 'Why do you recommend this book to fellow readers?'
                   }
-                  className="w-full text-xs sm:text-sm p-3.5 rounded-2xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-accent focus:bg-vibe-card focus:outline-none leading-relaxed resize-none transition-all"
+                  className="w-full text-xs sm:text-sm p-3.5 rounded-2xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-ink-muted/50 focus:bg-vibe-card focus:outline-none leading-relaxed resize-none transition-all"
                   autoFocus
                 />
               </div>
@@ -419,7 +419,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                         if (suggestions.length > 0) setShowSuggestions(true);
                       }}
                       placeholder="📖 Tag book (e.g. Meditations, Rick Rubin...)"
-                      className="w-full text-xs sm:text-sm pl-3.5 pr-8 py-2.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/65 focus:border-vibe-accent focus:bg-vibe-card focus:outline-none transition-all"
+                      className="w-full text-xs sm:text-sm pl-3.5 pr-8 py-2.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/65 focus:border-vibe-ink-muted/50 focus:bg-vibe-card focus:outline-none transition-all"
                       autoComplete="off"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-vibe-ink-muted pointer-events-none">
@@ -486,7 +486,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       value={bookAuthor}
                       onChange={(e) => setBookAuthor(e.target.value)}
                       placeholder="Author name (e.g. Rick Rubin)"
-                      className="w-full text-xs p-2 mt-1.5 rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent focus:outline-none"
+                      className="w-full text-xs p-2 mt-1.5 rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:outline-none"
                     />
                   )}
                 </div>
@@ -527,7 +527,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       value={recommendationText}
                       onChange={(e) => setRecommendationText(e.target.value)}
                       placeholder="What made this passage stay with you?"
-                      className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent focus:outline-none resize-none"
+                      className="w-full text-xs sm:text-sm p-2.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:outline-none resize-none"
                       autoFocus
                     />
                   </div>
@@ -544,7 +544,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                   value={pageNumber}
                   onChange={(e) => setPageNumber(e.target.value)}
                   placeholder="opt."
-                  className="w-16 px-2 py-1 text-xs font-mono rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/50 focus:border-vibe-accent focus:outline-none"
+                  className="w-16 px-2 py-1 text-xs font-mono rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/50 focus:border-vibe-ink-muted/50 focus:outline-none"
                 />
               </div>
 
@@ -553,7 +553,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                 <select
                   value={tag}
                   onChange={(e) => setTag(e.target.value)}
-                  className="px-2 py-1 text-xs rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink focus:border-vibe-accent focus:outline-none cursor-pointer"
+                  className="px-2 py-1 text-xs rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink focus:border-vibe-ink-muted/50 focus:outline-none cursor-pointer"
                 >
                   <option value="Creativity">Creativity</option>
                   <option value="Fiction">Fiction</option>

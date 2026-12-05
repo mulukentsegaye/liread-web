@@ -162,7 +162,7 @@ export const SessionReflectionModal: React.FC = () => {
               value={insightText}
               onChange={(e) => setInsightText(e.target.value)}
               placeholder="A memorable line, an unexpected concept, or a mental model you want to remember..."
-              className="w-full text-xs sm:text-sm p-3 sm:p-3.5 rounded-2xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent focus:bg-vibe-card focus:outline-none transition-all resize-none leading-relaxed"
+              className="w-full text-xs sm:text-sm p-3 sm:p-3.5 rounded-2xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:bg-vibe-card focus:outline-none transition-all resize-none leading-relaxed"
               autoFocus
             />
           </div>
@@ -203,7 +203,7 @@ export const SessionReflectionModal: React.FC = () => {
                   value={applicationText}
                   onChange={(e) => setApplicationText(e.target.value)}
                   placeholder="e.g. Setting a 15-minute phone-free morning routine before opening email..."
-                  className="w-full text-xs p-2.5 sm:p-3 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent focus:bg-vibe-card focus:outline-none transition-all"
+                  className="w-full text-xs p-2.5 sm:p-3 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:bg-vibe-card focus:outline-none transition-all"
                 />
               </div>
             )}

@@ -964,7 +964,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           value={editBio}
                           onChange={(e) => setEditBio(e.target.value.slice(0, 240))}
                           rows={3}
-                          className="w-full text-xs sm:text-sm p-3 rounded-xl bg-vibe-card border border-vibe-border text-vibe-ink focus:ring-1 focus:ring-vibe-accent focus:outline-hidden resize-none leading-relaxed"
+                          className="w-full text-xs sm:text-sm p-3 rounded-xl bg-vibe-card border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 resize-none leading-relaxed"
                           placeholder="Write a few lines about what you love to read, favorite authors, or your reading routine..."
                         />
                         <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
@@ -1179,7 +1179,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="text"
                       value={editFullName}
                       onChange={(e) => setEditFullName(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:ring-1 focus:ring-vibe-accent focus:outline-hidden"
+                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50"
                       placeholder="Your Full Name"
                     />
                   </div>
@@ -1190,7 +1190,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="text"
                       value={editUsername}
                       onChange={(e) => setEditUsername(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:ring-1 focus:ring-vibe-accent focus:outline-hidden"
+                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50"
                       placeholder="@username"
                     />
                   </div>
@@ -1202,7 +1202,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     type="text"
                     value={editLocation}
                     onChange={(e) => setEditLocation(e.target.value)}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:ring-1 focus:ring-vibe-accent focus:outline-hidden"
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50"
                     placeholder="e.g. Quiet Home Library, Kyoto"
                   />
                 </div>
@@ -1214,7 +1214,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="text"
                       value={editBookTitle}
                       onChange={(e) => setEditBookTitle(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:ring-1 focus:ring-vibe-accent focus:outline-hidden"
+                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50"
                       placeholder="Book Title"
                     />
                   </div>
@@ -1225,7 +1225,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="text"
                       value={editBookAuthor}
                       onChange={(e) => setEditBookAuthor(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:ring-1 focus:ring-vibe-accent focus:outline-hidden"
+                      className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50"
                       placeholder="Author Name"
                     />
                   </div>

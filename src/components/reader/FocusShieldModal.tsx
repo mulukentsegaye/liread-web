@@ -216,7 +216,7 @@ export const FocusShieldModal: React.FC = () => {
                     type="checkbox"
                     checked={options.muteNotifications}
                     onChange={(e) => updateOption('muteNotifications', e.target.checked)}
-                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                    className="w-4 h-4 rounded accent-vibe-accent focus:outline-none focus:ring-0 mt-1 cursor-pointer"
                   />
                 </label>
 
@@ -239,7 +239,7 @@ export const FocusShieldModal: React.FC = () => {
                     type="checkbox"
                     checked={options.preventSleep}
                     onChange={(e) => updateOption('preventSleep', e.target.checked)}
-                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                    className="w-4 h-4 rounded accent-vibe-accent focus:outline-none focus:ring-0 mt-1 cursor-pointer"
                   />
                 </label>
 
@@ -262,7 +262,7 @@ export const FocusShieldModal: React.FC = () => {
                     type="checkbox"
                     checked={options.pauseTimerOnBlur}
                     onChange={(e) => updateOption('pauseTimerOnBlur', e.target.checked)}
-                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                    className="w-4 h-4 rounded accent-vibe-accent focus:outline-none focus:ring-0 mt-1 cursor-pointer"
                   />
                 </label>
 
@@ -285,7 +285,7 @@ export const FocusShieldModal: React.FC = () => {
                     type="checkbox"
                     checked={options.kioskFullscreen}
                     onChange={(e) => updateOption('kioskFullscreen', e.target.checked)}
-                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                    className="w-4 h-4 rounded accent-vibe-accent focus:outline-none focus:ring-0 mt-1 cursor-pointer"
                   />
                 </label>
 
@@ -308,7 +308,7 @@ export const FocusShieldModal: React.FC = () => {
                     type="checkbox"
                     checked={options.accidentalExitGuard}
                     onChange={(e) => updateOption('accidentalExitGuard', e.target.checked)}
-                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                    className="w-4 h-4 rounded accent-vibe-accent focus:outline-none focus:ring-0 mt-1 cursor-pointer"
                   />
                 </label>
               </div>

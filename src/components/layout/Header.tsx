@@ -487,8 +487,8 @@ export const Header: React.FC<HeaderProps> = ({
               placeholder={isOffline ? "Search offline books & authors..." : "Search books by title, author..."}
               className={`w-full bg-vibe-bg text-sm text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-22 py-2 rounded-xl border focus:outline-none transition-all ${
                 isOffline 
-                  ? 'border-amber-500/40 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15'
-                  : 'border-vibe-border focus:border-vibe-accent focus:ring-2 focus:ring-vibe-accent/15'
+                  ? 'border-amber-500/40 focus:border-amber-500/70'
+                  : 'border-vibe-border focus:border-vibe-ink-muted/50'
               }`}
             />
             <div className="absolute right-2 flex items-center gap-1.5">
@@ -660,8 +660,8 @@ export const Header: React.FC<HeaderProps> = ({
               placeholder={isOffline ? "Search offline books & authors..." : "Search books by title, author..."}
               className={`w-full bg-vibe-bg text-sm text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-22 py-2.5 rounded-xl border focus:outline-none transition-all ${
                 isOffline 
-                  ? 'border-amber-500/40 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15'
-                  : 'border-vibe-border focus:border-vibe-accent focus:ring-2 focus:ring-vibe-accent/15'
+                  ? 'border-amber-500/40 focus:border-amber-500/70'
+                  : 'border-vibe-border focus:border-vibe-ink-muted/50'
               }`}
             />
             <div className="absolute right-2 flex items-center gap-1.5">

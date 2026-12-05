@@ -622,7 +622,7 @@ const CategoryBrowseView: React.FC<{
                 value={jumpPageInput}
                 onChange={(e) => setJumpPageInput(e.target.value)}
                 placeholder={`${currentPage}`}
-                className="w-14 px-2 py-1 rounded-lg bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink focus:outline-none focus:border-vibe-accent shadow-2xs"
+                className="w-14 px-2 py-1 rounded-lg bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 shadow-2xs"
               />
               <button
                 type="submit"
@@ -987,7 +987,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         value={jumpPageInput}
                         onChange={(e) => setJumpPageInput(e.target.value)}
                         placeholder={`${currentPage}`}
-                        className="w-14 px-2 py-1 rounded-lg bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink focus:outline-none focus:border-vibe-accent shadow-2xs"
+                        className="w-14 px-2 py-1 rounded-lg bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 shadow-2xs"
                       />
                       <button
                         type="submit"
@@ -1239,7 +1239,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     if (searchQuery.trim().length >= 2) setShowResults(true);
                   }}
                   placeholder="Search by title, author, or keyword (e.g. Sapiens, Virginia Woolf)..."
-                  className="w-full h-12 pl-11 pr-11 rounded-2xl bg-vibe-card-subtle border border-vibe-border text-xs sm:text-sm text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent focus:ring-2 focus:ring-vibe-accent/20 transition-all shadow-xs"
+                  className="w-full h-12 pl-11 pr-11 rounded-2xl bg-vibe-card-subtle border border-vibe-border text-xs sm:text-sm text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-ink-muted/50 transition-all shadow-xs"
                 />
                 {isSearching ? (
                   <Loader2 className="w-4 h-4 text-vibe-accent animate-spin absolute right-4 pointer-events-none" />
