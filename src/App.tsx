@@ -660,8 +660,8 @@ export const App: React.FC = () => {
           id="main-viewport"
           className={`flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden overscroll-contain py-3.5 sm:py-6 px-1 sm:px-2 w-full max-w-full ${
             isTimerRunning 
-              ? 'pb-[calc(env(safe-area-inset-bottom)+7.75rem)] md:pb-24' 
-              : 'pb-[calc(env(safe-area-inset-bottom)+5.25rem)] md:pb-24'
+              ? 'pb-[calc(env(safe-area-inset-bottom)+8.5rem)] md:pb-28' 
+              : 'pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-28'
           }`}
         >
 

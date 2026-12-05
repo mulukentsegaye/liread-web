@@ -195,7 +195,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-4xl h-[min(86dvh,660px)] rounded-2xl border shadow-[0_32px_90px_-20px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col transition-colors duration-300 animate-in zoom-in-95 duration-200 ${t.shell}`}
+        className={`w-full max-w-4xl h-[min(86dvh,660px)] rounded-[4px] border shadow-[0_32px_90px_-20px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col transition-colors duration-300 animate-in zoom-in-95 duration-200 ${t.shell}`}
       >
         {/* Minimal Gallery Top Chrome */}
         <header
@@ -254,7 +254,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${t.muted} ${
+              className={`w-8 h-8 rounded-[3px] flex items-center justify-center transition-colors cursor-pointer ${t.muted} ${
                 tone === 'night'
                   ? 'hover:text-white hover:bg-white/10'
                   : 'hover:text-slate-900 hover:bg-black/5'
@@ -343,7 +343,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                       {book.subjects.slice(0, 4).map((subj, idx) => (
                         <span
                           key={idx}
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${t.pill}`}
+                          className={`px-2.5 py-0.5 rounded-[2px] text-[10px] font-medium border ${t.pill}`}
                         >
                           {subj}
                         </span>
@@ -515,7 +515,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                   type="button"
                   disabled={spreadIndex === 0}
                   onClick={() => setSpreadIndex((p) => Math.max(0, p - 1))}
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
+                  className={`h-8 px-2.5 rounded-[3px] border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
                   aria-label="Previous spread"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -528,7 +528,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                   type="button"
                   disabled={spreadIndex === totalSpreads - 1}
                   onClick={() => setSpreadIndex((p) => Math.min(totalSpreads - 1, p + 1))}
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
+                  className={`h-8 px-2.5 rounded-[3px] border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
                   aria-label="Next spread"
                 >
                   <span className="hidden sm:inline">Next</span>
@@ -551,7 +551,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                   onClose();
                   onDownload(selectedFormat);
                 }}
-                className={`h-9 px-3.5 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer hover:border-vibe-accent ${t.pill}`}
+                className={`h-9 px-3.5 rounded-[3px] text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-vibe-accent ${t.pill}`}
               >
                 <Download className="w-3.5 h-3.5 text-vibe-accent" />
                 <span className="hidden sm:inline">Download {selectedFormat}</span>
@@ -562,7 +562,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                 href={telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`h-9 px-3.5 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer hover:border-[#229ED9] ${t.pill}`}
+                className={`h-9 px-3.5 rounded-[3px] text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[#229ED9] ${t.pill}`}
               >
                 <Send className="w-3 h-3 text-[#229ED9]" />
                 <span className="hidden sm:inline">Get on Telegram</span>
@@ -576,7 +576,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                 onClose();
                 onStartTimer(book.title, book.author, book.coverImageUrl);
               }}
-              className="h-9 px-4 sm:px-5 rounded-full text-xs font-semibold bg-vibe-accent hover:bg-vibe-accent-hover text-white shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-vibe-accent hover:bg-vibe-accent-hover text-white transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Start Reading</span>

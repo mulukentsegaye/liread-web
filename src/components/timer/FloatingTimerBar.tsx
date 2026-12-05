@@ -64,14 +64,14 @@ export const FloatingTimerBar: React.FC = () => {
   return (
     <div 
       onClick={() => setFullScreenOpen(true)}
-      className={`fixed ${isIdle ? 'hidden md:flex' : 'flex'} bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[94%] sm:w-[88%] md:max-w-xl rounded-full p-2 sm:p-2.5 px-3.5 sm:px-4 bg-vibe-card/95 backdrop-blur-md border border-vibe-border shadow-float items-center justify-between gap-2 sm:gap-3 cursor-pointer transition-all duration-300 group hover:border-vibe-accent/40 ${
+      className={`fixed ${isIdle ? 'hidden md:flex' : 'flex'} bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[94%] sm:w-[88%] md:max-w-xl rounded-[4px] p-2 sm:p-2.5 px-3.5 sm:px-4 bg-vibe-card/95 backdrop-blur-md border border-vibe-border shadow-vibe-elevated items-center justify-between gap-2 sm:gap-3 cursor-pointer transition-all duration-300 group hover:border-vibe-accent/40 ${
         isFullScreenOpen ? 'opacity-0 pointer-events-none translate-y-4' : 'opacity-100 translate-y-0'
       }`}
       title="Click to open full distraction-free reading timer"
     >
       {/* Left: Thumbnail & Book Details */}
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 relative z-10">
-        <div className="relative w-8 h-10 rounded-md overflow-hidden border border-vibe-border bg-vibe-card-subtle shadow-xs flex-shrink-0 flex items-center justify-center">
+        <div className="relative w-8 h-10 rounded-[2px] overflow-hidden border border-vibe-border bg-vibe-studio shadow-xs flex-shrink-0 flex items-center justify-center">
           {coverImageUrl ? (
             <img src={coverImageUrl} alt={bookTitle} className="w-full h-full object-cover" />
           ) : (
@@ -83,13 +83,13 @@ export const FloatingTimerBar: React.FC = () => {
 
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 bg-vibe-accent ${isRunning ? 'animate-pulse' : 'opacity-40'}`} />
+            <span className={`w-1.5 h-1.5 rounded-[1px] flex-shrink-0 bg-vibe-accent ${isRunning ? 'animate-pulse' : 'opacity-40'}`} />
             <span className="font-sans text-[10px] font-medium tracking-wider uppercase truncate text-vibe-accent">
               {isRunning ? 'Reading Now' : (seconds > 0 ? 'Timer Paused' : 'Ready to Start')}
             </span>
           </div>
 
-          <h3 className="font-sans text-xs sm:text-sm font-medium truncate max-w-[120px] sm:max-w-[200px] text-vibe-ink leading-tight">
+          <h3 className="font-display text-sm sm:text-[15px] font-normal truncate max-w-[120px] sm:max-w-[200px] text-vibe-ink leading-tight">
             {bookTitle}
           </h3>
 
@@ -117,7 +117,7 @@ export const FloatingTimerBar: React.FC = () => {
           type="button"
           onClick={handleTogglePlay}
           aria-label={isRunning ? 'Pause timer' : (seconds > 0 ? 'Resume timer' : 'Start timer')}
-          className="h-9 px-3 sm:px-3.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium shadow-xs active:scale-95 transition-all flex items-center gap-1.5"
+          className="h-9 px-3 sm:px-3.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           {isRunning ? (
             <>
@@ -137,7 +137,7 @@ export const FloatingTimerBar: React.FC = () => {
           type="button"
           onClick={handleStop}
           aria-label="Stop and log reading session"
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-vibe-card-subtle border border-vibe-border text-vibe-ink-secondary hover:text-vibe-ink active:scale-95 transition-all"
+          className="w-9 h-9 flex items-center justify-center rounded-[3px] bg-vibe-card-subtle border border-vibe-border text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
           title="Stop & save session"
         >
           <Square className="w-3.5 h-3.5 fill-current" />
@@ -151,7 +151,7 @@ export const FloatingTimerBar: React.FC = () => {
             setFullScreenOpen(true);
           }}
           aria-label="Expand distraction-free mode"
-          className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full text-vibe-ink-muted hover:text-vibe-ink transition-colors"
+          className="hidden sm:flex w-8 h-8 items-center justify-center rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
           title="Full screen reading mode"
         >
           <Maximize2 className="w-3.5 h-3.5" />

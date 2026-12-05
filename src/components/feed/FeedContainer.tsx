@@ -73,64 +73,64 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
 
       {/* Share bar / write prompt */}
       <div
-        className="bg-vibe-card border border-vibe-border rounded-2xl p-3.5 sm:p-4 shadow-soft flex items-center gap-3 hover:border-vibe-accent/30 transition-all group cursor-pointer"
+        className="editorial-card rounded-[4px] p-4 sm:p-5 flex items-center gap-3.5 hover:border-vibe-accent/35 transition-all group cursor-pointer"
         onClick={onOpenCreateModal}
       >
         <img
           src={getUserAvatar(user)}
           alt={isRealUser ? (user?.fullName ?? 'User avatar') : 'Liread avatar'}
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover flex-shrink-0 ring-1 ring-vibe-border"
+          className="w-9 h-9 rounded-[3px] object-cover flex-shrink-0 ring-1 ring-vibe-border"
         />
         <div className="flex-1 min-w-0">
-          <p className="text-xs sm:text-sm font-medium text-vibe-ink transition-colors truncate">
+          <p className="font-display text-[15px] sm:text-[16px] font-normal text-vibe-ink transition-colors truncate">
             {userFirstName ? (
               <>
-                What are you reading, <span className="font-medium text-vibe-ink">{userFirstName}</span>?
+                What are you reading, <span className="italic text-vibe-accent">{userFirstName}</span>?
               </>
             ) : (
-              'What are you reading?'
+              'What are you reading today?'
             )}
           </p>
           <p className="text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 truncate">Share a passage, a rating, or a reflection...</p>
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onOpenCreateModal(); }}
-          className="flex-shrink-0 flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium shadow-xs transition-colors cursor-pointer"
+          className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium tracking-wide transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" strokeWidth={2} />
           <span>Share</span>
         </button>
       </div>
 
-      {/* Feed navigation */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1 bg-vibe-card border border-vibe-border rounded-xl p-1 shadow-xs">
+      {/* Feed navigation — editorial underline tabs */}
+      <div className="flex items-center justify-between border-b border-vibe-border">
+        <div className="flex items-center gap-6">
           <button
             onClick={() => setFeedTab('for_you')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`pb-2.5 -mb-px text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
               feedTab === 'for_you'
-                ? 'bg-vibe-accent text-white shadow-xs'
-                : 'text-vibe-ink-secondary hover:text-vibe-ink'
+                ? 'border-vibe-accent text-vibe-ink'
+                : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
-            <span>For you</span>
+            For you
           </button>
           <button
             onClick={() => setFeedTab('following')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`pb-2.5 -mb-px text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
               feedTab === 'following'
-                ? 'bg-vibe-accent text-white shadow-xs'
-                : 'text-vibe-ink-secondary hover:text-vibe-ink'
+                ? 'border-vibe-accent text-vibe-ink'
+                : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
-            <span>Mine</span>
+            Mine
           </button>
         </div>
 
         {/* Sort toggle */}
         <button
           onClick={() => setSortBy(sortBy === 'latest' ? 'top' : 'latest')}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle border border-vibe-border transition-colors"
+          className="mb-1.5 flex items-center gap-1.5 px-3 py-1 rounded-[3px] text-[11.5px] font-medium text-vibe-ink-secondary hover:text-vibe-ink bg-vibe-card hover:bg-vibe-card-subtle border border-vibe-border transition-colors cursor-pointer"
         >
           {sortBy === 'latest' ? (
             <><Clock className="w-3.5 h-3.5" strokeWidth={1.75} />Latest</>
@@ -147,16 +147,16 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
         )}
 
         {!isLoading && sortedPosts.length === 0 && (
-          <div className="rounded-3xl p-12 text-center border border-vibe-border bg-vibe-card space-y-3 shadow-soft feed-card-stagger">
-            <div className="w-12 h-12 rounded-2xl bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto">
-              <BookOpen className="w-6 h-6" />
+          <div className="editorial-card rounded-[4px] p-12 text-center space-y-3 feed-card-stagger">
+            <div className="w-11 h-11 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto">
+              <BookOpen className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <h3 className="font-heading text-lg font-semibold text-vibe-ink">
+            <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
               {searchQuery.trim()
                 ? `No results for "${searchQuery}"`
                 : feedTab === 'following'
                 ? 'Nothing posted yet'
-                : 'The feed is empty'}
+                : 'The feed is quiet'}
             </h3>
             <p className="text-xs text-vibe-ink-muted leading-relaxed max-w-sm mx-auto">
               {searchQuery.trim()

@@ -137,7 +137,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:border-vibe-border transition-colors group shadow-soft cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
             aria-label="Back to feed"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -145,14 +145,14 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
           </button>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-vibe-border pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-[1px] bg-vibe-accent/70 opacity-75"></span>
+                <span className="relative inline-flex rounded-[1px] h-2 w-2 bg-vibe-accent"></span>
               </span>
-              <span className="font-sans text-[10.5px] font-medium tracking-wider uppercase text-vibe-ink-muted/80">
+              <span className="font-sans text-[10.5px] font-medium tracking-[0.14em] uppercase text-vibe-ink-muted">
                 Reading Community
               </span>
             </div>
@@ -161,14 +161,14 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             </h1>
           </div>
 
-          {/* Tab Filter Pills */}
-          <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 p-1 rounded-full border border-vibe-border bg-vibe-card-subtle shadow-xs shrink-0">
+          {/* Tab Switcher */}
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 p-1 rounded-[3px] border border-vibe-border bg-vibe-card-subtle shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('circle')}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'circle'
-                  ? 'bg-vibe-card text-vibe-accent font-semibold shadow-xs border border-vibe-border'
+                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -178,9 +178,9 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('curators')}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'curators'
-                  ? 'bg-vibe-card text-vibe-accent font-semibold shadow-xs border border-vibe-border'
+                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -190,9 +190,9 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('streaks')}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'streaks'
-                  ? 'bg-vibe-card text-vibe-accent font-semibold shadow-xs border border-vibe-border'
+                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -205,27 +205,27 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
 
       {/* Guest Notice */}
       {isGuest && (
-        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-4">
+        <div className="p-3.5 rounded-[4px] bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-4">
           <span>Guest browsing — create a free account to set your personal daily commitment and join the Reading Community.</span>
         </div>
       )}
 
       {/* 1. Live Reading Room Presence Widget */}
-      <div className="rounded-3xl border border-vibe-border bg-vibe-card-subtle p-4 sm:p-5 shadow-soft">
+      <div className="rounded-[4px] border border-vibe-border bg-vibe-card-subtle p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-vibe-accent/70 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-vibe-accent"></span>
             </span>
             <div>
-              <h2 className="text-xs sm:text-sm font-semibold text-vibe-ink flex items-center gap-2">
+              <h2 className="font-display text-base sm:text-lg font-normal text-vibe-ink flex items-center gap-2.5">
                 <span>Live Reading Room</span>
-                <span className="font-mono text-[11px] font-normal text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  {effectiveLiveCoReaders.length} readers currently in session
+                <span className="font-mono text-[10.5px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
+                  {effectiveLiveCoReaders.length} in session
                 </span>
               </h2>
-              <p className="text-[11px] text-vibe-ink-muted mt-0.5">
+              <p className="text-xs text-vibe-ink-muted mt-0.5">
                 Quiet companionship in books. No clocks, just focused minds reading side by side.
               </p>
             </div>
@@ -234,7 +234,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
           <button
             type="button"
             onClick={() => onStartTimer?.(user?.currentlyReadingBook || 'Focus Session', user?.currentlyReadingAuthor || '')}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium shadow-xs transition-all active:scale-95 cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors cursor-pointer self-start sm:self-auto shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>Start Focus Session</span>
@@ -243,7 +243,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
 
         {/* Live Reader Avatars & Current Books */}
         {effectiveLiveCoReaders.length === 0 ? (
-          <div className="p-4 rounded-2xl bg-vibe-card-subtle border border-vibe-border text-center text-xs text-vibe-ink-muted">
+          <div className="p-4 rounded-[3px] bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink-muted">
             No co-readers currently in an active session. Click &ldquo;Start Focus Session&rdquo; to begin reading!
           </div>
         ) : (
@@ -251,10 +251,10 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             {effectiveLiveCoReaders.map((coReader) => (
               <div
                 key={coReader.userId}
-                className={`flex items-center gap-3 p-2.5 rounded-2xl border transition-all ${
+                className={`flex items-center gap-3 p-2.5 rounded-[3px] border transition-colors ${
                   coReader.isCurrentUser
-                    ? 'bg-vibe-accent-subtle/80 border-vibe-accent/30 shadow-2xs'
-                    : 'bg-vibe-card/80 border-vibe-border hover:border-vibe-border'
+                    ? 'bg-vibe-accent-subtle border-vibe-accent/35'
+                    : 'bg-vibe-card border-vibe-border'
                 }`}
               >
                 <div className="relative flex-shrink-0">
@@ -262,14 +262,14 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                     <img
                       src={coReader.avatarUrl}
                       alt={coReader.fullName}
-                      className="w-9 h-9 rounded-full object-cover border border-vibe-border"
+                      className="w-9 h-9 rounded-[3px] object-cover border border-vibe-border"
                     />
                   ) : (
-                    <div className="w-9 h-9 rounded-full bg-vibe-accent text-white flex items-center justify-center font-bold text-xs">
+                    <div className="w-9 h-9 rounded-[3px] bg-vibe-accent text-white flex items-center justify-center font-medium text-xs">
                       {coReader.initials}
                     </div>
                   )}
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-vibe-card" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-vibe-accent border-2 border-vibe-card" />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -287,16 +287,16 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
       </div>
 
       {/* 2. Personal Daily Commitment & Consistency Circle Banner */}
-      <div className="rounded-3xl border border-vibe-border bg-vibe-card p-5 sm:p-6 shadow-soft space-y-4">
+      <div className="editorial-card rounded-[4px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-vibe-accent" />
-              <span className="text-[10.5px] font-mono uppercase tracking-wider font-semibold text-vibe-accent">
+              <span className="w-1.5 h-1.5 rounded-[1px] bg-vibe-accent" />
+              <span className="text-[10.5px] font-mono uppercase tracking-[0.14em] font-medium text-vibe-accent">
                 Your Daily Rhythm
               </span>
             </div>
-            <h2 className="font-heading text-lg font-bold text-vibe-ink">
+            <h2 className="font-display text-xl font-normal text-vibe-ink">
               Personal Daily Reading Commitment
             </h2>
             <p className="text-xs text-vibe-ink-muted mt-0.5">
@@ -311,9 +311,9 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                 key={mins}
                 type="button"
                 onClick={() => handleSetQuickGoal(mins)}
-                className={`px-3 py-1.5 rounded-xl font-mono text-xs font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[3px] font-mono text-xs font-medium transition-colors cursor-pointer ${
                   goal === mins
-                    ? 'bg-vibe-accent text-white shadow-xs font-bold'
+                    ? 'bg-vibe-accent text-white'
                     : 'bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink border border-vibe-border'
                 }`}
                 title={`Set daily plan to ${mins} minutes`}
@@ -324,7 +324,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             <button
               type="button"
               onClick={onAdjustGoal}
-              className="p-1.5 rounded-xl border border-vibe-border text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className="p-1.5 rounded-[3px] border border-vibe-border text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
               title="Custom Goal"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -333,18 +333,18 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
         </div>
 
         {/* Progress Strip */}
-        <div className="p-4 rounded-2xl bg-vibe-card-subtle border border-vibe-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-4 rounded-[3px] bg-vibe-card-subtle border border-vibe-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center font-mono font-bold text-base flex-shrink-0">
+            <div className="w-12 h-12 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center font-mono font-semibold text-base flex-shrink-0">
               {todayMinutesRead}m
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold tabular-nums text-vibe-ink">
+                <span className="font-mono text-xs font-semibold tabular-nums text-vibe-ink">
                   {userProgressPercent}% of daily plan
                 </span>
                 {userProgressPercent >= 100 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
                     <Check className="w-3 h-3 stroke-[3]" />
                     Circle Complete
                   </span>
@@ -359,9 +359,9 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3 self-end sm:self-auto">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-vibe-card border border-vibe-border shadow-2xs">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border">
               <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-              <span className="font-mono text-xs font-bold tabular-nums text-vibe-ink">
+              <span className="font-mono text-xs font-semibold tabular-nums text-vibe-ink">
                 {user?.currentStreak ?? 0}d streak
               </span>
             </div>
@@ -374,7 +374,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
         /* Top Community Notes Showcase */
         <div className="space-y-4">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-vibe-ink">
+            <h2 className="font-display text-xl font-normal text-vibe-ink">
               Top Community Notes
             </h2>
             <p className="text-xs text-vibe-ink-muted mt-0.5">
@@ -383,7 +383,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
           </div>
 
           {topCurators.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink-muted">
+            <div className="p-8 rounded-[4px] bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink-muted">
               No shared notes yet. Share your favourite book passages and insights to be featured!
             </div>
           ) : (
@@ -391,7 +391,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
               {topCurators.map((curator) => (
                 <div
                   key={curator.id}
-                  className="bg-vibe-card border border-vibe-border rounded-2xl p-5 shadow-soft flex flex-col justify-between space-y-4 hover:shadow-float transition-all"
+                  className="editorial-card rounded-[4px] p-5 flex flex-col justify-between space-y-4 transition-all"
                 >
                   <div className="space-y-3">
                     {/* Curator info */}
@@ -404,23 +404,23 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                         <img
                           src={curator.authorAvatar}
                           alt={curator.authorName}
-                          className="w-7 h-7 rounded-full object-cover border border-vibe-border flex-shrink-0 group-hover/curator:ring-2 group-hover/curator:ring-vibe-accent transition-all"
+                          className="w-7 h-7 rounded-[3px] object-cover border border-vibe-border flex-shrink-0 group-hover/curator:ring-1 group-hover/curator:ring-vibe-accent transition-all"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-vibe-ink truncate group-hover/curator:text-vibe-accent transition-colors">{curator.authorName}</p>
+                          <p className="text-xs font-medium text-vibe-ink truncate group-hover/curator:text-vibe-accent transition-colors">{curator.authorName}</p>
                           <p className="text-[10px] text-vibe-ink-muted truncate">@{curator.authorUsername}</p>
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] font-semibold tabular-nums text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 flex items-center gap-1">
+                      <span className="font-mono text-[10.5px] font-medium tabular-nums text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-[2px] border border-amber-500/20 flex items-center gap-1">
                         <Bookmark className="w-3 h-3 fill-current" />
                         {curator.savedCount} saves
                       </span>
                     </div>
 
                     {/* Quote */}
-                    <div className="p-3 rounded-xl bg-vibe-card-subtle border border-vibe-border-subtle relative">
-                      <Quote className="w-4 h-4 text-vibe-accent/30 absolute top-2 right-2" />
-                      <p className="font-serif italic text-xs sm:text-sm text-vibe-ink leading-relaxed">
+                    <div className="p-3.5 rounded-[3px] bg-vibe-card-subtle border-l-2 border-vibe-accent relative">
+                      <Quote className="w-3.5 h-3.5 text-vibe-accent/30 absolute top-2.5 right-2.5" />
+                      <p className="font-display italic text-sm text-vibe-ink leading-relaxed">
                         "{curator.quoteOrInsight}"
                       </p>
                       <p className="text-[11px] text-vibe-ink-muted mt-2 font-medium">
@@ -431,7 +431,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                     {/* How I'm Applying This */}
                     {curator.actionableApplication && (
                       <div className="space-y-1">
-                        <span className="inline-flex items-center gap-1 text-[9.5px] font-mono uppercase tracking-wider font-bold text-vibe-accent">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] font-mono uppercase tracking-wider font-semibold text-vibe-accent">
                           <Compass className="w-3 h-3" />
                           How I'm Applying This
                         </span>
@@ -453,10 +453,10 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
         </div>
       ) : (
         /* The Consistent Readers (Committed Circle) Showcase */
-        <div className="bg-vibe-card border border-vibe-border rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
+        <div className="editorial-card rounded-[4px] p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-vibe-border">
             <div>
-              <h2 className="text-sm font-semibold text-vibe-ink flex items-center gap-2">
+              <h2 className="font-display text-lg font-normal text-vibe-ink flex items-center gap-2">
                 <span>{activeTab === 'streaks' ? 'Streak Leaders' : 'Consistency Circle'}</span>
                 <span className="font-mono text-xs font-normal text-vibe-ink-muted">
                   ({displayReaders.length} readers)
@@ -485,8 +485,8 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
               {displayReaders.map((reader) => (
                 <div
                   key={reader.userId}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 px-3 rounded-2xl transition-colors hover:bg-vibe-card-subtle ${
-                    reader.isCurrentUser ? 'bg-vibe-accent-subtle/50' : ''
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 px-3 rounded-[3px] transition-colors hover:bg-vibe-card-subtle ${
+                    reader.isCurrentUser ? 'bg-vibe-accent-subtle/60' : ''
                   }`}
                 >
                   {/* Left: Avatar & Reader info */}
@@ -498,16 +498,16 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                         <img
                           src={reader.avatarUrl}
                           alt={reader.fullName}
-                          className="w-10 h-10 rounded-full object-cover border border-vibe-border"
+                          className="w-10 h-10 rounded-[3px] object-cover border border-vibe-border"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-vibe-accent text-white flex items-center justify-center font-bold text-xs">
+                        <div className="w-10 h-10 rounded-[3px] bg-vibe-accent text-white flex items-center justify-center font-medium text-xs">
                           {reader.initials}
                         </div>
                       )}
                       {reader.isCurrentlyReading && (
                         <span
-                          className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-vibe-card"
+                          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-vibe-accent border-2 border-vibe-card"
                           title="Currently reading"
                         />
                       )}
@@ -515,16 +515,16 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs sm:text-sm font-semibold text-vibe-ink truncate">
+                        <p className="text-xs sm:text-sm font-medium text-vibe-ink truncate">
                           {reader.fullName}
                         </p>
                         {reader.isCurrentUser && (
-                          <span className="text-[10px] font-mono font-bold text-vibe-accent bg-vibe-accent-subtle px-1.5 py-0.5 rounded-md">
+                          <span className="text-[10px] font-mono font-semibold text-vibe-accent bg-vibe-accent-subtle px-1.5 py-0.5 rounded-[2px]">
                             YOU
                           </span>
                         )}
                         {reader.isCurrentlyReading && (
-                          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-vibe-accent">
                             reading {reader.currentlyReadingBook || 'in session'}
                           </span>
                         )}
@@ -539,7 +539,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                   <div className="flex items-center justify-between w-full sm:w-auto sm:justify-end gap-3 sm:gap-6 pt-1 sm:pt-0 border-t sm:border-t-0 border-vibe-border-subtle">
                     {/* Goal Completion */}
                     <div className="text-left sm:text-right">
-                      <span className="font-mono text-xs sm:text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400 block">
+                      <span className="font-mono text-xs sm:text-sm font-semibold tabular-nums text-vibe-accent block">
                         {reader.goalCompletionPercent}% of daily plan
                       </span>
                       <span className="text-[10px] font-mono text-vibe-ink-muted">
@@ -548,13 +548,13 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                     </div>
 
                     {/* Streak Counter */}
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-mono text-xs font-semibold tabular-nums shrink-0">
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 font-mono text-xs font-semibold tabular-nums shrink-0">
                       <Flame className="w-3.5 h-3.5 fill-current" />
                       <span>{reader.currentStreak}d streak</span>
                     </div>
 
-                    {/* Milestone pill */}
-                    <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    {/* Milestone indicator */}
+                    <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-medium text-vibe-accent">
                       <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                       Fulfilled
                     </span>

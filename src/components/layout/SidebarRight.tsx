@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { SlidersHorizontal, Flame, Check, ArrowRight, Bookmark, BookOpen, Quote } from 'lucide-react';
+import { SlidersHorizontal, Flame, Check, Bookmark, Quote } from 'lucide-react';
+import { ElongatedArrowSvg } from '../ui/EditorialElements';
 import { useAuthStore } from '../../stores/authStore';
 import { useTimerStore } from '../../stores/timerStore';
 import { sanctuaryService } from '../../services/sanctuaryService';
@@ -101,7 +102,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
     <aside className="hidden xl:block w-72 xl:w-80 2xl:w-88 flex-shrink-0 space-y-5 py-6 pb-32 pl-4 pr-1 h-full overflow-y-auto overscroll-contain select-none transition-colors duration-500">
       
       {/* 1. Daily Reading Goal Card (Personal rhythm & self-tracking) */}
-      <div className="bg-vibe-card rounded-2xl p-5 border border-vibe-border shadow-soft transition-colors duration-150 hover:border-vibe-border">
+      <div className="editorial-card p-5 transition-colors duration-150">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
@@ -111,7 +112,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
           </div>
           <button 
             onClick={onAdjustGoal}
-            className="w-7 h-7 flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink transition-colors rounded-lg hover:bg-vibe-card-subtle cursor-pointer"
+            className="w-7 h-7 flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink transition-colors rounded-[3px] hover:bg-vibe-card-subtle cursor-pointer"
             title="Adjust daily reading plan"
             aria-label="Adjust reading commitment"
           >
@@ -152,7 +153,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
                 {user?.currentStreak ?? 0}-day streak
               </span>
             </div>
-            <span className="text-[10px] font-mono font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-mono font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
               {(user?.currentStreak ?? 0) > 0 ? 'Active' : 'Start today'}
             </span>
           </div>
@@ -180,18 +181,18 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
       </div>
 
       {/* 2. Live Co-Reading Sanctuary Widget */}
-      <div className="bg-vibe-card rounded-2xl p-5 border border-vibe-border shadow-soft transition-colors duration-150 hover:border-vibe-border space-y-3">
+      <div className="editorial-card p-5 transition-colors duration-150 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
+            <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <h2 className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink">
               Live Co-Reading
             </h2>
           </div>
-          <span className="font-mono text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+          <span className="font-mono text-[10px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
             {effectiveCoReaders.length} active
           </span>
         </div>
@@ -206,7 +207,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
               <div
                 key={reader.userId}
                 onClick={() => reader.userId && onViewUserProfile?.(reader.userId)}
-                className={`flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-vibe-card-subtle transition-colors group ${onViewUserProfile && reader.userId ? 'cursor-pointer' : ''}`}
+                className={`flex items-center gap-2.5 p-1.5 rounded-[3px] hover:bg-vibe-card-subtle transition-colors group ${onViewUserProfile && reader.userId ? 'cursor-pointer' : ''}`}
                 title={onViewUserProfile && reader.userId ? `View ${reader.fullName}'s profile` : undefined}
               >
                 {reader.avatarUrl ? (
@@ -235,7 +236,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
       </div>
 
       {/* 3. Top Wisdom Shared (Weekly Curators) */}
-      <div className="bg-vibe-card rounded-2xl p-5 border border-vibe-border shadow-soft transition-colors duration-150 hover:border-vibe-border space-y-3">
+      <div className="editorial-card p-5 transition-colors duration-150 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Bookmark className="w-3.5 h-3.5 text-amber-500" />
@@ -255,7 +256,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
               <div
                 key={curator.id}
                 onClick={() => curator.userId && onViewUserProfile?.(curator.userId)}
-                className={`p-3 rounded-xl bg-vibe-card-subtle border border-vibe-border-subtle space-y-1.5 transition-colors ${onViewUserProfile && curator.userId ? 'cursor-pointer hover:border-vibe-accent/40' : ''}`}
+                className={`p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border-subtle space-y-1.5 transition-colors ${onViewUserProfile && curator.userId ? 'cursor-pointer hover:border-vibe-accent/40' : ''}`}
                 title={onViewUserProfile && curator.userId ? `View ${curator.authorName}'s profile` : undefined}
               >
                 <div className="flex items-center justify-between">
@@ -280,10 +281,10 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
           <button
             type="button"
             onClick={onViewLeaderboard}
-            className="w-full py-2 px-3 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-vibe-accent hover:text-vibe-accent-hover hover:bg-vibe-accent-subtle/50 rounded-xl transition-all group cursor-pointer"
+            className="w-full py-2 px-3 inline-flex items-center justify-between text-xs font-semibold text-vibe-accent hover:text-vibe-accent-hover transition-all group cursor-pointer"
           >
             <span>Join Community</span>
-            <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" />
+            <ElongatedArrowSvg className="w-10 h-3 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
         </div>
       </div>

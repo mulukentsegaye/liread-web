@@ -149,12 +149,12 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           onDrop={handleDrop}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-6 animate-in fade-in duration-150"
         >
-          <div className="rounded-3xl border-2 border-dashed border-emerald-400 bg-vibe-card p-8 sm:p-12 text-center max-w-md w-full space-y-4 shadow-2xl scale-100 animate-in zoom-in-95 duration-150">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-              <BookOpen className="w-8 h-8 animate-bounce" />
+          <div className="rounded-[4px] border-2 border-dashed border-vibe-accent bg-vibe-card p-8 sm:p-12 text-center max-w-md w-full space-y-4 shadow-vibe-elevated scale-100 animate-in zoom-in-95 duration-150">
+            <div className="w-14 h-14 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto">
+              <BookOpen className="w-7 h-7 animate-bounce" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-heading text-lg font-semibold text-vibe-ink">
+              <h3 className="font-display text-xl font-normal text-vibe-ink">
                 Drop your file to read
               </h3>
               <p className="text-xs text-vibe-ink-muted">
@@ -172,8 +172,8 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="font-sans text-[10.5px] font-medium tracking-wider uppercase text-vibe-ink-muted/80">
+            <span className="w-1.5 h-1.5 rounded-[1px] bg-vibe-accent" />
+            <span className="font-sans text-[10.5px] font-medium tracking-[0.14em] uppercase text-vibe-ink-muted">
               Personal E-Reader & Documents
             </span>
           </div>
@@ -182,7 +182,7 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           </h1>
         </div>
 
-        {/* Action Button: Sleek Open Book Trigger */}
+        {/* Action Button: Editorial Open Book Trigger */}
         <div className="flex items-center gap-2">
           <input
             ref={fileInputRef}
@@ -195,25 +195,26 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer"
             title="Open a book from your device"
           >
+            <Plus className="w-4 h-4" />
             <span>Open Book</span>
           </button>
         </div>
       </div>
 
       {/* Tabs & Search Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-vibe-border pb-3">
-        {/* ReadEra Category Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-vibe-border pb-2.5 xl:pb-0">
+        {/* Category Tabs — editorial underline bar */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+            className={`pb-2 xl:pb-2.5 xl:-mb-px whitespace-nowrap text-xs sm:text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-vibe-card text-vibe-accent border border-vibe-border shadow-xs'
-                : 'text-vibe-ink-muted hover:text-vibe-ink'
+                ? 'border-vibe-accent text-vibe-ink'
+                : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
             All Books ({books.length})
@@ -221,10 +222,10 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           <button
             type="button"
             onClick={() => setActiveTab('reading_now')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+            className={`pb-2 xl:pb-2.5 xl:-mb-px whitespace-nowrap text-xs sm:text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
               activeTab === 'reading_now'
-                ? 'bg-vibe-card text-vibe-accent border border-vibe-border shadow-xs'
-                : 'text-vibe-ink-muted hover:text-vibe-ink'
+                ? 'border-vibe-accent text-vibe-ink'
+                : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
             Reading Now ({books.filter((b) => b.readingStatus === 'reading_now' || b.progressPercent < 100).length})
@@ -232,10 +233,10 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           <button
             type="button"
             onClick={() => setActiveTab('favorites')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+            className={`pb-2 xl:pb-2.5 xl:-mb-px whitespace-nowrap text-xs sm:text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
               activeTab === 'favorites'
-                ? 'bg-vibe-card text-vibe-accent border border-vibe-border shadow-xs'
-                : 'text-vibe-ink-muted hover:text-vibe-ink'
+                ? 'border-vibe-accent text-vibe-ink'
+                : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
             Favorites ({books.filter((b) => b.isFavorite).length})
@@ -243,10 +244,10 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           <button
             type="button"
             onClick={() => setActiveTab('have_read')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+            className={`pb-2 xl:pb-2.5 xl:-mb-px whitespace-nowrap text-xs sm:text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
               activeTab === 'have_read'
-                ? 'bg-vibe-card text-vibe-accent border border-vibe-border shadow-xs'
-                : 'text-vibe-ink-muted hover:text-vibe-ink'
+                ? 'border-vibe-accent text-vibe-ink'
+                : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
             Have Read ({books.filter((b) => b.progressPercent >= 100).length})
@@ -254,14 +255,14 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
         </div>
 
         {/* Search Input */}
-        <div className="relative max-w-xs w-full">
-          <Search className="w-3.5 h-3.5 text-vibe-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full xl:max-w-[220px] xl:pb-2">
+          <Search className="w-3.5 h-3.5 text-vibe-ink-muted absolute left-3 top-1/2 -translate-y-1/2 xl:-translate-y-2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search local documents..."
-            className="w-full text-xs pl-8 pr-3 py-1.5 rounded-xl border border-vibe-border bg-vibe-card text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:outline-none"
+            className="w-full text-xs pl-8 pr-3 py-1.5 rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/60 focus:outline-none"
           />
         </div>
       </div>
@@ -271,12 +272,12 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
         <div className="py-16 text-center text-xs text-vibe-ink-muted">Loading your local documents...</div>
       ) : books.length === 0 ? (
         /* Entire Library Empty State */
-        <div className="rounded-3xl border border-vibe-border bg-vibe-card p-10 sm:p-14 text-center space-y-4 shadow-soft max-w-md mx-auto my-8">
-          <div className="w-14 h-14 rounded-2xl bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto shadow-xs">
-            <BookOpen className="w-7 h-7" />
+        <div className="editorial-card rounded-[4px] p-10 sm:p-14 text-center space-y-4 max-w-md mx-auto my-8">
+          <div className="w-12 h-12 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto">
+            <BookOpen className="w-6 h-6" strokeWidth={1.75} />
           </div>
           <div className="space-y-1.5">
-            <h3 className="font-heading text-base sm:text-lg font-semibold text-vibe-ink">Your library is empty</h3>
+            <h3 className="font-display text-xl font-normal text-vibe-ink">Your library is empty</h3>
             <p className="text-xs text-vibe-ink-muted leading-relaxed max-w-xs mx-auto">
               Open any PDF, EPUB, or TXT book to start your distraction-free offline reading session.
             </p>
@@ -284,16 +285,16 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-sm font-semibold shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer"
           >
             <span>Open Book</span>
           </button>
         </div>
       ) : filteredBooks.length === 0 ? (
         /* Filter / Search Match Empty State */
-        <div className="rounded-3xl border border-vibe-border bg-vibe-card p-10 text-center space-y-3 shadow-soft max-w-md mx-auto my-8">
-          <FolderOpen className="w-10 h-10 text-vibe-ink-muted mx-auto" />
-          <h3 className="font-heading text-sm font-semibold text-vibe-ink">No books found in this section</h3>
+        <div className="editorial-card rounded-[4px] p-10 text-center space-y-3 max-w-md mx-auto my-8">
+          <FolderOpen className="w-9 h-9 text-vibe-ink-muted mx-auto" strokeWidth={1.5} />
+          <h3 className="font-display text-lg font-normal text-vibe-ink">No books found in this section</h3>
           <p className="text-xs text-vibe-ink-muted">
             No documents matched your current tab or search query.
           </p>
@@ -303,24 +304,24 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
               setActiveTab('all');
               setSearchQuery('');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-xs text-vibe-ink font-medium hover:bg-vibe-card transition-colors cursor-pointer mt-1"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] border border-vibe-border bg-vibe-card-subtle text-xs text-vibe-ink font-medium hover:bg-vibe-card transition-colors cursor-pointer mt-1"
           >
             Show All Books
           </button>
         </div>
       ) : (
         /* Books Grid */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5">
           {filteredBooks.map((book) => (
             <div
               key={book.id}
               onClick={() => handleOpenBook(book)}
-              className="group bg-vibe-card border border-vibe-border rounded-2xl p-3.5 sm:p-4 shadow-soft hover:shadow-float transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="group editorial-card rounded-[4px] p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
-                {/* Top header row: format pill & favorite button */}
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-vibe-accent-subtle text-vibe-accent border border-vibe-accent/20">
+                {/* Top header row: format badge & favorite button */}
+                <div className="flex items-center justify-between mb-3.5">
+                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-vibe-accent-subtle text-vibe-accent">
                     {book.format}
                   </span>
 
@@ -328,7 +329,7 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
                     <button
                       type="button"
                       onClick={() => toggleFavorite(book.id)}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded-[3px] transition-colors cursor-pointer ${
                         book.isFavorite ? 'text-amber-500' : 'text-vibe-ink-muted hover:text-amber-500'
                       }`}
                       title={book.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -338,7 +339,7 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
                     <button
                       type="button"
                       onClick={() => deleteBook(book.id)}
-                      className="p-1.5 text-vibe-ink-muted hover:text-rose-500 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-[3px] text-vibe-ink-muted hover:text-rose-500 transition-colors cursor-pointer"
                       title="Remove from library"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -347,8 +348,8 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
                 </div>
 
                 {/* Cover & Title */}
-                <div className="flex gap-3.5 items-start mb-3">
-                  <div className="w-16 h-22 sm:w-18 sm:h-26 rounded-xl overflow-hidden border border-vibe-border shadow-md flex-shrink-0 bg-vibe-card-subtle relative group-hover:scale-105 transition-transform duration-200">
+                <div className="flex gap-4 items-start mb-4">
+                  <div className="w-16 h-24 sm:w-[72px] sm:h-[104px] rounded-[2px] overflow-hidden border border-vibe-border editorial-book-shadow flex-shrink-0 bg-vibe-studio relative group-hover:-translate-y-0.5 transition-transform duration-200">
                     {book.coverUrl ? (
                       <img 
                         src={book.coverUrl} 
@@ -357,22 +358,21 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full bg-emerald-950/20 text-vibe-accent flex flex-col items-center justify-center p-2 text-center animate-pulse">
-                        <FileText className="w-6 h-6 mb-1 opacity-70" />
-                        <span className="text-[8px] font-mono font-bold uppercase tracking-tight">{book.format}</span>
-                        <span className="text-[7px] text-vibe-ink-muted mt-0.5">Generating...</span>
+                      <div className="w-full h-full bg-vibe-accent-subtle/50 text-vibe-accent flex flex-col items-center justify-center p-2 text-center">
+                        <FileText className="w-6 h-6 mb-1 opacity-75" strokeWidth={1.5} />
+                        <span className="text-[8px] font-mono font-semibold uppercase tracking-tight">{book.format}</span>
                       </div>
                     )}
                     {/* Subtle book spine edge highlight */}
-                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-r from-black/40 via-white/10 to-transparent pointer-events-none" />
+                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-r from-black/35 via-white/10 to-transparent pointer-events-none" />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-semibold text-vibe-ink line-clamp-2 leading-snug group-hover:text-vibe-accent transition-colors">
+                    <h3 className="font-display text-[16px] font-normal text-vibe-ink line-clamp-2 leading-snug group-hover:text-vibe-accent transition-colors">
                       {book.title}
                     </h3>
                     <p className="text-xs text-vibe-ink-muted mt-1 truncate">{book.author}</p>
-                    <span className="text-[10px] text-vibe-ink-muted font-mono block mt-1">
+                    <span className="text-[10.5px] text-vibe-ink-muted font-mono block mt-1.5">
                       {Math.round(book.fileSize / 1024)} KB
                     </span>
                   </div>
@@ -380,7 +380,7 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
               </div>
 
               {/* Progress & Read Action Footer */}
-              <div className="pt-3 border-t border-vibe-border flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-vibe-border/80 flex items-center justify-between gap-3">
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
                     <span className="text-[11px] truncate">
@@ -390,9 +390,9 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
                       {book.progressPercent}%
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-vibe-card-subtle overflow-hidden">
+                  <div className="w-full h-1 rounded-[1px] bg-vibe-card-subtle overflow-hidden">
                     <div
-                      className="h-full bg-vibe-accent rounded-full transition-all duration-500"
+                      className="h-full bg-vibe-accent rounded-[1px] transition-all duration-500"
                       style={{ width: `${Math.max(book.progressPercent, 2)}%` }}
                     />
                   </div>
@@ -404,7 +404,7 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
                     e.stopPropagation();
                     handleOpenBook(book);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-vibe-accent/10 hover:bg-vibe-accent text-vibe-accent hover:text-white text-xs font-medium transition-all shrink-0 cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] bg-vibe-accent-subtle hover:bg-vibe-accent text-vibe-accent hover:text-white text-xs font-medium transition-colors shrink-0 cursor-pointer"
                   title="Open this book in the reader"
                 >
                   <BookOpen className="w-3.5 h-3.5" />

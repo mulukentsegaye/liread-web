@@ -18,6 +18,7 @@ import { useFeedStore } from '../../stores/feedStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useNoticeStore, toast } from '../../stores/noticeStore';
 import { AnimatedCounter } from '../ui/AnimatedCounter';
+import { SmartBookCover } from '../landing/SmartBookCover';
 
 interface PostCardProps {
   className?: string;
@@ -26,31 +27,6 @@ interface PostCardProps {
   onSelectBookForTimer?: (title: string, author: string, cover?: string) => void;
   onViewBookDetails?: (title: string, author: string, cover?: string) => void;
   onViewUserProfile?: (userId: string) => void;
-}
-
-// Deterministic cover color from book title
-function bookCoverColor(title: string): string {
-  const colors = [
-    '#1a3a4a', '#2d4a3e', '#3a2d4a', '#4a2d2d', '#2d3a4a',
-    '#3a4a2d', '#4a3a2d', '#2d2d4a', '#4a2d3a', '#3a2d3a',
-  ];
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = (hash * 31 + title.charCodeAt(i)) % colors.length;
-  }
-  return colors[Math.abs(hash)];
-}
-
-function bookCoverAccent(title: string): string {
-  const accents = [
-    '#7fb5c8', '#7dc4a0', '#a697c8', '#c87a7a', '#7a97c8',
-    '#a0c87a', '#c8a07a', '#7a7ac8', '#c87aa0', '#a07ac8',
-  ];
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = (hash * 31 + title.charCodeAt(i)) % accents.length;
-  }
-  return accents[Math.abs(hash)];
 }
 
 export const PostCard: React.FC<PostCardProps> = ({
@@ -69,8 +45,6 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [hasCopied, setHasCopied] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const coverBg = bookCoverColor(post.bookTitle);
-  const coverAccent = bookCoverAccent(post.bookTitle);
 
   // Close dropdown on outside click or Escape key
   useEffect(() => {
@@ -189,7 +163,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   return (
     <article
       style={style}
-      className={`bg-vibe-card border border-vibe-border rounded-2xl relative shadow-soft hover:shadow-float transition-shadow duration-200 group ${isMenuOpen ? 'z-40' : 'z-0'} ${className}`}
+      className={`editorial-card rounded-[4px] relative transition-shadow duration-200 group ${isMenuOpen ? 'z-40' : 'z-0'} ${className}`}
     >
 
       {/* Author header */}
@@ -207,7 +181,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           <img
             src={post.authorAvatar}
             alt={post.authorName}
-            className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-vibe-border group-hover/author:ring-2 group-hover/author:ring-vibe-accent transition-all"
+            className="w-8 h-8 rounded-[3px] object-cover flex-shrink-0 ring-1 ring-vibe-border group-hover/author:ring-vibe-accent transition-all"
           />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -216,7 +190,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="font-mono text-[11px] text-vibe-ink-muted">{post.timeAgo}</span>
               <span className="text-vibe-border">·</span>
-              <span className="font-sans text-[10px] font-medium uppercase tracking-wider text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-full">
+              <span className="font-sans text-[10px] font-medium uppercase tracking-wider text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
                 {post.tag}
               </span>
             </div>
@@ -237,7 +211,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               setIsMenuOpen((prev) => !prev);
             }}
             title="More options"
-            className={`w-8 h-8 flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
+            className={`w-8 h-8 flex items-center justify-center rounded-[3px] transition-colors cursor-pointer ${
               isMenuOpen
                 ? 'bg-vibe-card-subtle text-vibe-ink'
                 : 'text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle'
@@ -253,7 +227,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               role="menu"
               aria-label="Passage options menu"
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-full mt-1.5 w-56 rounded-2xl bg-vibe-card border border-vibe-border shadow-elevated p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 select-none text-left"
+              className="absolute right-0 top-full mt-1.5 w-56 rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 select-none text-left"
             >
               <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-vibe-ink-muted">
                 Passage Options
@@ -269,7 +243,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                     setIsMenuOpen(false);
                     onViewUserProfile(post.userId);
                   }}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
+                  className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
                 >
                   <User className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-accent flex-shrink-0" />
                   <span className="truncate">View Reader Profile</span>
@@ -280,11 +254,11 @@ export const PostCard: React.FC<PostCardProps> = ({
                 type="button"
                 role="menuitem"
                 onClick={handleCopy}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-vibe-card-subtle transition-colors flex items-center justify-between text-vibe-ink cursor-pointer group/item"
+                className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center justify-between text-vibe-ink cursor-pointer group/item"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {hasCopied ? (
-                    <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-vibe-accent flex-shrink-0" />
                   ) : (
                     <Copy className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-ink flex-shrink-0" />
                   )}
@@ -299,7 +273,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={handleStartTimer}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
+                  className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
                 >
                   <Timer className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-accent flex-shrink-0" />
                   <span className="truncate">Read with Timer</span>
@@ -312,7 +286,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={handleViewBookDetails}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
+                  className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
                 >
                   <BookOpen className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-accent flex-shrink-0" />
                   <span className="truncate">View Book Details</span>
@@ -324,7 +298,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 type="button"
                 role="menuitem"
                 onClick={handleToggleBookmark}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
+                className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
               >
                 <Bookmark
                   className={`w-4 h-4 flex-shrink-0 ${
@@ -341,7 +315,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 type="button"
                 role="menuitem"
                 onClick={handleShare}
-                className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
+                className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
               >
                 <Share2 className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-ink flex-shrink-0" />
                 <span className="truncate">Share Passage</span>
@@ -355,7 +329,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                     type="button"
                     role="menuitem"
                     onClick={handleDeletePost}
-                    className="w-full px-3 py-2 text-xs font-medium rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2.5 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4 flex-shrink-0" />
                     <span className="truncate">Delete Passage</span>
@@ -373,36 +347,23 @@ export const PostCard: React.FC<PostCardProps> = ({
 
           {/* Book cover & info trigger */}
           <div
-            className="flex-shrink-0 w-[64px] sm:w-[72px] cursor-pointer group/cover"
+            className="flex-shrink-0 w-[68px] sm:w-[76px] cursor-pointer group/cover"
             onClick={() => onViewBookDetails?.(post.bookTitle, post.bookAuthor, post.coverImageUrl)}
             title={`View "${post.bookTitle}" details`}
           >
-            {post.coverImageUrl ? (
-              <div className="relative w-[64px] sm:w-[72px] h-[92px] sm:h-[100px] rounded-lg overflow-hidden shadow-md ring-1 ring-black/10 group-hover/cover:shadow-lg transition-shadow duration-300">
-                <img
+            <div className="p-2 bg-vibe-studio rounded-[2px] border border-vibe-border/50 transition-colors group-hover/cover:border-vibe-accent/40">
+              <div className="relative w-full aspect-[2/3] rounded-[1px] overflow-hidden editorial-book-shadow group-hover/cover:-translate-y-0.5 transition-transform duration-300">
+                <SmartBookCover
+                  title={post.bookTitle}
+                  author={post.bookAuthor}
                   src={post.coverImageUrl}
                   alt={post.bookTitle}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
+                  className="w-full h-full"
                 />
               </div>
-            ) : (
-              <div
-                className="relative w-[64px] sm:w-[72px] h-[92px] sm:h-[100px] rounded-lg shadow-md ring-1 ring-black/10 flex flex-col items-center justify-between p-2 sm:p-2.5 group-hover/cover:shadow-lg transition-shadow duration-300 overflow-hidden"
-                style={{ backgroundColor: coverBg }}
-              >
-                {/* Spine line */}
-                <div className="absolute left-2 top-0 bottom-0 w-px opacity-30" style={{ backgroundColor: coverAccent }} />
-                <span className="text-[9px] font-semibold tracking-wide text-center leading-tight line-clamp-3 z-10" style={{ color: coverAccent }}>
-                  {post.bookTitle.toUpperCase()}
-                </span>
-                <span className="text-[8px] opacity-60 text-center z-10" style={{ color: coverAccent }}>
-                  {post.bookAuthor}
-                </span>
-              </div>
-            )}
+            </div>
             <p
-              className="text-[10px] text-vibe-ink-muted group-hover/cover:text-vibe-accent text-center mt-1.5 leading-tight line-clamp-2 transition-colors cursor-pointer block w-full group-hover/cover:underline"
+              className="text-[10.5px] text-vibe-ink-muted group-hover/cover:text-vibe-accent text-center mt-1.5 leading-tight line-clamp-2 transition-colors cursor-pointer block w-full group-hover/cover:underline"
             >
               {post.bookTitle}
             </p>
@@ -411,13 +372,9 @@ export const PostCard: React.FC<PostCardProps> = ({
           {/* Quote block */}
           <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
             {post.quoteText && post.quoteText.trim().length > 0 ? (
-              <div>
-                {/* Opening mark */}
-                <span className="font-display text-2xl leading-none text-vibe-accent/40 block -mb-1 select-none" aria-hidden>
-                  "
-                </span>
-                <blockquote className="font-display italic font-normal text-[15px] sm:text-[18px] text-vibe-ink leading-relaxed break-words">
-                  {post.quoteText}
+              <div className="pl-3.5 border-l-2 border-vibe-accent/40">
+                <blockquote className="font-display italic font-normal text-[16px] sm:text-[18.5px] text-vibe-ink leading-[1.6] break-words">
+                  “{post.quoteText}”
                 </blockquote>
               </div>
             ) : post.recommendationText && post.recommendationText.trim().length > 0 ? (
@@ -457,7 +414,9 @@ export const PostCard: React.FC<PostCardProps> = ({
               strokeWidth={1.5}
             />
           ))}
-          <span className="ml-1.5 font-mono text-xs font-medium text-vibe-ink-muted">{post.rating}.0</span>
+          <span className="ml-1.5 font-mono text-xs font-medium text-vibe-ink-muted">
+            {Number.isInteger(post.rating) ? `${post.rating}.0` : post.rating}
+          </span>
         </div>
       )}
 
@@ -482,7 +441,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 ? `${post.upvotesCount} reader${post.upvotesCount === 1 ? '' : 's'} liked this passage` 
                 : 'Like passage'
             }
-            className={`relative flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-all active:scale-95 cursor-pointer ${
+            className={`relative flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] text-xs font-medium transition-all active:scale-95 cursor-pointer ${
               post.isUpvoted
                 ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 font-semibold'
                 : 'text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink'
@@ -517,7 +476,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 ? `${post.commentsCount} comment${post.commentsCount === 1 ? '' : 's'}` 
                 : 'Comment on passage'
             }
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] text-xs font-medium text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink transition-colors cursor-pointer"
           >
             <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span className="font-mono text-xs">{post.commentsCount || 0}</span>
@@ -533,7 +492,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               ? `Saved by ${post.bookmarksCount} reader${post.bookmarksCount === 1 ? '' : 's'}`
               : 'Save to library'
           }
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] text-xs font-medium transition-colors cursor-pointer ${
             post.isSaved
               ? 'bg-vibe-accent-subtle text-vibe-accent font-semibold'
               : 'text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink'

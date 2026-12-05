@@ -210,18 +210,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-md rounded-2xl sm:rounded-3xl p-5 sm:p-7 bg-vibe-card border border-vibe-border text-vibe-ink shadow-vibe-elevated flex flex-col justify-between max-h-[92vh] overflow-y-auto transition-all"
+        className="w-full max-w-md rounded-[4px] p-5 sm:p-7 bg-vibe-card border border-vibe-border text-vibe-ink shadow-vibe-elevated flex flex-col justify-between max-h-[92vh] overflow-y-auto transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
           {/* Header */}
           <div className="flex items-center justify-between border-b border-vibe-border pb-3.5 mb-4">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-vibe-accent/15 text-vibe-accent flex items-center justify-center flex-shrink-0">
+              <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center flex-shrink-0">
                 {tab === 'forgot' ? <KeyRound className="w-4 h-4" /> : <User className="w-4 h-4" />}
               </div>
               <div className="min-w-0">
-                <h2 className="font-heading text-base sm:text-lg font-bold text-vibe-ink truncate">
+                <h2 className="font-display text-xl font-normal text-vibe-ink truncate">
                   {tab === 'signup' 
                     ? 'Create Reader Account' 
                     : tab === 'forgot' 
@@ -234,7 +234,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               onClick={onClose}
               aria-label="Close modal"
-              className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
+              className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -243,9 +243,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* Status Message Banner */}
           {statusMessage && (
             <div 
-              className={`mb-4 p-3 rounded-xl text-xs flex flex-col gap-2 border ${
+              className={`mb-4 p-3 rounded-[3px] text-xs flex flex-col gap-2 border ${
                 statusMessage.type === 'success'
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                  ? 'bg-vibe-accent-subtle text-vibe-accent border-vibe-accent/30'
                   : statusMessage.type === 'error'
                   ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30'
                   : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30'
@@ -266,7 +266,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="button"
                     disabled={isResending || !email}
                     onClick={handleResendInModal}
-                    className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-vibe-accent text-white font-semibold text-xs hover:bg-vibe-accent-hover disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
+                    className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     {isResending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
                     <span>Resend confirmation link</span>
@@ -280,20 +280,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {tab === 'signin' && (
             <form onSubmit={handleSignIn} className="space-y-3.5">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-vibe-ink">Email Address</label>
+                <label className="text-xs font-medium text-vibe-ink">Email Address</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full min-h-[42px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full min-h-[42px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                   placeholder="you@example.com"
                 />
               </div>
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-vibe-ink">Password</label>
+                  <label className="text-xs font-medium text-vibe-ink">Password</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -311,7 +311,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full min-h-[42px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full min-h-[42px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                   placeholder="••••••••"
                 />
               </div>
@@ -319,7 +319,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-all active:scale-98 cursor-pointer"
+                className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
                 <span>Sign In to Liread</span>
@@ -330,7 +330,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => { setTab('signup'); setStatusMessage(null); }}
-                  className="text-vibe-accent font-semibold hover:underline cursor-pointer"
+                  className="text-vibe-accent font-medium hover:underline cursor-pointer"
                 >
                   Create one now
                 </button>
@@ -343,11 +343,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-4">
               {resetSent ? (
                 <div className="space-y-4 py-3 text-center animate-in fade-in duration-200">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent mx-auto flex items-center justify-center">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div className="space-y-1.5">
-                    <p className="text-xs sm:text-sm font-semibold text-vibe-ink">
+                    <p className="text-xs sm:text-sm font-medium text-vibe-ink">
                       Recovery Link Dispatched
                     </p>
                     <p className="text-xs text-vibe-ink-secondary leading-relaxed">
@@ -362,7 +362,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setStatusMessage(null);
                         setResetSent(false);
                       }}
-                      className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-vibe-accent text-white text-xs font-semibold hover:bg-vibe-accent-hover transition-colors shadow-xs cursor-pointer"
+                      className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-vibe-accent text-white text-xs font-medium hover:bg-vibe-accent-hover transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Return to Sign In</span>
@@ -376,7 +376,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </p>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-vibe-ink">Email Address</label>
+                    <label className="text-xs font-medium text-vibe-ink">Email Address</label>
                     <input
                       type="email"
                       required
@@ -385,7 +385,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setEmail(e.target.value);
                         setStatusMessage(null);
                       }}
-                      className="w-full min-h-[42px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                      className="w-full min-h-[42px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                       placeholder="you@example.com"
                       autoFocus
                     />
@@ -394,7 +394,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSendingReset}
-                    className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-all active:scale-98 cursor-pointer"
+                    className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
                   >
                     {isSendingReset ? (
                       <>
@@ -428,7 +428,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setTab('signup');
                         setStatusMessage(null);
                       }}
-                      className="text-vibe-accent font-semibold hover:underline cursor-pointer"
+                      className="text-vibe-accent font-medium hover:underline cursor-pointer"
                     >
                       Create account
                     </button>
@@ -442,19 +442,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {tab === 'signup' && (
             <form onSubmit={handleSignUp} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-vibe-ink">Full Name</label>
+                <label className="text-xs font-medium text-vibe-ink">Full Name</label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full min-h-[40px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                   placeholder="Virginia Woolf"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-vibe-ink">Username Handle</label>
+                <label className="text-xs font-medium text-vibe-ink">Username Handle</label>
                 <input
                   type="text"
                   required
@@ -463,13 +463,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setUsername(e.target.value);
                     setStatusMessage(null);
                   }}
-                  className="w-full min-h-[40px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full min-h-[40px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                   placeholder="@virginia"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-vibe-ink">Email Address</label>
+                <label className="text-xs font-medium text-vibe-ink">Email Address</label>
                 <input
                   type="email"
                   required
@@ -481,11 +481,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     const typo = emailValidationService.detectTypo(newEmail);
                     setTypoSuggestion(typo.hasTypo ? typo : null);
                   }}
-                  className="w-full min-h-[40px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full min-h-[40px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                   placeholder="virginia@example.com"
                 />
                 {typoSuggestion?.hasTypo && typoSuggestion.suggestedEmail && (
-                  <div className="mt-1 p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2 text-[11px] text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
+                  <div className="mt-1 p-2 rounded-[3px] bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2 text-[11px] text-amber-900 dark:text-amber-200 animate-in fade-in duration-150">
                     <span className="truncate">
                       Did you mean <strong>{typoSuggestion.suggestedEmail}</strong>?
                     </span>
@@ -496,7 +496,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setTypoSuggestion(null);
                         setStatusMessage(null);
                       }}
-                      className="px-2 py-0.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-medium text-[10px] whitespace-nowrap cursor-pointer transition-colors shadow-xs"
+                      className="px-2 py-0.5 rounded-[2px] bg-amber-600 hover:bg-amber-700 text-white font-medium text-[10px] whitespace-nowrap cursor-pointer transition-colors"
                     >
                       Use this
                     </button>
@@ -505,14 +505,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-vibe-ink">Password</label>
+                <label className="text-xs font-medium text-vibe-ink">Password</label>
                 <input
                   type="password"
                   required
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full min-h-[40px] px-3.5 text-xs rounded-xl bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full min-h-[40px] px-3.5 text-xs rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 transition-colors"
                   placeholder="At least 6 characters"
                 />
               </div>
@@ -520,7 +520,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition-all active:scale-98 cursor-pointer"
+                className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                 <span>Join Liread Community</span>
@@ -531,7 +531,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => { setTab('signin'); setStatusMessage(null); }}
-                  className="text-vibe-accent font-semibold hover:underline cursor-pointer"
+                  className="text-vibe-accent font-medium hover:underline cursor-pointer"
                 >
                   Sign in instead
                 </button>

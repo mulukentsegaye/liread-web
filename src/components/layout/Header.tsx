@@ -241,7 +241,7 @@ export const Header: React.FC<HeaderProps> = ({
     if (!showDropdown || searchVal.trim().length < 1) return null;
 
     return (
-      <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl border border-vibe-border bg-vibe-card shadow-2xl overflow-hidden max-h-[65vh] sm:max-h-96 overflow-y-auto overscroll-contain backdrop-blur-md animate-in fade-in zoom-in-95 duration-150">
+      <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-[4px] border border-vibe-border bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-[65vh] sm:max-h-96 overflow-y-auto overscroll-contain backdrop-blur-md animate-in fade-in zoom-in-95 duration-150">
         {/* 1. Live Searching Status Banner */}
         {isSearching && (
           <div className="px-3.5 py-2.5 bg-vibe-accent/10 border-b border-vibe-accent/20 flex items-center justify-between text-xs text-vibe-accent font-medium">
@@ -337,7 +337,7 @@ export const Header: React.FC<HeaderProps> = ({
                 title={`View dedicated book page for "${book.title}"`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-10 h-14 rounded-md overflow-hidden bg-vibe-border/30 flex-shrink-0 border border-vibe-border shadow-xs flex items-center justify-center">
+                  <div className="w-10 h-14 rounded-[2px] overflow-hidden editorial-studio-tile flex-shrink-0 border border-vibe-border/60 shadow-xs flex items-center justify-center">
                     {book.coverThumbnailUrl ? (
                       <img
                         src={book.coverThumbnailUrl}
@@ -351,13 +351,13 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
+                    <p className="font-display text-sm font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
                       {book.title}
                     </p>
                     <p className="text-[11px] text-vibe-ink-muted truncate">
                       by {book.author}
                       {book.firstPublishYear && (
-                        <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-vibe-card-subtle border border-vibe-border">
+                        <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-[2px] bg-vibe-card-subtle border border-vibe-border">
                           {book.firstPublishYear}
                         </span>
                       )}
@@ -373,7 +373,7 @@ export const Header: React.FC<HeaderProps> = ({
                       setShowDropdown(false);
                       onSelectBookForTimer?.(book.title, book.author, book.coverImageUrl);
                     }}
-                    className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-vibe-border bg-vibe-card hover:bg-vibe-card-subtle text-vibe-ink text-[11px] font-medium transition-colors cursor-pointer"
+                    className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-vibe-border bg-vibe-card hover:bg-vibe-card-subtle text-vibe-ink text-[11px] font-medium transition-colors cursor-pointer"
                     title={`Start reading timer for "${book.title}"`}
                   >
                     <span>Read</span>
@@ -390,7 +390,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={handleSeeAll}
-                className="w-full py-2 px-3 rounded-xl bg-vibe-accent text-white hover:bg-vibe-accent-hover text-xs font-semibold flex items-center justify-between transition-all group cursor-pointer shadow-xs active:scale-[0.99]"
+                className="w-full py-2.5 px-3.5 rounded-[3px] bg-vibe-accent text-white hover:bg-vibe-accent-hover text-xs font-semibold flex items-center justify-between transition-all group cursor-pointer shadow-xs"
               >
                 <span className="truncate">
                   {totalFound > suggestions.length
@@ -430,8 +430,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-vibe-border bg-vibe-card/95 backdrop-blur-md">
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-14 sm:h-15 gap-2 sm:gap-3.5">
+    <header className="sticky top-0 z-40 w-full border-b border-vibe-border bg-vibe-bg/92 backdrop-blur-md">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-16 gap-2 sm:gap-4">
 
         {/* Top-Left Corner Sidebar Collapse / Maximize Toggle */}
         {onToggleSidebar && (
@@ -441,7 +441,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label={isSidebarCollapsed ? 'Expand sidebar menu' : 'Minimize sidebar to icons'}
             aria-expanded={!isSidebarCollapsed}
             title={isSidebarCollapsed ? 'Maximize sidebar' : 'Minimize sidebar to icons'}
-            className="hidden md:flex w-9 h-9 items-center justify-center rounded-xl border border-vibe-border/80 bg-vibe-card hover:bg-vibe-card-subtle hover:border-vibe-accent/40 text-vibe-ink-secondary hover:text-vibe-ink transition-all active:scale-95 flex-shrink-0 cursor-pointer shadow-2xs"
+            className="hidden md:flex w-9 h-9 items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card hover:bg-vibe-card-subtle hover:border-vibe-accent/40 text-vibe-ink-secondary hover:text-vibe-ink transition-all active:scale-95 flex-shrink-0 cursor-pointer"
           >
             {isSidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4 text-vibe-accent" strokeWidth={1.8} />
@@ -458,15 +458,15 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 group outline-none cursor-pointer"
           title="Liread — Home"
         >
-          <LireadLogo size="md" className="transition-transform group-hover:scale-105 group-active:scale-95" />
-          <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-vibe-ink hidden sm:block">
+          <LireadLogo size="md" className="!rounded-[3px] shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
+          <span className="font-display text-xl font-semibold tracking-tight text-vibe-ink hidden sm:block">
             Liread
           </span>
         </button>
 
         {/* Center Search Bar (md+) */}
         <div className="hidden md:flex flex-1 max-w-lg mx-auto relative" ref={desktopSearchRef}>
-          <div className="relative w-full flex items-center">
+          <div className="relative w-full flex items-center bg-vibe-card border border-vibe-border rounded-[3px] shadow-[0_6px_18px_-10px_rgba(15,23,42,0.08)] focus-within:border-vibe-accent transition-all">
             {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
               <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
             ) : isSearching ? (
@@ -484,14 +484,10 @@ export const Header: React.FC<HeaderProps> = ({
                   setShowDropdown(true);
                 }
               }}
-              placeholder={isOffline ? "Search offline books & authors..." : "Search books by title, author..."}
-              className={`w-full bg-vibe-bg text-sm text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-22 py-2 rounded-xl border focus:outline-none transition-all ${
-                isOffline 
-                  ? 'border-amber-500/40 focus:border-amber-500/70'
-                  : 'border-vibe-border focus:border-vibe-ink-muted/50'
-              }`}
+              placeholder={isOffline ? "Search offline books & authors..." : "Search books by title, author, or ISBN"}
+              className="w-full bg-transparent text-[13px] text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-24 py-2 focus:outline-none"
             />
-            <div className="absolute right-2 flex items-center gap-1.5">
+            <div className="absolute right-1.5 flex items-center gap-1.5">
               {isSearching && (
                 <span title="Searching catalog...">
                   <Loader2 className="w-4 h-4 text-vibe-accent animate-spin" />
@@ -501,7 +497,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="p-1 rounded-lg text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                  className="p-1 rounded-[2px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
                   title="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -511,7 +507,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleSeeAll}
-                  className="px-2 py-0.5 rounded-lg bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-semibold transition-all cursor-pointer shadow-2xs"
+                  className="px-3 py-1 rounded-[2px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-semibold transition-all cursor-pointer"
                   title="Search catalog (Enter)"
                 >
                   Search
@@ -524,7 +520,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right Section */}
-        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 ml-auto">
 
           {/* Theme Toggle */}
           <VibeTriggerButton variant="header" />
@@ -533,7 +529,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onGoToLogin}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all active:scale-95 shadow-xs cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all active:scale-95 cursor-pointer"
             >
               Sign In
             </button>
@@ -549,7 +545,7 @@ export const Header: React.FC<HeaderProps> = ({
               }
             }}
             aria-label="Search"
-            className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-[3px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
           >
             {isMobileSearchOpen ? (
               <X className="w-4.5 h-4.5" strokeWidth={2} />
@@ -563,7 +559,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onViewSanctuary || onViewProfile}
             aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
-            className="flex sm:hidden items-center gap-1 px-2 py-1 rounded-lg bg-vibe-accent-subtle border border-vibe-accent/20 text-vibe-accent active:scale-95 transition-transform cursor-pointer"
+            className="flex sm:hidden items-center gap-1 px-2 py-1 rounded-[3px] bg-vibe-accent-subtle border border-vibe-accent/25 text-vibe-accent active:scale-95 transition-transform cursor-pointer"
             title="View reading streak in Community"
           >
             <Flame className="w-3.5 h-3.5 fill-current" />
@@ -575,7 +571,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onViewSanctuary || onViewProfile}
             aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-vibe-accent-subtle border border-vibe-accent/20 text-vibe-accent hover:border-vibe-accent/40 active:scale-95 transition-all cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] bg-vibe-accent-subtle border border-vibe-accent/25 text-vibe-accent hover:border-vibe-accent/50 active:scale-95 transition-all cursor-pointer"
             title="View reading streak in Community"
           >
             <Flame className="w-3.5 h-3.5 fill-current" />
@@ -588,7 +584,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setNotificationsOpen(!isNotificationsOpen)}
               aria-label="Notifications"
-              className="relative w-9 h-9 flex items-center justify-center rounded-xl text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className="relative w-9 h-9 flex items-center justify-center rounded-[3px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
             >
               <Bell className="w-4.5 h-4.5" strokeWidth={1.75} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-vibe-secondary ring-1 ring-vibe-card" />
@@ -600,13 +596,13 @@ export const Header: React.FC<HeaderProps> = ({
                   className="fixed inset-0 z-40"
                   onClick={() => setNotificationsOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-vibe-card border border-vibe-border shadow-vibe-elevated p-3.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-vibe-border">
-                    <span className="font-sans text-xs font-medium uppercase tracking-wider text-vibe-ink">Notifications</span>
+                <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-vibe-border">
+                    <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-vibe-ink">Notifications</span>
                     <span className="text-[10px] text-vibe-ink-muted">All caught up</span>
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="p-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border/60">
+                    <div className="p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border/60">
                       <p className="font-medium text-vibe-ink">Welcome to Liread</p>
                       <p className="text-vibe-ink-muted text-[11px] mt-0.5 leading-relaxed">
                         Start your reading timer today to log your first streak session and join the Consistent Circle.
@@ -622,7 +618,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onViewProfile || onGoToLogin}
-            className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-vibe-accent/40 transition-all active:scale-95 flex-shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-vibe-border hover:ring-vibe-accent transition-all active:scale-95 flex-shrink-0 cursor-pointer"
             title={`${user?.fullName ?? 'Guest'} — View profile`}
           >
             <img
@@ -637,8 +633,8 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile search drawer */}
       {isMobileSearchOpen && (
-        <div className="md:hidden px-3.5 sm:px-4 pb-3.5 pt-1 border-t border-vibe-border-subtle relative bg-vibe-card/95 backdrop-blur-md" ref={mobileSearchRef}>
-          <div className="relative flex items-center mt-1.5">
+        <div className="md:hidden px-3.5 sm:px-4 pb-3.5 pt-1 border-t border-vibe-border-subtle relative bg-vibe-bg/95 backdrop-blur-md" ref={mobileSearchRef}>
+          <div className="relative flex items-center mt-1.5 bg-vibe-card border border-vibe-border rounded-[3px] focus-within:border-vibe-accent">
             {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
               <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
             ) : isSearching ? (
@@ -658,13 +654,9 @@ export const Header: React.FC<HeaderProps> = ({
                 }
               }}
               placeholder={isOffline ? "Search offline books & authors..." : "Search books by title, author..."}
-              className={`w-full bg-vibe-bg text-sm text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-22 py-2.5 rounded-xl border focus:outline-none transition-all ${
-                isOffline 
-                  ? 'border-amber-500/40 focus:border-amber-500/70'
-                  : 'border-vibe-border focus:border-vibe-ink-muted/50'
-              }`}
+              className="w-full bg-transparent text-sm text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-24 py-2.5 focus:outline-none"
             />
-            <div className="absolute right-2 flex items-center gap-1.5">
+            <div className="absolute right-1.5 flex items-center gap-1.5">
               {isSearching && (
                 <span title="Searching catalog...">
                   <Loader2 className="w-4 h-4 text-vibe-accent animate-spin" />
@@ -674,7 +666,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="p-1 rounded-lg text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                  className="p-1 rounded-[2px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
                   title="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -684,7 +676,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleSeeAll}
-                  className="px-2 py-0.5 rounded-lg bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-semibold transition-all cursor-pointer shadow-2xs"
+                  className="px-2.5 py-1 rounded-[2px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-semibold transition-all cursor-pointer"
                   title="Search catalog (Enter)"
                 >
                   Search

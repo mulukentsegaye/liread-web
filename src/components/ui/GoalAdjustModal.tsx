@@ -50,31 +50,31 @@ export const GoalAdjustModal: React.FC = () => {
       onClick={closeGoalModal}
     >
       <div
-        className="relative w-full max-w-md rounded-3xl bg-vibe-card border border-vibe-border shadow-2xl p-6 sm:p-7 max-h-[92dvh] overflow-y-auto overscroll-contain transition-all duration-300 celebration-toast-enter"
+        className="relative w-full max-w-md rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-6 sm:p-7 max-h-[92dvh] overflow-y-auto overscroll-contain transition-all duration-300 celebration-toast-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-emerald-600" />
+        <div className="absolute top-0 left-0 right-0 h-[3px] bg-vibe-accent" />
 
         {/* Close Button */}
         <button
           type="button"
           onClick={closeGoalModal}
           aria-label="Close dialog"
-          className="absolute top-4.5 right-4.5 w-8 h-8 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors"
+          className="absolute top-4.5 right-4.5 w-8 h-8 rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="flex flex-col items-center text-center mt-2">
           {/* Target Icon */}
-          <div className="w-13 h-13 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-3.5 shadow-md">
-            <Target className="w-6.5 h-6.5 text-amber-200 fill-amber-200/30" />
+          <div className="w-12 h-12 rounded-[3px] bg-vibe-accent text-white flex items-center justify-center mb-3.5">
+            <Target className="w-6 h-6 text-amber-200 fill-amber-200/30" />
           </div>
 
           <h3
             id="goal-modal-title"
-            className="font-heading text-xl font-bold text-vibe-ink tracking-tight mb-1"
+            className="font-display text-2xl font-normal text-vibe-ink tracking-tight mb-1"
           >
             Adjust Daily Reading Goal
           </h3>
@@ -83,20 +83,20 @@ export const GoalAdjustModal: React.FC = () => {
           </p>
 
           {/* Stepper Display */}
-          <div className="w-full bg-vibe-card-subtle border border-vibe-border rounded-2xl p-4 mb-4">
+          <div className="w-full bg-vibe-card-subtle border border-vibe-border rounded-[4px] p-4 mb-4">
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={() => handleAdjust(-5)}
                 disabled={minutes <= 5}
                 aria-label="Decrease by 5 minutes"
-                className="w-9 h-9 rounded-xl bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-[3px] bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
 
               <div className="text-center min-w-[120px]">
-                <div className="font-mono text-3xl font-extrabold text-vibe-accent tracking-tight">
+                <div className="font-mono text-3xl font-semibold text-vibe-accent tracking-tight">
                   {minutes}
                 </div>
                 <div className="text-[11px] font-medium text-vibe-ink-muted uppercase tracking-wider mt-0.5">
@@ -109,7 +109,7 @@ export const GoalAdjustModal: React.FC = () => {
                 onClick={() => handleAdjust(5)}
                 disabled={minutes >= 480}
                 aria-label="Increase by 5 minutes"
-                className="w-9 h-9 rounded-xl bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-[3px] bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -121,7 +121,7 @@ export const GoalAdjustModal: React.FC = () => {
                 type="button"
                 onClick={() => handleAdjust(-15)}
                 disabled={minutes <= 15}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-lg text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card transition-colors disabled:opacity-40"
+                className="px-2.5 py-1 text-[11px] font-medium rounded-[2px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card transition-colors disabled:opacity-40 cursor-pointer"
               >
                 -15m
               </button>
@@ -129,7 +129,7 @@ export const GoalAdjustModal: React.FC = () => {
                 type="button"
                 onClick={() => handleAdjust(15)}
                 disabled={minutes >= 465}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-lg text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card transition-colors disabled:opacity-40"
+                className="px-2.5 py-1 text-[11px] font-medium rounded-[2px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card transition-colors disabled:opacity-40 cursor-pointer"
               >
                 +15m
               </button>
@@ -149,9 +149,9 @@ export const GoalAdjustModal: React.FC = () => {
                     key={preset}
                     type="button"
                     onClick={() => setMinutes(preset)}
-                    className={`py-2 px-1 text-xs font-mono font-semibold rounded-xl border transition-all ${
+                    className={`py-2 px-1 text-xs font-mono font-medium rounded-[3px] border transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-vibe-accent text-white border-vibe-accent shadow-xs'
+                        ? 'bg-vibe-accent text-white border-vibe-accent'
                         : 'bg-vibe-card text-vibe-ink border-vibe-border hover:border-vibe-accent/50 hover:bg-vibe-card-subtle'
                     }`}
                   >
@@ -167,14 +167,14 @@ export const GoalAdjustModal: React.FC = () => {
             <button
               type="button"
               onClick={closeGoalModal}
-              className="flex-1 px-4 py-2.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-hover text-sm font-medium transition-colors"
+              className="flex-1 px-4 py-2.5 rounded-[3px] border border-vibe-border bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-hover text-sm font-medium transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm font-semibold shadow-sm transition-all"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm font-medium transition-colors cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save Goal</span>

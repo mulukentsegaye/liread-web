@@ -157,17 +157,17 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
           <button
             onClick={() => handleClose()}
             aria-label={`Back to ${backDestinationName}`}
-            className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-all active:scale-95 shadow-xs group flex-shrink-0 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group flex-shrink-0 cursor-pointer"
             title={`Back to ${backDestinationName}`}
           >
-            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
           </button>
 
-          <div className="hidden xs:flex w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-vibe-accent text-white items-center justify-center flex-shrink-0 shadow-xs">
+          <div className="hidden xs:flex w-7 h-7 sm:w-8 sm:h-8 rounded-[3px] bg-vibe-accent text-white items-center justify-center flex-shrink-0">
             <BookOpen className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-heading text-xs sm:text-sm font-semibold text-vibe-ink truncate">
+            <h2 className="font-sans text-xs sm:text-sm font-medium uppercase tracking-[0.12em] text-vibe-ink-secondary truncate">
               Distraction-Free Reading
             </h2>
           </div>
@@ -179,10 +179,10 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
           <button
             onClick={() => handleClose()}
             aria-label="Close timer"
-            className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center rounded-full border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors shadow-xs flex-shrink-0 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
             title="Close timer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -191,7 +191,7 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
       <div className="w-full max-w-lg mx-auto flex flex-col items-center justify-center text-center space-y-3 sm:space-y-6 my-auto py-3 sm:py-6 relative z-10 timer-element-reveal-2 px-1">
         
         {/* Book Jacket Art */}
-        <div className="relative w-24 h-36 sm:w-32 sm:h-48 rounded-lg shadow-vibe-elevated border border-vibe-border bg-vibe-card overflow-hidden flex flex-col items-center justify-between text-center flex-shrink-0">
+        <div className="relative w-24 h-36 sm:w-32 sm:h-48 rounded-[2px] editorial-book-shadow border border-vibe-border bg-vibe-studio overflow-hidden flex flex-col items-center justify-between text-center flex-shrink-0">
           {coverImageUrl ? (
             <img
               src={coverImageUrl}
@@ -236,25 +236,25 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
           <button
             onClick={resetTimer}
             aria-label="Reset timer"
-            className="w-11 h-11 sm:w-12 sm:h-12 p-2.5 rounded-full border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-all shadow-xs flex items-center justify-center active:scale-95 flex-shrink-0 cursor-pointer"
+            className="w-11 h-11 sm:w-12 sm:h-12 p-2.5 rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
             title="Reset timer"
           >
-            <RotateCcw className="w-5 h-5" />
+            <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
           <button
             onClick={isRunning ? pauseTimer : resumeTimer}
             aria-label={isRunning ? 'Pause reading' : (seconds > 0 ? 'Resume reading' : 'Start reading')}
-            className="h-11 sm:h-12 flex items-center justify-center gap-2 px-5 sm:px-8 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-base font-medium shadow-lg transition-all active:scale-95 flex-shrink-0 cursor-pointer"
+            className="h-11 sm:h-12 flex items-center justify-center gap-2 px-6 sm:px-8 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-base font-medium transition-colors flex-shrink-0 cursor-pointer"
           >
             {isRunning ? (
               <>
-                <Pause className="w-5 h-5 fill-current" />
+                <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                 <span>Pause Reading</span>
               </>
             ) : (
               <>
-                <Play className="w-5 h-5 fill-current" />
+                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                 <span>{seconds > 0 ? 'Resume Reading' : 'Start Reading'}</span>
               </>
             )}
@@ -263,10 +263,10 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
           <button
             onClick={handleStopAndSave}
             aria-label="Finish and save reading session"
-            className="w-11 h-11 sm:w-12 sm:h-12 p-2.5 rounded-full border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-all shadow-xs flex items-center justify-center active:scale-95 flex-shrink-0 cursor-pointer"
+            className="w-11 h-11 sm:w-12 sm:h-12 p-2.5 rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
             title="Finish & log session"
           >
-            <Square className="w-5 h-5 fill-current" />
+            <Square className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
           </button>
         </div>
 

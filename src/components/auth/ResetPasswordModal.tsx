@@ -111,20 +111,20 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
       }}
     >
       <div 
-        className="w-full max-w-sm rounded-3xl bg-vibe-card border border-vibe-border shadow-2xl p-6 text-vibe-ink animate-in zoom-in-95 duration-200 relative overflow-hidden"
+        className="w-full max-w-sm rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-6 text-vibe-ink animate-in zoom-in-95 duration-200 relative overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Accent Bar */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-vibe-accent" />
+        <div className="absolute top-0 left-0 right-0 h-[3px] bg-vibe-accent" />
 
         {/* Header */}
         <div className="flex items-start justify-between pb-3 mb-2">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-vibe-accent/15 text-vibe-accent flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center flex-shrink-0">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-heading text-base font-bold text-vibe-ink">
+              <h3 className="font-display text-lg font-normal text-vibe-ink">
                 Set New Password
               </h3>
               <p className="text-[11px] text-vibe-ink-muted">
@@ -138,7 +138,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-[3px] flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -147,11 +147,11 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
         {isSuccess ? (
           <div className="space-y-4 py-4 text-center animate-in fade-in duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+            <div className="w-11 h-11 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-vibe-ink">
+              <p className="text-sm font-medium text-vibe-ink">
                 Password Successfully Reset!
               </p>
               <p className="text-xs text-vibe-ink-secondary">
@@ -162,7 +162,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5 pt-2">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs flex items-start gap-2 animate-in fade-in duration-200">
+              <div className="p-3 rounded-[3px] bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs flex items-start gap-2 animate-in fade-in duration-200">
                 <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span className="leading-snug flex-1">{errorMsg}</span>
               </div>
@@ -170,7 +170,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
             {/* New Password */}
             <div className="space-y-1 text-left">
-              <label className="text-xs font-semibold text-vibe-ink">
+              <label className="text-xs font-medium text-vibe-ink">
                 New Password
               </label>
               <div className="relative">
@@ -185,7 +185,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   placeholder="At least 6 characters"
                   required
                   autoFocus
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent/60 transition-colors"
                 />
                 <button
                   type="button"
@@ -200,7 +200,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
             {/* Confirm Password */}
             <div className="space-y-1 text-left">
-              <label className="text-xs font-semibold text-vibe-ink">
+              <label className="text-xs font-medium text-vibe-ink">
                 Confirm New Password
               </label>
               <div className="relative">
@@ -214,7 +214,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                   }}
                   placeholder="Repeat new password"
                   required
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-ink-muted/50 transition-colors"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent/60 transition-colors"
                 />
                 <button
                   type="button"
@@ -232,14 +232,14 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="flex-1 py-2.5 rounded-full border border-vibe-border text-xs font-semibold text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-[3px] border border-vibe-border text-xs font-medium text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading || !newPassword || !confirmPassword}
-                className="flex-1 py-2.5 rounded-full bg-vibe-accent text-white text-xs font-semibold hover:bg-vibe-accent-hover transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 py-2.5 rounded-[3px] bg-vibe-accent text-white text-xs font-medium hover:bg-vibe-accent-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>

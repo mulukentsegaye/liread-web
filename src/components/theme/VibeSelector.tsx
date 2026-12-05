@@ -58,11 +58,11 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
     >
       <div 
         ref={popoverRef}
-        className="relative w-full max-w-sm rounded-3xl bg-vibe-card border border-vibe-border shadow-2xl p-5 text-vibe-ink animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-sm rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-5 text-vibe-ink animate-in zoom-in-95 duration-200"
       >
         <div className="flex items-center justify-between pb-3 border-b border-vibe-border mb-4">
           <div>
-            <h2 id="theme-selector-title" className="text-base font-bold text-vibe-ink">
+            <h2 id="theme-selector-title" className="font-display text-lg font-normal text-vibe-ink">
               Appearance
             </h2>
             <p className="text-xs text-vibe-ink-muted">
@@ -73,7 +73,7 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors"
+            className="w-8 h-8 rounded-[3px] flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -91,14 +91,14 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
                   setTheme(t.id);
                   onClose();
                 }}
-                className={`w-full min-h-[56px] p-3 rounded-2xl flex items-center justify-between text-left transition-all border ${
+                className={`w-full min-h-[56px] p-3 rounded-[3px] flex items-center justify-between text-left transition-colors border cursor-pointer ${
                   isSelected
-                    ? 'bg-vibe-accent-subtle border-vibe-accent shadow-xs'
+                    ? 'bg-vibe-accent-subtle border-vibe-accent'
                     : 'bg-vibe-card-subtle border-vibe-border hover:border-vibe-ink-muted/30'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                  <div className={`w-9 h-9 rounded-[3px] flex items-center justify-center flex-shrink-0 ${
                     isSelected ? 'bg-vibe-accent text-white' : 'bg-vibe-card text-vibe-ink-muted'
                   }`}>
                     <Icon className="w-5 h-5" />

@@ -60,7 +60,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
               {item.label}
             </span>
             {active && (
-              <span className="absolute bottom-0 w-1 h-1 rounded-full bg-vibe-accent animate-in fade-in zoom-in-75 duration-200" />
+              <span className="absolute bottom-0.5 w-6 h-[2px] bg-vibe-accent animate-in fade-in duration-200" />
             )}
           </button>
         );

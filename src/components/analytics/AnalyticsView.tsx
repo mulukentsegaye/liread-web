@@ -96,7 +96,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:border-vibe-border transition-colors group shadow-soft"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
             aria-label="Back to feed"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -104,11 +104,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
           </button>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-vibe-border pb-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
-              <span className="font-sans text-[10.5px] font-medium tracking-wider uppercase text-vibe-ink-muted/80">
+              <span className="w-1.5 h-1.5 rounded-[1px] bg-vibe-accent" />
+              <span className="font-sans text-[10.5px] font-medium tracking-[0.14em] uppercase text-vibe-ink-muted">
                 Personal Analytics
               </span>
             </div>
@@ -116,7 +116,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               Your Reading Journey
             </h1>
           </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-vibe-card border border-vibe-border shadow-soft self-start sm:self-auto">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border self-start sm:self-auto">
             <Award className="w-4 h-4 text-vibe-accent flex-shrink-0" />
             <span className="text-xs font-medium text-vibe-ink">
               <span className="text-vibe-ink-muted font-normal mr-1">Rank:</span>
@@ -127,13 +127,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       </div>
 
       {/* Metric Cards Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-2 2xl:grid-cols-4 gap-3.5 sm:gap-4">
         
         {/* Card 1: Today */}
-        <div className="bg-vibe-card border border-vibe-border rounded-2xl p-4 sm:px-4.5 sm:py-5 shadow-soft hover:border-vibe-border transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Today</span>
-            <div className="w-8 h-8 rounded-xl bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Today</span>
+            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -141,7 +141,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
             <div className="font-mono text-2xl sm:text-3xl font-semibold text-vibe-ink leading-tight">
               {todayMinutesRead} <span className="text-xs font-sans font-normal text-vibe-ink-muted">min</span>
             </div>
-            <p className="text-xs text-vibe-ink-muted mt-1.5 flex items-center justify-between font-mono">
+            <p className="text-xs text-vibe-ink-muted mt-1.5 flex items-center justify-between gap-2 font-mono">
               <span>Goal: {user.dailyGoalMinutes}m</span>
               <span className="font-medium text-vibe-accent">
                 {Math.round((todayMinutesRead / (user.dailyGoalMinutes || 60)) * 100)}%
@@ -151,10 +151,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         </div>
 
         {/* Card 2: Streak */}
-        <div className="bg-vibe-card border border-vibe-border rounded-2xl p-4 sm:px-4.5 sm:py-5 shadow-soft hover:border-vibe-border transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Streak</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+            <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Streak</span>
+            <div className="w-8 h-8 rounded-[3px] bg-amber-500/15 text-amber-500 flex items-center justify-center">
               <Flame className="w-4 h-4 fill-current" />
             </div>
           </div>
@@ -163,16 +163,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               {user.currentStreak} <span className="text-xs font-sans font-normal text-vibe-ink-muted">days</span>
             </div>
             <p className="text-xs font-medium text-vibe-accent mt-1.5 flex items-center gap-1 font-mono">
-              <span>Personal record 🔥</span>
+              <span>Active streak</span>
             </p>
           </div>
         </div>
 
         {/* Card 3: Total Time */}
-        <div className="bg-vibe-card border border-vibe-border rounded-2xl p-4 sm:px-4.5 sm:py-5 shadow-soft hover:border-vibe-border transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Total Time</span>
-            <div className="w-8 h-8 rounded-xl bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Total Time</span>
+            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
               <Hourglass className="w-4 h-4" />
             </div>
           </div>
@@ -195,10 +195,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         </div>
 
         {/* Card 4: Bookshelf */}
-        <div className="bg-vibe-card border border-vibe-border rounded-2xl p-4 sm:px-4.5 sm:py-5 shadow-soft hover:border-vibe-border transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
-            <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Library</span>
-            <div className="w-8 h-8 rounded-xl bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Library</span>
+            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
@@ -215,23 +215,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       </div>
 
       {/* Main Chart Section */}
-      <div className="bg-vibe-card border border-vibe-border rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-soft space-y-5 transition-all duration-300">
+      <div className="editorial-card rounded-[4px] p-5 sm:p-7 space-y-5 transition-all duration-300">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-vibe-ink">
+            <h2 className="font-display text-2xl font-normal text-vibe-ink">
               Reading Time
             </h2>
             <p className="text-xs sm:text-sm text-vibe-ink-muted mt-0.5">
-              Daily average: <strong className="text-vibe-accent font-semibold">{avgMinutes} min / day</strong>
+              Daily average: <strong className="text-vibe-accent font-medium">{avgMinutes} min / day</strong>
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-full border border-vibe-border bg-vibe-card-subtle">
+          <div className="flex items-center gap-1 p-1 rounded-[3px] border border-vibe-border bg-vibe-card-subtle">
             <button
               onClick={() => setTimeRange('7days')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-[2px] transition-all cursor-pointer ${
                 timeRange === '7days'
-                  ? 'bg-vibe-card text-vibe-accent font-semibold shadow-xs border border-vibe-border'
+                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -239,9 +239,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
             </button>
             <button
               onClick={() => setTimeRange('30days')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-[2px] transition-all cursor-pointer ${
                 timeRange === '30days'
-                  ? 'bg-vibe-card text-vibe-accent font-semibold shadow-xs border border-vibe-border'
+                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -255,16 +255,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
-                {/* Active / Today Bar Gradient */}
+                {/* Active / Today Bar Gradient matching Forest Botanical / Moonlit Botanical palette */}
                 <linearGradient id="barGradientToday" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={vibeConfig.colors.accent} stopOpacity={1} />
-                  <stop offset="100%" stopColor={isDark ? '#059669' : '#047857'} stopOpacity={0.92} />
+                  <stop offset="100%" stopColor={isDark ? '#52A882' : '#22533D'} stopOpacity={0.9} />
                 </linearGradient>
 
-                {/* Past Reading Sessions Emerald Gradient - Replaces the old dull grey */}
+                {/* Past Reading Sessions Gradient */}
                 <linearGradient id="barGradientPast" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={isDark ? '#34D399' : '#10B981'} stopOpacity={0.88} />
-                  <stop offset="100%" stopColor={isDark ? '#059669' : '#059669'} stopOpacity={0.65} />
+                  <stop offset="0%" stopColor={isDark ? '#68BE98' : '#2D6A4F'} stopOpacity={0.62} />
+                  <stop offset="100%" stopColor={isDark ? '#52A882' : '#22533D'} stopOpacity={0.38} />
                 </linearGradient>
               </defs>
               <XAxis 
@@ -280,7 +280,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
                       textAnchor="middle" 
                       fontSize={12} 
                       fill={isToday ? vibeConfig.colors.accent : vibeConfig.colors.inkMuted}
-                      fontWeight={isToday ? 700 : 500}
+                      fontWeight={isToday ? 600 : 500}
                     >
                       {payload.value}
                     </text>
@@ -297,7 +297,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
                 contentStyle={{ 
                   backgroundColor: vibeConfig.colors.card,
                   borderColor: vibeConfig.colors.border,
-                  borderRadius: '12px', 
+                  borderRadius: '4px', 
                   boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
                   fontSize: '12px',
                   color: vibeConfig.colors.ink,
@@ -306,7 +306,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
                 }}
                 formatter={(val: number) => [`${val} minutes`, 'Reading Time']}
               />
-              <Bar dataKey="minutes" radius={[6, 6, 0, 0]} maxBarSize={48}>
+              <Bar dataKey="minutes" radius={[3, 3, 0, 0]} maxBarSize={48}>
                 {chartData.map((entry, index) => {
                   const isToday = entry.day === 'Today' || entry.day === 'This Wk';
                   return (
@@ -323,26 +323,26 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       </div>
 
       {/* Rank Tier Roadmap */}
-      <div className="bg-vibe-card border border-vibe-border rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4 shadow-soft transition-all duration-300">
+      <div className="editorial-card rounded-[4px] p-5 sm:p-7 space-y-4 transition-all duration-300">
         <div className="flex items-center justify-between">
-          <h3 className="font-heading text-lg sm:text-xl font-bold flex items-center gap-2 text-vibe-ink">
-            <Trophy className="w-5 h-5 text-vibe-accent" />
+          <h3 className="font-display text-xl font-normal flex items-center gap-2 text-vibe-ink">
+            <Trophy className="w-5 h-5 text-vibe-accent" strokeWidth={1.75} />
             <span>Reader Rank Progression</span>
           </h3>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-vibe-accent-subtle text-vibe-accent border border-vibe-accent/20">
+          <span className="text-xs font-medium px-2.5 py-1 rounded-[2px] bg-vibe-accent-subtle text-vibe-accent">
             {user!.rankTier}
           </span>
         </div>
         
         <p className="text-xs sm:text-sm text-vibe-ink-secondary">
-          You are currently at <strong className="text-vibe-ink">{user!.rankTier}</strong>. Log {Math.max(0, 1200 - user!.totalMinutesRead)} more minutes to reach <strong className="text-vibe-accent">Avid Reader</strong> tier!
+          You are currently at <strong className="text-vibe-ink font-medium">{user!.rankTier}</strong>. Log {Math.max(0, 1200 - user!.totalMinutesRead)} more minutes to reach <strong className="text-vibe-accent font-medium">Avid Reader</strong> tier!
         </p>
 
         {/* Progress Bar */}
         <div className="space-y-2">
-          <div className="w-full rounded-full h-3 overflow-hidden bg-vibe-card-subtle border border-vibe-border p-0.5">
+          <div className="w-full rounded-[2px] h-2.5 overflow-hidden bg-vibe-card-subtle border border-vibe-border p-0.5">
             <div 
-              className="h-full rounded-full transition-all duration-1000 bg-vibe-accent"
+              className="h-full rounded-[1px] transition-all duration-1000 bg-vibe-accent"
               style={{ 
                 width: `${Math.min(100, (user!.totalMinutesRead / 1200) * 100)}%`,
               }}

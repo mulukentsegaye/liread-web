@@ -61,18 +61,16 @@ export const AlertModal: React.FC = () => {
       onClick={handleCancel}
     >
       <div
-        className="relative w-full max-w-md rounded-3xl bg-vibe-card border border-vibe-border shadow-2xl p-6 sm:p-7 overflow-hidden transition-all duration-300 celebration-toast-enter"
+        className="relative w-full max-w-md rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-6 sm:p-7 overflow-hidden transition-all duration-300 celebration-toast-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Ambient Top Line */}
         <div
-          className={`absolute top-0 left-0 right-0 h-1 ${
+          className={`absolute top-0 left-0 right-0 h-[3px] ${
             isError
               ? 'bg-rose-500'
               : isWarning
               ? 'bg-amber-500'
-              : isSuccess || isGuest
-              ? 'bg-emerald-600'
               : 'bg-vibe-accent'
           }`}
         />
@@ -82,7 +80,7 @@ export const AlertModal: React.FC = () => {
           type="button"
           onClick={handleCancel}
           aria-label="Close dialog"
-          className="absolute top-4.5 right-4.5 w-8 h-8 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors"
+          className="absolute top-4.5 right-4.5 w-8 h-8 rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -90,33 +88,31 @@ export const AlertModal: React.FC = () => {
         <div className="flex flex-col items-center text-center mt-2">
           {/* Icon Badge */}
           <div
-            className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4.5 shadow-md ${
+            className={`w-12 h-12 rounded-[3px] flex items-center justify-center mb-4 ${
               isError
                 ? 'bg-rose-500 text-white'
                 : isWarning
                 ? 'bg-amber-500 text-white'
-                : isSuccess || isGuest
-                ? 'bg-emerald-600 text-white'
                 : 'bg-vibe-accent text-white'
             }`}
           >
             {isGuest ? (
-              <BookOpen className="w-7 h-7 animate-bounce-subtle" />
+              <BookOpen className="w-6 h-6 animate-bounce-subtle" />
             ) : isError ? (
-              <AlertCircle className="w-7 h-7" />
+              <AlertCircle className="w-6 h-6" />
             ) : isWarning ? (
-              <AlertTriangle className="w-7 h-7" />
+              <AlertTriangle className="w-6 h-6" />
             ) : isSuccess ? (
-              <CheckCircle2 className="w-7 h-7" />
+              <CheckCircle2 className="w-6 h-6" />
             ) : (
-              <Info className="w-7 h-7" />
+              <Info className="w-6 h-6" />
             )}
           </div>
 
           {/* Title */}
           <h3
             id="alert-modal-title"
-            className="font-heading text-xl font-bold text-vibe-ink tracking-tight mb-2"
+            className="font-display text-2xl font-normal text-vibe-ink tracking-tight mb-2"
           >
             {alertModal.title}
           </h3>
@@ -132,7 +128,7 @@ export const AlertModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCancel}
-                className="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-xl border border-vibe-border bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-hover text-sm font-medium transition-colors"
+                className="w-full sm:w-auto flex-1 px-4 py-2.5 rounded-[3px] border border-vibe-border bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-hover text-sm font-medium transition-colors cursor-pointer"
               >
                 {cancelText}
               </button>
@@ -141,7 +137,7 @@ export const AlertModal: React.FC = () => {
             <button
               type="button"
               onClick={handleConfirm}
-              className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm font-semibold shadow-sm transition-all"
+              className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm font-medium transition-colors cursor-pointer"
             >
               <span>{confirmText}</span>
               {isGuest && <ArrowRight className="w-4 h-4" />}

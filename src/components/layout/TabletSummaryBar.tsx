@@ -51,7 +51,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
   const userStanding = leaders.find((l) => l.userId === user?.id) || null;
 
   return (
-    <div className="hidden md:block xl:hidden mb-6 rounded-2xl bg-vibe-card border border-vibe-border shadow-soft overflow-hidden transition-all duration-500">
+    <div className="hidden md:block xl:hidden mb-6 rounded-[4px] bg-vibe-card border border-vibe-border shadow-soft overflow-hidden transition-all duration-500">
       <div 
         onClick={() => setIsExpanded(!isExpanded)}
         className="p-3.5 px-5 flex items-center justify-between cursor-pointer hover:bg-vibe-card-subtle/60 transition-colors"
@@ -101,7 +101,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
 
         <div className="flex items-center gap-2 text-xs font-medium text-vibe-ink-muted">
           <span className="hidden sm:inline">{isExpanded ? 'Hide widgets' : 'View widgets'}</span>
-          <div className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full bg-vibe-card-subtle text-vibe-ink transition-colors">
+          <div className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[3px] bg-vibe-card-subtle text-vibe-ink transition-colors">
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </div>
@@ -112,7 +112,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
           {/* Left: 7-Day Streak Strip */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-heading text-xs font-semibold text-vibe-ink">7-Day Reading Streak</span>
+              <span className="font-display text-sm font-semibold text-vibe-ink">7-Day Reading Streak</span>
               <button onClick={onAdjustGoal} className="text-xs text-vibe-accent hover:underline flex items-center gap-1 font-medium">
                 <SlidersHorizontal className="w-3 h-3" /><span>Adjust Goal</span>
               </button>
@@ -132,7 +132,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
           {/* Right: Top Weekly Readers */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-heading text-xs font-semibold text-vibe-ink">Reading Community</span>
+              <span className="font-display text-sm font-semibold text-vibe-ink">Reading Community</span>
               <button onClick={onViewLeaderboard} className="text-xs font-semibold text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer">
                 <span>Join Community</span><ArrowRight className="w-3 h-3" />
               </button>
