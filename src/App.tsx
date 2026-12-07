@@ -697,6 +697,8 @@ export const App: React.FC = () => {
                 onViewBookDetails={handleViewBookDetails}
                 onStartTimer={handleSelectBookForTimer}
                 onShareBook={handleOpenCreateModal}
+                onViewUserProfile={handleViewUserProfile}
+                onViewCommunity={() => handleTabChange('sanctuary')}
                 initialSearchQuery={exploreSearchQuery}
                 onClearInitialSearch={() => setExploreSearchQuery('')}
               />

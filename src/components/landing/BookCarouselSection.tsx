@@ -68,6 +68,7 @@ export const BookCarouselSection: React.FC<BookCarouselSectionProps> = ({
                     author={book.author}
                     src={book.coverSrc}
                     fallbackSrc={book.fallbackCoverSrc}
+                    eager={true}
                     className="w-full h-full rounded-[1px]"
                   />
                 </div>

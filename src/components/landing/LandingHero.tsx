@@ -5,6 +5,7 @@ import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { HERO_FEATURED_BOOKS } from './landingData';
 import { LandingBookItem } from './landingTypes';
 import { SmartBookCover } from './SmartBookCover';
+import { StartReadingButton } from '../ui/EditorialElements';
 
 interface LandingHeroProps {
   onSelectBook: (book: LandingBookItem) => void;
@@ -255,6 +256,23 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   )}
                 </div>
               )}
+
+              {/* Cover Page Direct "Start reading ↗" Action */}
+              <div className="flex flex-wrap items-center gap-4 pt-5">
+                <StartReadingButton
+                  label="Start reading"
+                  variant="charcoal"
+                  onClick={() => onSelectBook(activeBook)}
+                  title={`Open ${activeBook.title} by ${activeBook.author}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => onExploreSearch('')}
+                  className="text-xs font-medium text-[#5A5E66] hover:text-vibe-accent underline-offset-4 hover:underline transition-colors cursor-pointer"
+                >
+                  Browse full catalog →
+                </button>
+              </div>
             </div>
           </div>
 
@@ -298,6 +316,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                           author={book.author}
                           src={book.coverSrc}
                           fallbackSrc={book.fallbackCoverSrc}
+                          eager={true}
                           className="w-full h-full"
                         />
                       </div>

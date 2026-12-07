@@ -17,7 +17,7 @@ import { useTimerStore } from '../../stores/timerStore';
 import { bookshelfService, BookshelfItem } from '../../services/bookshelfService';
 import { sanitizeOpenLibraryCover } from '../../services/bookSearchService';
 import { toast } from '../../stores/noticeStore';
-import { EditorialStudioTile } from '../ui/EditorialElements';
+import { EditorialStudioTile, StartReadingButton } from '../ui/EditorialElements';
 
 interface BookshelfViewProps {
   initialTab?: 'bookshelf' | 'saved';
@@ -425,22 +425,23 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Card Button */}
-                      <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                        <button 
-                          onClick={() => handleStartTimerForBook(b.title, b.author, b.coverUrl)} 
-                          className="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-[3px] text-[10.5px] sm:text-xs font-medium bg-vibe-accent hover:bg-vibe-accent-hover text-white transition-colors flex items-center justify-center gap-1 truncate cursor-pointer"
-                        >
-                          <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current flex-shrink-0" />
-                          <span className="truncate">{isFinished ? 'Re-read' : 'Read'}</span>
-                        </button>
+                      {/* Card Actions */}
+                      <div className="flex items-center gap-2 pt-1">
+                        <StartReadingButton
+                          label={isFinished ? 'Re-read' : 'Read'}
+                          variant="charcoal"
+                          size="sm"
+                          onClick={() => handleStartTimerForBook(b.title, b.author, b.coverUrl)}
+                          className="flex-1 px-3 py-1.5"
+                        />
 
                         <button
+                          type="button"
                           onClick={() => onViewBookDetails?.(b.title, b.author, b.coverUrl)}
-                          className="py-1.5 sm:py-2 px-1.5 sm:px-2 rounded-[3px] text-[10.5px] sm:text-xs font-medium bg-vibe-card-subtle hover:bg-vibe-card text-vibe-ink border border-vibe-border hover:border-vibe-accent transition-colors flex items-center justify-center gap-1 truncate cursor-pointer"
+                          className="py-1.5 px-3 rounded-full text-xs font-medium bg-vibe-card-subtle hover:bg-vibe-card text-vibe-ink border border-vibe-border hover:border-vibe-accent transition-colors flex items-center justify-center gap-1 truncate cursor-pointer"
                         >
-                          <BookOpen className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-vibe-accent flex-shrink-0" />
-                          <span className="truncate">Overview</span>
+                          <BookOpen className="w-3 h-3 text-vibe-accent flex-shrink-0" />
+                          <span className="truncate">Details</span>
                         </button>
                       </div>
                     </div>

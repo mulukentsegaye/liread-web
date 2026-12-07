@@ -441,7 +441,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label={isSidebarCollapsed ? 'Expand sidebar menu' : 'Minimize sidebar to icons'}
             aria-expanded={!isSidebarCollapsed}
             title={isSidebarCollapsed ? 'Maximize sidebar' : 'Minimize sidebar to icons'}
-            className="hidden md:flex w-9 h-9 items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card hover:bg-vibe-card-subtle hover:border-vibe-accent/40 text-vibe-ink-secondary hover:text-vibe-ink transition-all active:scale-95 flex-shrink-0 cursor-pointer"
+            className="hidden md:flex w-8 h-8 items-center justify-center rounded-full text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
           >
             {isSidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4 text-vibe-accent" strokeWidth={1.8} />
@@ -458,15 +458,15 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 group outline-none cursor-pointer"
           title="Liread — Home"
         >
-          <LireadLogo size="md" className="!rounded-[3px] shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
+          <LireadLogo size="md" className="!rounded-[4px] shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
           <span className="font-display text-xl font-semibold tracking-tight text-vibe-ink hidden sm:block">
             Liread
           </span>
         </button>
 
-        {/* Center Search Bar (md+) */}
-        <div className="hidden md:flex flex-1 max-w-lg mx-auto relative" ref={desktopSearchRef}>
-          <div className="relative w-full flex items-center bg-vibe-card border border-vibe-border rounded-[3px] shadow-[0_6px_18px_-10px_rgba(15,23,42,0.08)] focus-within:border-vibe-accent transition-all">
+        {/* Center Search Bar (Clean borderless editorial bar matching reference) */}
+        <div className="hidden md:flex flex-1 max-w-md ml-4 mr-auto relative" ref={desktopSearchRef}>
+          <div className="relative w-full flex items-center bg-transparent hover:bg-vibe-card/70 focus-within:bg-vibe-card border border-transparent focus-within:border-vibe-border rounded-full focus-within:shadow-soft transition-all">
             {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
               <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
             ) : isSearching ? (
@@ -484,8 +484,8 @@ export const Header: React.FC<HeaderProps> = ({
                   setShowDropdown(true);
                 }
               }}
-              placeholder={isOffline ? "Search offline books & authors..." : "Search books by title, author, or ISBN"}
-              className="w-full bg-transparent text-[13px] text-vibe-ink placeholder:text-vibe-ink-muted pl-10 pr-24 py-2 focus:outline-none"
+              placeholder={isOffline ? "Search offline books & authors..." : "Search book name, author, or edition..."}
+              className="w-full bg-transparent text-[13px] text-vibe-ink placeholder:text-vibe-ink-muted/80 pl-10 pr-24 py-2 focus:outline-none"
             />
             <div className="absolute right-1.5 flex items-center gap-1.5">
               {isSearching && (
@@ -497,7 +497,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="p-1 rounded-[2px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                  className="p-1 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
                   title="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -507,7 +507,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleSeeAll}
-                  className="px-3 py-1 rounded-[2px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-semibold transition-all cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-medium transition-colors cursor-pointer"
                   title="Search catalog (Enter)"
                 >
                   Search
@@ -614,18 +614,21 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Profile avatar */}
+          {/* Profile trigger with clean avatar + name (matches reference top-right bar) */}
           <button
             type="button"
             onClick={onViewProfile || onGoToLogin}
-            className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-vibe-border hover:ring-vibe-accent transition-all active:scale-95 flex-shrink-0 cursor-pointer"
+            className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-vibe-card-subtle transition-colors active:scale-95 flex-shrink-0 cursor-pointer"
             title={`${user?.fullName ?? 'Guest'} — View profile`}
           >
             <img
               src={getUserAvatar(user)}
               alt={user?.fullName ?? 'User avatar'}
-              className="w-full h-full object-cover"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
             />
+            <span className="hidden lg:inline text-xs font-medium text-vibe-ink truncate max-w-[125px]">
+              {user?.fullName || 'Guest Reader'}
+            </span>
           </button>
 
         </div>

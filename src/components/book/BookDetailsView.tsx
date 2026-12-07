@@ -32,6 +32,7 @@ import { PostCard } from '../feed/PostCard';
 import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { WEEKLY_BOOK_ROSTER } from '../../data/bookOfTheWeek';
 import { requireSignedInForBookAction } from '../../utils/downloadGate';
+import { StartReadingButton } from '../ui/EditorialElements';
 
 interface BookAvailability {
   available: boolean;
@@ -829,6 +830,23 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   <p className="text-[11px] sm:text-xs font-sans font-semibold uppercase tracking-[0.14em] text-vibe-ink-secondary mt-2.5">
                     by {detailedBook.author || 'Unknown Author'}
                   </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-4">
+                    <StartReadingButton
+                      label="Start reading"
+                      variant="charcoal"
+                      onClick={() =>
+                        onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl)
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsPreviewOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-vibe-border bg-vibe-card hover:border-vibe-accent text-xs font-medium text-vibe-ink transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-vibe-accent" />
+                      <span>Open Preview</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Italic Editorial Lead */}

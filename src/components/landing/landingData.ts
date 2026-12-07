@@ -1,32 +1,27 @@
 import { LandingBookItem, LandingExperienceCard } from './landingTypes';
 
-import heroCover1 from '../../assets/images/landing/hero-cover-1.jpg';
-import heroCover2 from '../../assets/images/landing/hero-cover-2.jpg';
-import heroCover3 from '../../assets/images/landing/hero-cover-3.jpg';
-import heroCover4 from '../../assets/images/landing/hero-cover-4.svg';
-
-import shelfCover1 from '../../assets/images/landing/shelf-cover-1.jpg';
-import shelfCover2 from '../../assets/images/landing/shelf-cover-2.jpg';
-import shelfCover3 from '../../assets/images/landing/shelf-cover-3.jpg';
-import shelfCover4 from '../../assets/images/landing/shelf-cover-4.jpg';
-
-import gridCover1 from '../../assets/images/landing/grid-cover-1.jpg';
-import gridCover2 from '../../assets/images/landing/grid-cover-2.svg';
-import gridCover3 from '../../assets/images/landing/grid-cover-3.svg';
-import gridCover4 from '../../assets/images/landing/grid-cover-4.svg';
-
-import classicSiddhartha from '../../assets/images/landing/classic-siddhartha.svg';
-import classicOdyssey from '../../assets/images/landing/classic-odyssey.svg';
-import classicArtOfWar from '../../assets/images/landing/classic-art-of-war.svg';
-import classicSeneca from '../../assets/images/landing/classic-seneca.svg';
+import meditationsCover from '../../assets/images/landing/covers/meditations.jpg';
+import waldenCover from '../../assets/images/landing/covers/walden.jpg';
+import timeMachineCover from '../../assets/images/landing/covers/time-machine.jpg';
+import prophetCover from '../../assets/images/landing/covers/prophet.jpg';
+import prideCover from '../../assets/images/landing/covers/pride-and-prejudice.jpg';
+import republicCover from '../../assets/images/landing/covers/republic.jpg';
+import crimeCover from '../../assets/images/landing/covers/crime-and-punishment.jpg';
+import artOfWarCover from '../../assets/images/landing/covers/art-of-war.jpg';
+import deepWorkCover from '../../assets/images/landing/covers/deep-work.jpg';
+import atomicHabitsCover from '../../assets/images/landing/covers/atomic-habits.jpg';
+import creativeActCover from '../../assets/images/landing/covers/creative-act.jpg';
+import siddharthaCover from '../../assets/images/landing/covers/siddhartha.jpg';
+import odysseyCover from '../../assets/images/landing/covers/odyssey.jpg';
+import senecaCover from '../../assets/images/landing/covers/seneca-letters.jpg';
+import frankensteinCover from '../../assets/images/landing/covers/frankenstein.jpg';
 
 export const HERO_FEATURED_BOOKS: LandingBookItem[] = [
   {
     id: 'hero-meditations',
     title: 'Meditations',
     author: 'Marcus Aurelius',
-    coverSrc: heroCover1,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9780812968255-L.jpg',
+    coverSrc: meditationsCover,
     badgeText: 'EPUB • Instant',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -40,8 +35,7 @@ export const HERO_FEATURED_BOOKS: LandingBookItem[] = [
     id: 'hero-life-solitude',
     title: 'Walden: Life in the Woods',
     author: 'Henry David Thoreau',
-    coverSrc: heroCover2,
-    fallbackCoverSrc: heroCover4,
+    coverSrc: waldenCover,
     badgeText: 'EPUB • Free',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -55,8 +49,7 @@ export const HERO_FEATURED_BOOKS: LandingBookItem[] = [
     id: 'hero-time-machine',
     title: 'The Time Machine',
     author: 'H. G. Wells',
-    coverSrc: heroCover3,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9780141439976-L.jpg',
+    coverSrc: timeMachineCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Sci-Fi',
@@ -70,8 +63,7 @@ export const HERO_FEATURED_BOOKS: LandingBookItem[] = [
     id: 'hero-walden-lake',
     title: 'The Prophet',
     author: 'Kahlil Gibran',
-    coverSrc: heroCover4,
-    fallbackCoverSrc: shelfCover4,
+    coverSrc: prophetCover,
     badgeText: 'EPUB • Classic',
     accentLabel: 'Free EPUB',
     category: 'Poetry',
@@ -88,7 +80,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-pride',
     title: 'Pride & Prejudice',
     author: 'Jane Austen',
-    coverSrc: shelfCover1,
+    coverSrc: prideCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Fiction',
@@ -101,7 +93,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-republic',
     title: 'The Republic',
     author: 'Plato',
-    coverSrc: shelfCover2,
+    coverSrc: republicCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Philosophy',
@@ -114,8 +106,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-crime',
     title: 'Crime & Punishment',
     author: 'Fyodor Dostoevsky',
-    coverSrc: shelfCover3,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
+    coverSrc: crimeCover,
     badgeText: 'Free EPUB',
     accentLabel: 'Free EPUB',
     category: 'Fiction',
@@ -129,8 +120,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-prophet',
     title: 'The Prophet',
     author: 'Kahlil Gibran',
-    coverSrc: shelfCover4,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9780394404288-L.jpg',
+    coverSrc: prophetCover,
     badgeText: 'Offline Ready',
     accentLabel: 'Free EPUB',
     category: 'Poetry',
@@ -144,7 +134,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-meditations',
     title: 'Meditations',
     author: 'Marcus Aurelius',
-    coverSrc: gridCover1,
+    coverSrc: meditationsCover,
     badgeText: 'Instant Read',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -158,7 +148,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-walden',
     title: 'Walden',
     author: 'Henry David Thoreau',
-    coverSrc: heroCover4,
+    coverSrc: waldenCover,
     badgeText: 'Free EPUB',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -172,7 +162,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-time-machine',
     title: 'The Time Machine',
     author: 'H. G. Wells',
-    coverSrc: heroCover3,
+    coverSrc: timeMachineCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Sci-Fi',
@@ -186,7 +176,7 @@ export const POPULAR_FREE_BOOKS: LandingBookItem[] = [
     id: 'pop-art-war',
     title: 'The Art of War',
     author: 'Sun Tzu',
-    coverSrc: classicArtOfWar,
+    coverSrc: artOfWarCover,
     badgeText: 'Free EPUB',
     accentLabel: 'Free EPUB',
     category: 'Business',
@@ -203,7 +193,7 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     id: 'grid-meditations',
     title: 'Meditations',
     author: 'Marcus Aurelius',
-    coverSrc: gridCover1,
+    coverSrc: meditationsCover,
     badgeText: 'EPUB',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -217,8 +207,7 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     id: 'grid-deep-work',
     title: 'Deep Work',
     author: 'Cal Newport',
-    coverSrc: gridCover2,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9781455586691-L.jpg',
+    coverSrc: deepWorkCover,
     badgeText: 'Summary + Notes',
     accentLabel: '7m Summary',
     category: 'Habits',
@@ -232,8 +221,7 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     id: 'grid-atomic-habits',
     title: 'Atomic Habits',
     author: 'James Clear',
-    coverSrc: gridCover3,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg',
+    coverSrc: atomicHabitsCover,
     badgeText: 'Summary + Tracker',
     accentLabel: '7m Summary',
     category: 'Habits',
@@ -247,8 +235,7 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     id: 'grid-creative-act',
     title: 'The Creative Act',
     author: 'Rick Rubin',
-    coverSrc: gridCover4,
-    fallbackCoverSrc: 'https://covers.openlibrary.org/b/isbn/9780593652886-L.jpg',
+    coverSrc: creativeActCover,
     badgeText: 'Summary + Quotes',
     accentLabel: '6m Summary',
     category: 'Art',
@@ -265,7 +252,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-siddhartha',
     title: 'Siddhartha',
     author: 'Hermann Hesse',
-    coverSrc: classicSiddhartha,
+    coverSrc: siddharthaCover,
     badgeText: 'Free EPUB',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -278,7 +265,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-odyssey',
     title: 'The Odyssey',
     author: 'Homer',
-    coverSrc: classicOdyssey,
+    coverSrc: odysseyCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Fiction',
@@ -291,7 +278,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-seneca',
     title: 'Letters from a Stoic',
     author: 'Seneca',
-    coverSrc: classicSeneca,
+    coverSrc: senecaCover,
     badgeText: 'Free EPUB',
     accentLabel: 'Free EPUB',
     category: 'Philosophy',
@@ -304,7 +291,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-art-of-war',
     title: 'The Art of War',
     author: 'Sun Tzu',
-    coverSrc: classicArtOfWar,
+    coverSrc: artOfWarCover,
     badgeText: 'Offline Ready',
     accentLabel: 'Free EPUB',
     category: 'Business',
@@ -317,7 +304,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-jane-eyre',
     title: 'Pride & Prejudice',
     author: 'Jane Austen',
-    coverSrc: shelfCover1,
+    coverSrc: prideCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Fiction',
@@ -330,7 +317,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-crime',
     title: 'Crime & Punishment',
     author: 'Fyodor Dostoevsky',
-    coverSrc: shelfCover3,
+    coverSrc: crimeCover,
     badgeText: 'Free EPUB',
     accentLabel: 'Free EPUB',
     category: 'Fiction',
@@ -343,7 +330,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     id: 'cls-republic',
     title: 'The Republic',
     author: 'Plato',
-    coverSrc: shelfCover2,
+    coverSrc: republicCover,
     badgeText: 'EPUB • PDF',
     accentLabel: 'Free EPUB/PDF',
     category: 'Philosophy',
@@ -353,17 +340,18 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
       'Socrates examines ethics, education, and truth with timeless Socratic clarity.',
   },
   {
-    id: 'cls-meditations-2',
-    title: 'Life & Solitude',
-    author: 'E. V. Laurent',
-    coverSrc: heroCover2,
-    badgeText: 'Curated Read',
-    accentLabel: 'Offline Ready',
-    category: 'Mindfulness',
-    firstPublishYear: 2024,
-    tagline: 'Cultivating quiet space inside a noisy digital week.',
+    id: 'cls-frankenstein',
+    title: 'Frankenstein',
+    author: 'Mary Shelley',
+    coverSrc: frankensteinCover,
+    badgeText: 'EPUB • PDF',
+    accentLabel: 'Free EPUB/PDF',
+    category: 'Fiction',
+    firstPublishYear: 1818,
+    workKey: '/works/OL450120W',
+    tagline: 'A haunting meditation on ambition, creation, and empathy.',
     description:
-      'Explore essays and classical excerpts curated around quiet habits, deep reading, and reclaiming unhurried attention.',
+      'Mary Shelley’s pioneering novel weaves Gothic atmosphere with enduring philosophical questions about responsibility and belonging.',
   },
 ];
 

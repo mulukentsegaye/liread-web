@@ -1,11 +1,10 @@
-import React from 'react';
-import { getBookOfTheWeek } from '../../data/bookOfTheWeek';
+import React, { useEffect, useState } from 'react';
+import { getBookOfTheWeek, fetchLiveBookOfTheWeek } from '../../data/bookOfTheWeek';
 import { FAVORITE_GRID_BOOKS } from './landingData';
 import { LandingBookItem } from './landingTypes';
 import { ScrollRevealCard } from './ScrollRevealCard';
 import { SmartBookCover } from './SmartBookCover';
-import heroCover1 from '../../assets/images/landing/hero-cover-1.jpg';
-import spotlightOpenBook from '../../assets/images/landing/spotlight-open-book.jpg';
+import { OpenBookSpreadShowcase, StartReadingButton } from '../ui/EditorialElements';
 
 interface FeatureShowcaseAndBannerProps {
   onSelectBook: (book: LandingBookItem) => void;
@@ -15,13 +14,25 @@ interface FeatureShowcaseAndBannerProps {
 /**
  * Sections 3 & 4 matching the editorial book discovery reference:
  * - 2x2 Floating Real Book Covers Grid + 3 Large Serif Stats + Crossing-Arrow Outlined Button
- * - Full-width Warm Cream Feature Banner highlighting the weekly Liread selection with open-book photography
+ * - Full-width Warm Cream Feature Banner highlighting the weekly Liread selection with live API cover
  */
 export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> = ({
   onSelectBook,
   onExploreLibrary,
 }) => {
-  const weeklyBook = getBookOfTheWeek();
+  const [weeklyBook, setWeeklyBook] = useState(() => getBookOfTheWeek());
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveBookOfTheWeek().then((resolved) => {
+      if (active) {
+        setWeeklyBook(resolved);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleOpenWeeklyBook = () => {
     onSelectBook({
@@ -29,7 +40,6 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
       title: weeklyBook.title,
       author: weeklyBook.author,
       coverSrc: weeklyBook.coverImageUrl,
-      fallbackCoverSrc: heroCover1,
       badgeText: `${weeklyBook.readTimeMinutes}m Summary`,
       accentLabel: 'Book of the Week',
       category: weeklyBook.categoryLabel,
@@ -66,6 +76,7 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
                           author={book.author}
                           src={book.coverSrc}
                           fallbackSrc={book.fallbackCoverSrc}
+                          eager={true}
                           className="w-full h-full"
                         />
                       </div>
@@ -170,37 +181,24 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
               </div>
 
               <div>
-                <button
-                  type="button"
+                <StartReadingButton
+                  label="Start reading"
+                  variant="charcoal"
                   onClick={handleOpenWeeklyBook}
-                  className="px-9 py-3 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[2px] shadow-[0_10px_22px_-8px_rgba(45,106,79,0.45)] transition-all duration-200 active:scale-95 cursor-pointer"
-                >
-                  Read Now
-                </button>
+                />
               </div>
             </div>
 
-            {/* Right Studio Open-Book Editorial Graphic */}
+            {/* Right Studio Open-Book Editorial Showcase (live Book of the Week API cover) */}
             <div className="w-full max-w-[380px] sm:max-w-[430px] flex justify-center md:justify-end">
-              <button
-                type="button"
+              <OpenBookSpreadShowcase
+                title={weeklyBook.title}
+                author={weeklyBook.author}
+                coverSrc={weeklyBook.coverImageUrl}
+                excerpt={weeklyBook.tagline}
                 onClick={handleOpenWeeklyBook}
-                aria-label={`Open ${weeklyBook.title}`}
-                className="group relative w-full cursor-pointer focus-visible:outline-none"
-              >
-                <img
-                  src={spotlightOpenBook}
-                  alt="Open literary volume featured in Liread weekly spotlight"
-                  loading="lazy"
-                  decoding="async"
-                  style={{
-                    maskImage: 'radial-gradient(ellipse 78% 74% at 50% 50%, black 56%, transparent 94%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 78% 74% at 50% 50%, black 56%, transparent 94%)',
-                  }}
-                  className="w-full h-auto mix-blend-multiply grayscale-[0.85] brightness-[1.14] contrast-[1.12] -rotate-2 rounded-[2px] transition-transform duration-500 ease-out group-hover:scale-[1.02] group-hover:rotate-0 select-none"
-                />
-              </button>
+                className="mx-auto md:ml-auto md:mr-0 -rotate-1 hover:rotate-0 transition-transform duration-500"
+              />
             </div>
           </div>
         </div>

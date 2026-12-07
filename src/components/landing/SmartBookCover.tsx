@@ -10,6 +10,7 @@ interface SmartBookCoverProps {
   className?: string;
   imgClassName?: string;
   showSpineLight?: boolean;
+  eager?: boolean;
 }
 
 /**
@@ -25,10 +26,17 @@ export const SmartBookCover: React.FC<SmartBookCoverProps> = ({
   className = '',
   imgClassName = '',
   showSpineLight = true,
+  eager = false,
 }) => {
   const [primaryFailed, setPrimaryFailed] = useState(false);
   const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  React.useEffect(() => {
+    setPrimaryFailed(false);
+    setSecondaryFailed(false);
+    setIsLoaded(false);
+  }, [src, fallbackSrc]);
 
   const activeSrc = !primaryFailed && src ? src : !secondaryFailed && fallbackSrc ? fallbackSrc : undefined;
 
@@ -97,7 +105,7 @@ export const SmartBookCover: React.FC<SmartBookCoverProps> = ({
           }
         }}
         onError={handleError}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         className={`relative z-[1] w-full h-full object-cover block select-none transition-opacity duration-300 ${
           isLoaded ? 'opacity-100' : 'opacity-0'
@@ -105,7 +113,7 @@ export const SmartBookCover: React.FC<SmartBookCoverProps> = ({
       />
       {showSpineLight && (
         <div
-          className="pointer-events-none relative z-[2] absolute inset-y-0 left-0 w-[10px] bg-gradient-to-r from-black/[0.14] via-white/[0.18] to-transparent"
+          className="pointer-events-none z-[2] absolute inset-y-0 left-0 w-[10px] bg-gradient-to-r from-black/[0.14] via-white/[0.18] to-transparent"
           aria-hidden="true"
         />
       )}

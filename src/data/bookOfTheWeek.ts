@@ -330,12 +330,133 @@ export function getDaysRemainingInWeek(date: Date = new Date()): number {
   return Math.max(1, Math.ceil(msRemaining / (24 * 60 * 60 * 1000)));
 }
 
+const weeklyCoverCache = new Map<string, string>();
+const inFlightWeeklyRequests = new Map<string, Promise<BookOfTheWeek>>();
+
+function getWeeklyCacheKey(weekIndex: number, bookId: string): string {
+  return `liread_botw_cover_w${weekIndex}_${bookId}`;
+}
+
+function getCachedWeeklyApiCover(weekIndex: number, bookId: string): string {
+  const key = getWeeklyCacheKey(weekIndex, bookId);
+  const mem = weeklyCoverCache.get(key);
+  if (mem) return mem;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      const stored = window.sessionStorage.getItem(key);
+      if (stored) {
+        weeklyCoverCache.set(key, stored);
+        return stored;
+      }
+    }
+  } catch {
+    // Ignore storage quota / SSR errors
+  }
+  return '';
+}
+
+function setCachedWeeklyApiCover(weekIndex: number, bookId: string, url: string): void {
+  if (!url) return;
+  const key = getWeeklyCacheKey(weekIndex, bookId);
+  weeklyCoverCache.set(key, url);
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      window.sessionStorage.setItem(key, url);
+    }
+  } catch {
+    // Ignore storage quota / SSR errors
+  }
+}
+
 /**
  * Deterministically returns the active Book of the Week for the current calendar week.
- * Remains 100% constant and frozen for the full 7-day period (Monday to Sunday) across all users globally.
+ * Exposes any API-resolved cover already fetched this week rather than a static local file.
  */
 export function getBookOfTheWeek(date: Date = new Date()): BookOfTheWeek {
   const weekIndex = getCurrentWeekIndex(date);
   const index = weekIndex % WEEKLY_BOOK_ROSTER.length;
-  return WEEKLY_BOOK_ROSTER[index];
+  const base = WEEKLY_BOOK_ROSTER[index];
+  const cachedApiCover = getCachedWeeklyApiCover(weekIndex, base.id);
+  return {
+    ...base,
+    coverImageUrl: cachedApiCover || '',
+  };
+}
+
+/**
+ * Dynamically fetches the current Book of the Week cover artwork and metadata from Open Library API.
+ * Because the spotlight book rotates weekly, its cover is fetched dynamically rather than bundled.
+ */
+export async function fetchLiveBookOfTheWeek(date: Date = new Date()): Promise<BookOfTheWeek> {
+  const weekIndex = getCurrentWeekIndex(date);
+  const base = getBookOfTheWeek(date);
+  const cacheKey = getWeeklyCacheKey(weekIndex, base.id);
+
+  if (base.coverImageUrl) {
+    return base;
+  }
+
+  const existing = inFlightWeeklyRequests.get(cacheKey);
+  if (existing) {
+    return existing;
+  }
+
+  const request = (async (): Promise<BookOfTheWeek> => {
+    let resolvedCover = '';
+    let resolvedWorkKey = base.workKey;
+
+    try {
+      const params = new URLSearchParams({
+        title: base.title.split(':')[0].trim(),
+        author: base.author,
+        fields: 'key,title,cover_i,cover_edition_key,first_publish_year',
+        limit: '5',
+      });
+      const searchRes = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        const docs: any[] = Array.isArray(searchData.docs) ? searchData.docs : [];
+        const match = docs.find((d) => typeof d.cover_i === 'number' && d.cover_i > 0) || docs[0];
+        if (match) {
+          resolvedWorkKey = resolvedWorkKey || match.key;
+          if (match.cover_i) {
+            resolvedCover = `https://covers.openlibrary.org/b/id/${match.cover_i}-L.jpg?default=false`;
+          } else if (match.cover_edition_key) {
+            resolvedCover = `https://covers.openlibrary.org/b/olid/${match.cover_edition_key}-L.jpg?default=false`;
+          }
+        }
+      }
+
+      if (!resolvedCover && resolvedWorkKey) {
+        const cleanWork = resolvedWorkKey.startsWith('/') ? resolvedWorkKey : `/${resolvedWorkKey}`;
+        const workRes = await fetch(`https://openlibrary.org${cleanWork}.json`);
+        if (workRes.ok) {
+          const workData = await workRes.json();
+          const validCover = Array.isArray(workData.covers)
+            ? workData.covers.find((id: any) => typeof id === 'number' && id > 0)
+            : null;
+          if (validCover) {
+            resolvedCover = `https://covers.openlibrary.org/b/id/${validCover}-L.jpg?default=false`;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Could not fetch live Book of the Week cover from Open Library API:', err);
+    } finally {
+      inFlightWeeklyRequests.delete(cacheKey);
+    }
+
+    if (resolvedCover) {
+      setCachedWeeklyApiCover(weekIndex, base.id, resolvedCover);
+    }
+
+    return {
+      ...base,
+      workKey: resolvedWorkKey,
+      coverImageUrl: resolvedCover,
+    };
+  })();
+
+  inFlightWeeklyRequests.set(cacheKey, request);
+  return request;
 }

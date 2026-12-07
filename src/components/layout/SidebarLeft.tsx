@@ -63,10 +63,10 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
   return (
     <aside
-      className={`hidden md:flex flex-col justify-between h-full py-3.5 pb-4 flex-shrink-0 overflow-y-auto overflow-x-hidden overscroll-contain select-none transition-all duration-300 ease-in-out ${
+      className={`hidden md:flex flex-col justify-between h-full py-3.5 pb-4 flex-shrink-0 overflow-y-auto overflow-x-hidden overscroll-contain select-none border-r border-vibe-border/60 transition-all duration-300 ease-in-out ${
         collapsed
-          ? 'w-16 px-1.5 border-r border-vibe-border/50'
-          : 'w-56 lg:w-60 xl:w-64 pr-3 pl-1'
+          ? 'w-16 px-1.5'
+          : 'w-52 lg:w-52 xl:w-56 pr-3 pl-1'
       }`}
     >
       <div className="flex-shrink-0">
@@ -95,23 +95,30 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   aria-label={item.label}
                   className={`group relative flex items-center text-[13px] transition-all duration-150 cursor-pointer ${
                     collapsed
-                      ? 'w-10 h-10 mx-auto justify-center px-0 rounded-[3px]'
-                      : 'w-full h-9 justify-between px-3 rounded-[3px]'
+                      ? 'w-10 h-10 mx-auto justify-center px-0 rounded-full'
+                      : 'w-full h-9 justify-between px-2.5 rounded-full'
                   } ${
                     isActive
-                      ? 'bg-vibe-card text-vibe-accent font-semibold border border-vibe-border shadow-soft'
-                      : 'text-vibe-ink-secondary font-normal hover:text-vibe-ink hover:bg-vibe-card-subtle/70'
+                      ? collapsed
+                        ? 'bg-vibe-accent text-white shadow-[0_6px_16px_-6px_rgba(45,106,79,0.5)]'
+                        : 'text-vibe-ink font-semibold bg-vibe-card-subtle/80'
+                      : 'text-vibe-ink-secondary font-normal hover:text-vibe-ink hover:bg-vibe-card-subtle/60'
                   }`}
                 >
-                  {isActive && !collapsed && (
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] bg-vibe-accent" />
-                  )}
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="relative w-5 h-5 flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" strokeWidth={isActive ? 2 : 1.6} />
+                    <div
+                      className={`relative w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        isActive && !collapsed
+                          ? 'bg-vibe-accent text-white shadow-xs'
+                          : isActive && collapsed
+                          ? 'text-white'
+                          : 'text-current group-hover:text-vibe-ink'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" strokeWidth={isActive ? 2 : 1.75} />
                       {collapsed && hasBadge && (
                         <span
-                          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-vibe-accent ring-2 ring-vibe-bg"
+                          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-vibe-bg"
                           aria-hidden="true"
                         />
                       )}
@@ -119,8 +126,8 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                     {!collapsed && <span className="truncate">{item.label}</span>}
                   </div>
                   {!collapsed && hasBadge && (
-                    <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 rounded-[2px] font-mono text-[10px] font-medium transition-colors ${
-                      isActive ? 'bg-vibe-accent text-white' : 'bg-vibe-card-subtle text-vibe-ink-muted border border-vibe-border'
+                    <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 rounded-full font-mono text-[10px] font-medium transition-colors ${
+                      isActive ? 'bg-vibe-accent-subtle text-vibe-accent' : 'bg-vibe-card-subtle text-vibe-ink-muted border border-vibe-border'
                     }`}>
                       {item.badge}
                     </span>

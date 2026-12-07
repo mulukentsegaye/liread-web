@@ -198,8 +198,8 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
         </div>
         <p className="text-[11px] text-vibe-ink-muted">Readers currently in quiet focus sessions</p>
 
-        {/* Readers List */}
-        <div className="space-y-2 pt-1">
+        {/* Readers List with subtle editorial timeline */}
+        <div className="relative pl-4 space-y-2.5 pt-1 before:content-[''] before:absolute before:left-[11px] before:top-2.5 before:bottom-2.5 before:border-l before:border-dashed before:border-vibe-border">
           {effectiveCoReaders.length === 0 ? (
             <p className="text-xs text-vibe-ink-muted py-2 italic">No readers co-reading right now.</p>
           ) : (
@@ -207,17 +207,17 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
               <div
                 key={reader.userId}
                 onClick={() => reader.userId && onViewUserProfile?.(reader.userId)}
-                className={`flex items-center gap-2.5 p-1.5 rounded-[3px] hover:bg-vibe-card-subtle transition-colors group ${onViewUserProfile && reader.userId ? 'cursor-pointer' : ''}`}
+                className={`relative flex items-center gap-2.5 p-1.5 -ml-4 rounded-full hover:bg-vibe-card-subtle transition-colors group ${onViewUserProfile && reader.userId ? 'cursor-pointer' : ''}`}
                 title={onViewUserProfile && reader.userId ? `View ${reader.fullName}'s profile` : undefined}
               >
                 {reader.avatarUrl ? (
                   <img
                     src={reader.avatarUrl}
                     alt={reader.fullName}
-                    className="w-6 h-6 rounded-full object-cover border border-vibe-border flex-shrink-0"
+                    className="w-6 h-6 rounded-full object-cover ring-2 ring-vibe-card border border-vibe-border flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-vibe-accent text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+                  <div className="w-6 h-6 rounded-full ring-2 ring-vibe-card bg-vibe-accent text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                     {reader.initials}
                   </div>
                 )}
