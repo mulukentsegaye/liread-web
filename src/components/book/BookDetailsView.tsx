@@ -31,6 +31,7 @@ import { useFeedStore } from '../../stores/feedStore';
 import { PostCard } from '../feed/PostCard';
 import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { WEEKLY_BOOK_ROSTER } from '../../data/bookOfTheWeek';
+import { requireSignedInForBookAction } from '../../utils/downloadGate';
 
 interface BookAvailability {
   available: boolean;
@@ -242,7 +243,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
   onOpenBookshelf,
   onViewUserProfile,
 }) => {
-  const { user, isGuest, openAuthModal, refreshProfile } = useAuthStore();
+  const { user, isAuthenticated, isGuest, openAuthModal, refreshProfile } = useAuthStore();
   const [isUpdatingShelf, setIsUpdatingShelf] = useState(false);
   const { showAlertModal } = useNoticeStore();
   const { posts } = useFeedStore();
@@ -298,6 +299,13 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
   const isPdfInstant = Boolean(availability?.hasPdf);
   const isEpubInstant = Boolean(availability?.hasEpub);
   const isSelectedFormatInstant = selectedFormat === 'PDF' ? isPdfInstant : isEpubInstant;
+  const isSignedInReader = Boolean(isAuthenticated && !isGuest && user);
+
+  const handleTelegramBookClick = (e: React.MouseEvent) => {
+    if (!requireSignedInForBookAction(detailedBook.title, 'request')) {
+      e.preventDefault();
+    }
+  };
 
   // Close shelf dropdown on outside click or Escape key
   useEffect(() => {
@@ -426,6 +434,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
   }, [detailedBook.title, detailedBook.author]);
 
   const handleDownload = async (formatChoice: 'PDF' | 'EPUB') => {
+    if (!requireSignedInForBookAction(detailedBook.title, 'download')) return;
     if (isDownloading) return;
     setIsDownloading(true);
 
@@ -998,6 +1007,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                             href={selectedFormat === 'PDF' ? telegramPdfRequestUrl : telegramEpubRequestUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={handleTelegramBookClick}
                             className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                           >
                             <Send className="w-3.5 h-3.5" />
@@ -1042,6 +1052,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                         href={telegramBotUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={handleTelegramBookClick}
                         className="h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                       >
                         <Send className="w-3.5 h-3.5" />
@@ -1053,6 +1064,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           href={telegramRequestUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={handleTelegramBookClick}
                           className="flex-1 sm:flex-initial h-10 px-4 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border text-vibe-ink hover:border-vibe-accent transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
                           <Bell className="w-3.5 h-3.5 text-vibe-accent" />
@@ -1062,6 +1074,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           href={telegramPdfRequestUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={handleTelegramBookClick}
                           className="h-10 px-2.5 rounded-[3px] text-[11px] font-mono font-medium bg-vibe-card border border-vibe-border hover:border-[#229ED9] text-[#229ED9] transition-colors flex items-center gap-1"
                           title="Request PDF edition on Telegram"
                         >
@@ -1072,6 +1085,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           href={telegramEpubRequestUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={handleTelegramBookClick}
                           className="h-10 px-2.5 rounded-[3px] text-[11px] font-mono font-medium bg-vibe-card border border-vibe-border hover:border-[#229ED9] text-[#229ED9] transition-colors flex items-center gap-1"
                           title="Request EPUB edition on Telegram"
                         >
@@ -1193,15 +1207,28 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                 </div>
               </div>
 
-              {/* Subtle Telegram Edition / Request Footnote */}
+              {/* Subtle Telegram Edition / Request or Guest Sign-In Footnote */}
               <p className="text-[11px] text-vibe-ink-muted text-right pr-1">
-                {availability?.available ? (
+                {!isSignedInReader ? (
+                  <>
+                    Browsing as guest ·{' '}
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal('signin')}
+                      className="font-medium text-vibe-accent hover:underline cursor-pointer"
+                    >
+                      Sign in free
+                    </button>{' '}
+                    to download or request books
+                  </>
+                ) : availability?.available ? (
                   <>
                     Need another edition or language?{' '}
                     <a
                       href={telegramRequestUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={handleTelegramBookClick}
                       className="font-medium text-[#229ED9] hover:underline"
                     >
                       Request via @{telegramBotUsername}

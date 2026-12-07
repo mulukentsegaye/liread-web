@@ -3,6 +3,8 @@ import { ArrowRight, BookOpen, Clock, Download, ExternalLink, X } from 'lucide-r
 import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { LandingBookItem } from './landingTypes';
 import { SmartBookCover } from './SmartBookCover';
+import { useAuthStore } from '../../stores/authStore';
+import { requireSignedInForBookAction } from '../../utils/downloadGate';
 
 interface BookQuickModalProps {
   book: LandingBookItem | null;
@@ -27,6 +29,8 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
   onOpenInLiread,
   onStartTimerForBook,
 }) => {
+  const { isAuthenticated, isGuest, user } = useAuthStore();
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -39,7 +43,14 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
 
   if (!book) return null;
 
+  const isSignedInReader = Boolean(isAuthenticated && !isGuest && user);
   const pdEntry = findPublicDomainBook(book.title, book.author);
+
+  const handleDownloadGateClick = (e: React.MouseEvent) => {
+    if (!requireSignedInForBookAction(book.title, 'download')) {
+      e.preventDefault();
+    }
+  };
 
   return (
     <div
@@ -105,13 +116,14 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
               <div className="p-3.5 bg-[#FAF9F6] border border-[#EAE7DF] rounded-[3px] space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] text-[#6E7175]">
                   <span className="font-semibold text-[#1E2022]">Direct Offline Downloads</span>
-                  <span>{pdEntry.source || 'Public Archive'}</span>
+                  <span>{isSignedInReader ? (pdEntry.source || 'Public Archive') : 'Sign in required'}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {pdEntry.hasEpub && pdEntry.epubUrl && (
                     <a
                       href={getSafeDownloadHref(pdEntry.epubUrl, book.title, 'epub')}
                       download
+                      onClick={handleDownloadGateClick}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[2px] transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -122,6 +134,7 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
                     <a
                       href={getSafeDownloadHref(pdEntry.pdfUrl, book.title, 'pdf')}
                       download
+                      onClick={handleDownloadGateClick}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F3F2EC] text-[#1E2022] border border-[#DDDAD0] text-xs font-semibold rounded-[2px] transition-colors"
                     >
                       <Download className="w-3.5 h-3.5 text-vibe-accent" />
@@ -133,6 +146,7 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
                       href={pdEntry.pdfUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={handleDownloadGateClick}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F3F2EC] text-[#1E2022] border border-[#DDDAD0] text-xs font-semibold rounded-[2px] transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-vibe-accent" />

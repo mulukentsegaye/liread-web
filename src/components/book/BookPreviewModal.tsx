@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { BookDetailsData, BookSummaryData } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
+import { requireSignedInForBookAction } from '../../utils/downloadGate';
 
 type PaperTone = 'white' | 'sepia' | 'night';
 
@@ -562,6 +563,12 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                 href={telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  if (!requireSignedInForBookAction(book.title, 'request')) {
+                    e.preventDefault();
+                    onClose();
+                  }
+                }}
                 className={`h-9 px-3.5 rounded-[3px] text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[#229ED9] ${t.pill}`}
               >
                 <Send className="w-3 h-3 text-[#229ED9]" />

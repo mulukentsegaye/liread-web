@@ -555,6 +555,14 @@ export const App: React.FC = () => {
           isOpen={isPopoverOpen}
           onClose={closePopover}
         />
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          defaultTab={authModalTab}
+          onClose={closeAuthModal}
+        />
+        <ToastContainer />
+        <AlertModal />
+        <InfoModal />
       </div>
     );
   }
@@ -758,7 +766,7 @@ export const App: React.FC = () => {
           </div>
         </main>
 
-        {activeTab !== 'book_details' && (
+        {activeTab !== 'book_details' && activeTab !== 'explore' && (
           <SidebarRight
             onViewLeaderboard={() => handleTabChange('sanctuary')}
             onAdjustGoal={handleAdjustGoal}
