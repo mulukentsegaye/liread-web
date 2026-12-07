@@ -890,8 +890,8 @@ export default async function handler(req: any, res?: any) {
         slug = slug.replace(/^epub_/i, '');
       }
       requestedBookTitle = slug.replace(/_+/g, ' ').trim() + formatTag;
-    } else if (/^\/start(?:@\w+)?$/i.test(rawText)) {
-      // 2. /start with no book payload
+    } else if (/^\/start(?:@\w+)?$/i.test(rawText) || (!isAdmin && /^\/help(?:@\w+)?$/i.test(rawText))) {
+      // 2. /start or /help with no book payload
       if (!isAdmin) {
         isStartWelcomeOnly = true;
       } else {
@@ -903,8 +903,11 @@ export default async function handler(req: any, res?: any) {
         await sendTelegramMessage(botToken, message.chat.id, adminGreeting);
         return respondOk(res);
       }
+    } else if (!isAdmin && /^\/(?:request|book)(?:@\w+)?\s+(.+)/i.test(rawText)) {
+      // 3. Explicit slash request command: /request Atomic Habits
+      requestedBookTitle = rawText.replace(/^\/(?:request|book)(?:@\w+)?\s+/i, '').trim();
     } else if (!isAdmin && rawText && !rawText.startsWith('/')) {
-      // 3. Normal text from non-admin user
+      // 4. Normal text typed directly in chat from non-admin user
       requestedBookTitle = rawText.trim();
     } else if (isAdmin && /^\/help|^\/start/i.test(rawText)) {
       // Admin greeting / status
