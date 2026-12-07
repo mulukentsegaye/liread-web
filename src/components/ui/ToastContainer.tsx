@@ -1,13 +1,6 @@
 import React from 'react';
-import { 
-  CheckCircle2, 
-  AlertCircle, 
-  AlertTriangle, 
-  Info, 
-  X, 
-  ArrowRight 
-} from 'lucide-react';
-import { useNoticeStore, ToastItem } from '../../stores/noticeStore';
+import { X, ArrowRight } from 'lucide-react';
+import { useNoticeStore, ToastItem, ToastType } from '../../stores/noticeStore';
 
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast, isDndActive } = useNoticeStore();
@@ -18,12 +11,113 @@ export const ToastContainer: React.FC = () => {
     <div
       role="region"
       aria-label="Notifications"
-      className="fixed top-5 right-4 sm:right-6 z-[115] flex flex-col gap-2.5 max-w-sm sm:max-w-md w-[calc(100%-2rem)] pointer-events-none"
+      className="fixed top-[4.25rem] sm:top-[4.5rem] right-4 sm:right-6 z-[115] flex flex-col items-end gap-2.5 max-w-[calc(100vw-2rem)] sm:max-w-[420px] pointer-events-none"
     >
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} onDismiss={() => removeToast(toast.id)} />
       ))}
     </div>
+  );
+};
+
+interface StatusGlyphProps {
+  type: ToastType;
+}
+
+/** Crisp solid geometric SVG glyphs tailored for capsule alert pills. */
+const StatusGlyph: React.FC<StatusGlyphProps> = ({ type }) => {
+  if (type === 'success') {
+    return (
+      <svg
+        viewBox="0 0 32 32"
+        className="w-8 h-8 sm:w-[34px] sm:h-[34px] text-[#1A9E52] dark:text-[#22B560] flex-shrink-0"
+        aria-hidden="true"
+      >
+        <circle cx="16" cy="16" r="15" fill="currentColor" />
+        <path
+          d="M10.4 16.4L14.1 20.1L21.8 12.1"
+          stroke="white"
+          strokeWidth="2.55"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </svg>
+    );
+  }
+
+  if (type === 'warning') {
+    return (
+      <svg
+        viewBox="0 0 32 32"
+        className="w-8 h-8 sm:w-[34px] sm:h-[34px] text-[#F2A007] dark:text-[#F59E0B] flex-shrink-0"
+        aria-hidden="true"
+      >
+        <path
+          d="M14.25 4.4C15.03 3.05 16.97 3.05 17.75 4.4L29.15 24.15C29.93 25.5 28.96 27.18 27.4 27.18H4.6C3.04 27.18 2.07 25.5 2.85 24.15L14.25 4.4Z"
+          fill="currentColor"
+        />
+        <line
+          x1="16"
+          y1="11.5"
+          x2="16"
+          y2="18.2"
+          stroke="white"
+          strokeWidth="2.45"
+          strokeLinecap="round"
+        />
+        <circle cx="16" cy="22.4" r="1.4" fill="white" />
+      </svg>
+    );
+  }
+
+  if (type === 'error') {
+    return (
+      <svg
+        viewBox="0 0 32 32"
+        className="w-8 h-8 sm:w-[34px] sm:h-[34px] text-[#CE1414] dark:text-[#E53935] flex-shrink-0"
+        aria-hidden="true"
+      >
+        <path
+          d="M10.2 2.2H21.8L29.8 10.2V21.8L21.8 29.8H10.2L2.2 21.8V10.2L10.2 2.2Z"
+          fill="currentColor"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+        <line
+          x1="16"
+          y1="9.6"
+          x2="16"
+          y2="17.2"
+          stroke="white"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <circle cx="16" cy="21.8" r="1.5" fill="white" />
+      </svg>
+    );
+  }
+
+  // info
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className="w-8 h-8 sm:w-[34px] sm:h-[34px] text-[#2F6EE5] dark:text-[#3B82F6] flex-shrink-0"
+      aria-hidden="true"
+    >
+      <circle cx="16" cy="16" r="15" fill="currentColor" />
+      <line
+        x1="16"
+        y1="9.6"
+        x2="16"
+        y2="17.2"
+        stroke="white"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <circle cx="16" cy="21.8" r="1.5" fill="white" />
+    </svg>
   );
 };
 
@@ -33,74 +127,54 @@ interface ToastCardProps {
 }
 
 const ToastCard: React.FC<ToastCardProps> = ({ toast, onDismiss }) => {
-  const isSuccess = toast.type === 'success';
-  const isWarning = toast.type === 'warning';
-  const isError = toast.type === 'error';
-  const isInfo = toast.type === 'info';
-
-  const accentColorClass = isSuccess
-    ? 'border-emerald-500/30 dark:border-emerald-500/40'
-    : isWarning
-    ? 'border-amber-500/30 dark:border-amber-500/40'
-    : isError
-    ? 'border-rose-500/30 dark:border-rose-500/40'
-    : 'border-sky-500/30 dark:border-sky-500/40';
-
-  const topGlowColor = isSuccess
-    ? 'bg-emerald-600'
-    : isWarning
-    ? 'bg-amber-500'
-    : isError
-    ? 'bg-rose-500'
-    : 'bg-sky-500';
-
-  const iconBg = isSuccess
-    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-    : isWarning
-    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-    : isError
-    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-    : 'bg-sky-500/15 text-sky-600 dark:text-sky-400';
+  const isAssertive = toast.type === 'error' || toast.type === 'warning';
+  const isCompactPill =
+    (!toast.title || toast.title.length <= 36) &&
+    toast.message.length <= 68 &&
+    !toast.action;
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      className={`relative overflow-hidden rounded-2xl bg-vibe-card/95 backdrop-blur-md border ${accentColorClass} shadow-xl p-3.5 sm:p-4 pointer-events-auto transition-all duration-300 celebration-toast-enter`}
+      role={isAssertive ? 'alert' : 'status'}
+      aria-live={isAssertive ? 'assertive' : 'polite'}
+      className={`pointer-events-auto w-fit min-w-[270px] sm:min-w-[300px] max-w-full bg-white/95 dark:bg-vibe-card/95 backdrop-blur-md border border-black/[0.07] dark:border-white/[0.08] ring-1 ring-inset ring-white/75 dark:ring-white/[0.04] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.11),0_2px_6px_-1px_rgba(15,23,42,0.05)] dark:shadow-[0_14px_34px_-8px_rgba(0,0,0,0.65)] transition-all duration-200 toast-pill-enter ${
+        isCompactPill
+          ? 'rounded-full py-2.5 pl-3 pr-3 sm:py-3 sm:pl-3.5 sm:pr-4'
+          : 'rounded-[24px] py-3 pl-3.5 pr-3.5 sm:py-3.5 sm:pl-4 sm:pr-4'
+      }`}
     >
-      {/* Top Accent Line */}
-      <div className={`absolute top-0 left-0 right-0 h-1 ${topGlowColor}`} />
-
-      <div className="flex items-start gap-3">
-        {/* Status Icon */}
-        <div className={`w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
-          {isSuccess && <CheckCircle2 className="w-4.5 h-4.5" />}
-          {isWarning && <AlertTriangle className="w-4.5 h-4.5" />}
-          {isError && <AlertCircle className="w-4.5 h-4.5" />}
-          {isInfo && <Info className="w-4.5 h-4.5" />}
+      <div className={`flex ${isCompactPill ? 'items-center' : 'items-start'} gap-3 sm:gap-3.5`}>
+        {/* Geometric Status Badge */}
+        <div className={isCompactPill ? '' : 'mt-0.5'}>
+          <StatusGlyph type={toast.type} />
         </div>
 
-        {/* Content details */}
+        {/* Clean Sans Typography Stack */}
         <div className="flex-1 min-w-0 pr-1">
           {toast.title && (
-            <h4 className="font-heading text-sm font-semibold text-vibe-ink tracking-tight mb-0.5">
+            <h4 className="font-sans text-[13.5px] sm:text-[14px] font-semibold text-vibe-ink tracking-[-0.015em] leading-tight">
               {toast.title}
             </h4>
           )}
-          <p className="text-xs text-vibe-ink-secondary leading-relaxed">
+          <p
+            className={`font-sans leading-snug ${
+              toast.title
+                ? 'text-[12px] sm:text-[12.5px] font-normal text-vibe-ink-muted mt-0.5'
+                : 'text-[13px] sm:text-[13.5px] font-medium text-vibe-ink'
+            }`}
+          >
             {toast.message}
           </p>
 
-          {/* Optional Action Button */}
           {toast.action && (
-            <div className="mt-2.5">
+            <div className="mt-2">
               <button
                 type="button"
                 onClick={() => {
                   toast.action?.onClick();
                   onDismiss();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded-full bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors shadow-2xs cursor-pointer"
               >
                 <span>{toast.action.label}</span>
                 <ArrowRight className="w-3 h-3" />
@@ -109,14 +183,16 @@ const ToastCard: React.FC<ToastCardProps> = ({ toast, onDismiss }) => {
           )}
         </div>
 
-        {/* Close button */}
+        {/* Subtle Minimal Close Button */}
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="flex-shrink-0 w-6 h-6 rounded-lg text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors"
+          className={`flex-shrink-0 w-7 h-7 rounded-full text-vibe-ink-muted/75 hover:text-vibe-ink hover:bg-vibe-ink/[0.06] flex items-center justify-center transition-colors cursor-pointer ${
+            isCompactPill ? '' : '-mt-0.5'
+          }`}
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" strokeWidth={2} />
         </button>
       </div>
     </div>
