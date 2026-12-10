@@ -2,9 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Compass, 
   Brain,
-  Clock, 
   BookOpen, 
-  Star, 
   ChevronRight, 
   ChevronLeft,
   TrendingUp, 
@@ -45,7 +43,8 @@ import {
   sanitizeOpenLibraryCover
 } from '../../services/bookSearchService';
 import { 
-  EditorialStudioTile, 
+  GalleryBookCard,
+  GalleryBookSkeleton,
   ElongatedArrowSvg, 
   OpenBookSpreadShowcase, 
   StartReadingButton 
@@ -129,9 +128,8 @@ const ExploreBookCard: React.FC<{
     workKey?: string;
   };
   onOpenDetails: () => void;
-  onStartTimer: (e: React.MouseEvent) => void;
   compact?: boolean;
-}> = ({ book, onOpenDetails, onStartTimer, compact = false }) => {
+}> = ({ book, onOpenDetails, compact = false }) => {
   const sanitizedCover = sanitizeOpenLibraryCover(
     book.title,
     book.author,
@@ -139,54 +137,13 @@ const ExploreBookCard: React.FC<{
   );
 
   return (
-    <div
+    <GalleryBookCard
+      title={book.title}
+      author={book.author}
+      coverSrc={sanitizedCover}
       onClick={onOpenDetails}
-      className={`editorial-card rounded-[4px] overflow-hidden flex flex-col justify-between group cursor-pointer transition-all duration-300 ${
-        compact ? 'w-40 sm:w-48 flex-shrink-0 snap-start' : 'w-full'
-      }`}
-    >
-      <EditorialStudioTile
-        title={book.title}
-        author={book.author}
-        coverSrc={sanitizedCover}
-        aspectClassName={compact ? 'aspect-[4/4.35]' : 'aspect-[4/4.45]'}
-        coverWidthClassName={compact ? 'w-[60%] max-w-[116px]' : 'w-[58%] max-w-[132px]'}
-        cornerBadge={
-          <span className="font-mono text-[10px] tracking-wider uppercase text-vibe-ink-muted">
-            {book.firstPublishYear || 'Classic'}
-          </span>
-        }
-      />
-
-      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between border-t border-vibe-border/60 bg-vibe-card">
-        <div className="space-y-1">
-          <h3
-            className={`font-display ${compact ? 'text-[15px]' : 'text-[16.5px]'} font-normal text-vibe-ink line-clamp-1 leading-snug group-hover:text-vibe-accent transition-colors`}
-            title={book.title}
-          >
-            {book.title}
-          </h3>
-          <p className="text-[11.5px] text-vibe-ink-muted truncate">
-            {book.author}
-          </p>
-        </div>
-
-        <div className="pt-2.5 mt-2.5 border-t border-vibe-border/50 flex items-center justify-between text-[11px] text-vibe-ink-muted">
-          <span className="inline-flex items-center gap-1.5 text-vibe-accent font-medium group-hover:translate-x-0.5 transition-transform">
-            <span>Inspect</span>
-            <ElongatedArrowSvg className="w-5 h-2" />
-          </span>
-          <button
-            type="button"
-            onClick={onStartTimer}
-            className="hover:text-vibe-accent transition-colors flex items-center gap-1 font-medium px-1.5 py-0.5 rounded-[2px] hover:bg-vibe-card-subtle cursor-pointer"
-          >
-            <Clock className="w-3 h-3" />
-            <span>Timer</span>
-          </button>
-        </div>
-      </div>
-    </div>
+      className={compact ? 'w-36 sm:w-44 flex-shrink-0 snap-start' : 'w-full'}
+    />
   );
 };
 
@@ -200,7 +157,6 @@ const HorizontalBookShelf: React.FC<{
   icon: React.ReactNode;
   onSeeAll: (category: CuratedCategory) => void;
   onViewBookDetails: ExploreViewProps['onViewBookDetails'];
-  onStartTimer: ExploreViewProps['onStartTimer'];
 }> = ({
   title,
   category,
@@ -208,7 +164,6 @@ const HorizontalBookShelf: React.FC<{
   icon,
   onSeeAll,
   onViewBookDetails,
-  onStartTimer,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [books, setBooks] = useState<SuggestedBook[]>([]);
@@ -246,17 +201,14 @@ const HorizontalBookShelf: React.FC<{
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Shelf Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-vibe-border/60">
+      <div className="flex items-center justify-between pb-2.5 border-b border-vibe-border/60">
         <div className="flex items-center gap-2.5">
           {icon}
           <h2 className="font-display text-xl sm:text-2xl font-normal tracking-tight text-vibe-ink">
             {title}
           </h2>
-          <span className="text-[11px] font-mono text-vibe-ink-muted hidden sm:inline-block">
-            ({books.length})
-          </span>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -265,7 +217,7 @@ const HorizontalBookShelf: React.FC<{
             <button
               type="button"
               onClick={() => handleScroll('left')}
-              className="w-7 h-7 rounded-[3px] bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle flex items-center justify-center text-vibe-ink transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle flex items-center justify-center text-vibe-ink transition-colors cursor-pointer"
               title="Scroll left"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -273,7 +225,7 @@ const HorizontalBookShelf: React.FC<{
             <button
               type="button"
               onClick={() => handleScroll('right')}
-              className="w-7 h-7 rounded-[3px] bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle flex items-center justify-center text-vibe-ink transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle flex items-center justify-center text-vibe-ink transition-colors cursor-pointer"
               title="Scroll right"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -295,20 +247,14 @@ const HorizontalBookShelf: React.FC<{
       {/* Horizontal Scroll Track */}
       <div
         ref={scrollRef}
-        className="flex gap-4 overflow-x-auto scroll-smooth py-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none snap-x snap-mandatory"
+        className="flex gap-5 sm:gap-6 overflow-x-auto scroll-smooth py-3 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none snap-x snap-mandatory"
       >
         {isLoading && books.length === 0 ? (
           Array.from({ length: 6 }).map((_, i) => (
-            <div
+            <GalleryBookSkeleton
               key={i}
-              className="w-40 sm:w-48 flex-shrink-0 snap-start bg-vibe-card border border-vibe-border rounded-[4px] overflow-hidden animate-pulse"
-            >
-              <div className="aspect-[4/4.35] w-full bg-vibe-studio" />
-              <div className="p-3.5 space-y-2">
-                <div className="h-4 bg-vibe-border/60 rounded w-3/4" />
-                <div className="h-3 bg-vibe-border/40 rounded w-1/2" />
-              </div>
-            </div>
+              className="w-36 sm:w-44 flex-shrink-0 snap-start"
+            />
           ))
         ) : (
           books.map((b) => (
@@ -323,30 +269,29 @@ const HorizontalBookShelf: React.FC<{
                 firstPublishYear: b.firstPublishYear,
                 workKey: b.workKey,
               })}
-              onStartTimer={(e) => {
-                e.stopPropagation();
-                onStartTimer(b.title, b.author, b.coverImageUrl);
-              }}
             />
           ))
         )}
 
-        {/* Trailing "Explore All" card in horizontal shelf */}
-        <div
-          onClick={() => onSeeAll(category)}
-          className="w-40 sm:w-48 flex-shrink-0 snap-start bg-vibe-card-subtle border border-dashed border-vibe-border hover:border-vibe-accent rounded-[4px] p-5 flex flex-col items-center justify-center text-center space-y-3 cursor-pointer group transition-all"
-        >
-          <div className="w-10 h-10 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center group-hover:scale-105 transition-transform">
-            <ElongatedArrowSvg className="w-5 h-2.5" />
-          </div>
-          <div>
-            <p className="font-display text-base font-normal text-vibe-ink group-hover:text-vibe-accent transition-colors">
-              Explore All
-            </p>
-            <p className="text-[11px] text-vibe-ink-muted mt-0.5">
-              {category} catalog
-            </p>
-          </div>
+        {/* Trailing "See All" Book-Proportioned Volume */}
+        <div className="w-36 sm:w-44 flex-shrink-0 snap-start flex flex-col">
+          <button
+            type="button"
+            onClick={() => onSeeAll(category)}
+            className="w-full aspect-[2/3] rounded-[2px] border border-dashed border-vibe-border hover:border-vibe-accent bg-vibe-card-subtle/40 hover:bg-vibe-card-subtle p-4 flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer group transition-all"
+          >
+            <div className="w-9 h-9 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center group-hover:scale-105 transition-transform">
+              <ElongatedArrowSvg className="w-5 h-2.5" />
+            </div>
+            <div>
+              <p className="font-display text-sm font-medium text-vibe-ink group-hover:text-vibe-accent transition-colors">
+                See All
+              </p>
+              <p className="text-[11px] italic text-vibe-ink-muted mt-0.5">
+                {category}
+              </p>
+            </div>
+          </button>
         </div>
       </div>
     </div>
@@ -360,8 +305,7 @@ const CategoryBrowseView: React.FC<{
   category: CuratedCategory;
   onBack: () => void;
   onViewBookDetails: ExploreViewProps['onViewBookDetails'];
-  onStartTimer: ExploreViewProps['onStartTimer'];
-}> = ({ category, onBack, onViewBookDetails, onStartTimer }) => {
+}> = ({ category, onBack, onViewBookDetails }) => {
   const config = CATEGORY_CONFIGS.find((c) => c.name === category) || CATEGORY_CONFIGS[0];
   const [currentPage, setCurrentPage] = useState(1);
   const [jumpPageInput, setJumpPageInput] = useState('');
@@ -479,15 +423,9 @@ const CategoryBrowseView: React.FC<{
 
       {/* Books Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="bg-vibe-card border border-vibe-border rounded-[4px] overflow-hidden animate-pulse">
-              <div className="aspect-[4/4.45] w-full bg-vibe-studio" />
-              <div className="p-3.5 space-y-2">
-                <div className="h-4 bg-vibe-border/60 rounded w-3/4" />
-                <div className="h-3 bg-vibe-border/40 rounded w-1/2" />
-              </div>
-            </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <GalleryBookSkeleton key={i} />
           ))}
         </div>
       ) : books.length === 0 ? (
@@ -499,7 +437,7 @@ const CategoryBrowseView: React.FC<{
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
           {books.map((b) => (
             <ExploreBookCard
               key={b.id}
@@ -511,10 +449,6 @@ const CategoryBrowseView: React.FC<{
                 firstPublishYear: b.firstPublishYear,
                 workKey: b.workKey,
               })}
-              onStartTimer={(e) => {
-                e.stopPropagation();
-                onStartTimer(b.title, b.author, b.coverImageUrl);
-              }}
             />
           ))}
         </div>
@@ -968,29 +902,19 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
           {/* Search Results Grid */}
           {isSearching && suggestions.length === 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="bg-vibe-card border border-vibe-border rounded-[4px] overflow-hidden animate-pulse">
-                  <div className="aspect-[4/4.45] w-full bg-vibe-studio" />
-                  <div className="p-3.5 space-y-2">
-                    <div className="h-4 bg-vibe-border/60 rounded w-3/4" />
-                    <div className="h-3 bg-vibe-border/40 rounded w-1/2" />
-                  </div>
-                </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <GalleryBookSkeleton key={i} />
               ))}
             </div>
           ) : suggestions.length > 0 ? (
             <div className="space-y-8">
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
                 {suggestions.map((b) => (
                   <ExploreBookCard
                     key={b.id}
                     book={b}
                     onOpenDetails={() => handleSelectBook(b)}
-                    onStartTimer={(e) => {
-                      e.stopPropagation();
-                      onStartTimer(b.title, b.author, b.coverImageUrl);
-                    }}
                   />
                 ))}
               </div>
@@ -1123,7 +1047,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           category={selectedCategory}
           onBack={() => setSelectedCategory('All')}
           onViewBookDetails={onViewBookDetails}
-          onStartTimer={onStartTimer}
         />
       ) : (
         /* Editorial Two-Tone Split Showcase & Global Shelves */
@@ -1207,7 +1130,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       <h2 className="font-display text-lg sm:text-[21px] font-normal text-[#1E2022] dark:text-slate-100 shrink-0">
                         Popular Now
                       </h2>
-                      <div className="hidden xs:flex items-center gap-1 overflow-x-auto scrollbar-none">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 overflow-x-auto scrollbar-none">
                         {POPULAR_SHELF_OPTIONS.map((opt, idx) => (
                           <button
                             key={opt.slug}
@@ -1241,21 +1164,19 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </div>
 
                   {loadingPopular ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
                       {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="space-y-2.5 animate-pulse">
-                          <div className="aspect-[2/3] w-full rounded-[2px] bg-black/10 dark:bg-white/10" />
-                          <div className="h-3 bg-black/10 dark:bg-white/10 rounded w-4/5" />
-                          <div className="h-2.5 bg-black/5 dark:bg-white/5 rounded w-3/5" />
-                        </div>
+                        <GalleryBookSkeleton key={i} />
                       ))}
                     </div>
                   ) : popularBooks.length > 0 ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
                       {popularBooks.slice(0, 4).map((b) => (
-                        <button
+                        <GalleryBookCard
                           key={b.id}
-                          type="button"
+                          title={b.title}
+                          author={b.author}
+                          coverSrc={sanitizeOpenLibraryCover(b.title, b.author, b.coverImageUrl || b.coverThumbnailUrl)}
                           onClick={() =>
                             onViewBookDetails({
                               title: b.title,
@@ -1265,23 +1186,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                               workKey: b.workKey,
                             })
                           }
-                          className="group text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[2px]"
-                        >
-                          <div className="aspect-[2/3] w-full rounded-[2px] overflow-hidden shadow-[8px_12px_22px_-6px_rgba(15,23,42,0.28)] group-hover:-translate-y-1 group-hover:shadow-[10px_18px_28px_-6px_rgba(15,23,42,0.36)] transition-all duration-300">
-                            <SmartBookCover
-                              title={b.title}
-                              author={b.author}
-                              src={b.coverImageUrl || b.coverThumbnailUrl}
-                              className="w-full h-full"
-                            />
-                          </div>
-                          <h3 className="text-[12.5px] font-semibold text-[#1E2022] dark:text-slate-100 leading-snug mt-3 line-clamp-2 group-hover:text-vibe-accent transition-colors">
-                            {b.title}
-                          </h3>
-                          <p className="text-[11px] italic text-[#7D8087] dark:text-slate-400 truncate mt-0.5">
-                            {b.author}
-                          </p>
-                        </button>
+                        />
                       ))}
                     </div>
                   ) : (
@@ -1405,7 +1310,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       {bookOfTheWeek.readTimeMinutes}m summary
                     </span>{' '}
                     <span className="text-vibe-ink-muted">
-                      / {bookOfTheWeek.firstPublishYear > 0 ? bookOfTheWeek.firstPublishYear : `${Math.abs(bookOfTheWeek.firstPublishYear)} BCE`}
+                      · {bookOfTheWeek.categoryLabel}
                     </span>
                   </p>
 
@@ -1593,16 +1498,136 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           </section>
 
-          {/* Browse by Category Filter Row */}
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
+          {/* Discovery Bar: Search Input + Category Filter Pills */}
+          <div className="space-y-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-medium text-vibe-ink">
                 <Filter className="w-3.5 h-3.5 text-vibe-accent" />
                 <span>Explore by Category</span>
+                <span className="text-[11px] text-vibe-ink-muted font-mono">
+                  · {CURATED_CATEGORIES.length - 1} Genres
+                </span>
               </div>
-              <span className="text-[11px] text-vibe-ink-muted font-mono">
-                {CURATED_CATEGORIES.length - 1} Genres
-              </span>
+
+              {/* Clean Borderless Inline Catalog Search */}
+              <div ref={searchContainerRef} className="w-full sm:w-72 md:w-80 relative text-left">
+                <div className="relative flex items-center">
+                  <Search className="w-3.5 h-3.5 text-vibe-ink-muted absolute left-3.5 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSearchQuery(val);
+                      pageCacheRef.current.clear();
+                      setCurrentPage(1);
+                      setShowResults(true);
+                    }}
+                    onFocus={() => {
+                      if (searchQuery.trim().length >= 2) setShowResults(true);
+                    }}
+                    placeholder="Search catalog by title or author..."
+                    className="w-full h-9 pl-9 pr-9 rounded-full bg-vibe-card border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent transition-colors"
+                  />
+                  {isSearching ? (
+                    <Loader2 className="w-3.5 h-3.5 text-vibe-accent animate-spin absolute right-3 pointer-events-none" />
+                  ) : searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 p-1 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  ) : null}
+                </div>
+
+                {/* Quick Dropdown preview */}
+                {showResults && searchQuery.trim().length >= 2 && (
+                  <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-[4px] border border-vibe-border bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-80 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+                    <div className="px-3.5 py-2.5 bg-vibe-card-subtle border-b border-vibe-border flex items-center justify-between text-xs text-vibe-ink-muted font-medium">
+                      {isOffline ? (
+                        <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
+                          <WifiOff className="w-3.5 h-3.5" />
+                          Offline Search
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1.5 text-vibe-ink font-semibold">
+                          <BookOpen className="w-4 h-4 text-vibe-accent" />
+                          Quick Results
+                        </span>
+                      )}
+                      {totalFound > 0 && (
+                        <span className="text-[11px] text-vibe-ink-muted">
+                          {totalFound.toLocaleString()} {totalFound === 1 ? 'book' : 'books'} found
+                        </span>
+                      )}
+                    </div>
+
+                    {isSearching && suggestions.length === 0 ? (
+                      <div className="p-2 space-y-1">
+                        {[1, 2, 3].map((i) => (
+                          <div key={i} className="p-2.5 flex items-center gap-3 animate-pulse">
+                            <div className="w-9 aspect-[2/3] rounded-[2px] bg-vibe-border/60 flex-shrink-0" />
+                            <div className="flex-1 min-w-0 space-y-2">
+                              <div className="h-3.5 bg-vibe-border/60 rounded w-3/5" />
+                              <div className="h-2.5 bg-vibe-border/40 rounded w-2/5" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : suggestions.length > 0 ? (
+                      <div className="divide-y divide-vibe-border/50">
+                        {suggestions.map((book) => (
+                          <div
+                            key={book.id}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => handleSelectBook(book)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleSelectBook(book);
+                              }
+                            }}
+                            className="p-3 hover:bg-vibe-card-subtle/80 flex items-center justify-between gap-3 transition-colors group cursor-pointer outline-none focus-visible:bg-vibe-card-subtle text-left"
+                            title={`View book details for "${book.title}"`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className="w-9 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-sm">
+                                <SmartBookCover
+                                  title={book.title}
+                                  author={book.author}
+                                  src={book.coverThumbnailUrl || book.coverImageUrl}
+                                  showSpineLight={false}
+                                  className="w-full h-full"
+                                />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs sm:text-sm font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
+                                  {book.title}
+                                </p>
+                                <p className="text-[11px] italic text-vibe-ink-muted truncate">
+                                  {book.author}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex-shrink-0 pr-1 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
+                              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-6 text-center text-xs text-vibe-ink-muted space-y-1">
+                        <p className="font-semibold text-vibe-ink">No books found for "{searchQuery}"</p>
+                        <p className="text-[11px] text-vibe-ink-muted/80">Try checking the spelling or searching another title or author.</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none">
@@ -1638,150 +1663,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   icon={getCategoryIcon(config.iconName)}
                   onSeeAll={(cat) => setSelectedCategory(cat)}
                   onViewBookDetails={onViewBookDetails}
-                  onStartTimer={onStartTimer}
                 />
               );
             })}
-          </div>
-
-          {/* Looking for a specific book? Card with Integrated Search Bar */}
-          <div className="editorial-card rounded-[4px] p-6 sm:p-10 text-center space-y-5 relative overflow-visible mt-8">
-            <div className="space-y-2">
-              <Search className="w-5 h-5 text-vibe-accent mx-auto" strokeWidth={1.75} />
-              <h3 className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tracking-tight">
-                Looking for a specific book or author?
-              </h3>
-              <p className="text-xs sm:text-sm text-vibe-ink-muted max-w-md mx-auto">
-                Search across millions of verified literary editions indexed from Open Library.
-              </p>
-            </div>
-
-            <div ref={searchContainerRef} className="max-w-xl mx-auto relative text-left">
-              <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-vibe-ink-muted absolute left-4 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSearchQuery(val);
-                    pageCacheRef.current.clear();
-                    setCurrentPage(1);
-                    setShowResults(true);
-                  }}
-                  onFocus={() => {
-                    if (searchQuery.trim().length >= 2) setShowResults(true);
-                  }}
-                  placeholder="Search by title, author, or keyword (e.g. Sapiens, Virginia Woolf)..."
-                  className="w-full h-12 pl-11 pr-11 rounded-[3px] bg-vibe-bg dark:bg-vibe-card-subtle border border-vibe-border text-xs sm:text-sm text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent/60 transition-all"
-                />
-                {isSearching ? (
-                  <Loader2 className="w-4 h-4 text-vibe-accent animate-spin absolute right-4 pointer-events-none" />
-                ) : searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={handleClearSearch}
-                    aria-label="Clear search"
-                    className="absolute right-3.5 p-1 rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card transition-colors cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                ) : null}
-              </div>
-
-              {/* Quick Dropdown preview */}
-              {showResults && searchQuery.trim().length >= 2 && (
-                <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-[4px] border border-vibe-border bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-80 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-3.5 py-2.5 bg-vibe-card-subtle border-b border-vibe-border flex items-center justify-between text-xs text-vibe-ink-muted font-medium">
-                    {isOffline ? (
-                      <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
-                        <WifiOff className="w-3.5 h-3.5" />
-                        Offline Search
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1.5 text-vibe-ink font-semibold">
-                        <BookOpen className="w-4 h-4 text-vibe-accent" />
-                        Quick Results
-                      </span>
-                    )}
-                    {totalFound > 0 && (
-                      <span className="text-[11px] text-vibe-ink-muted">
-                        {totalFound.toLocaleString()} {totalFound === 1 ? 'book' : 'books'} found
-                      </span>
-                    )}
-                  </div>
-
-                  {isSearching && suggestions.length === 0 ? (
-                    <div className="p-2 space-y-1">
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="p-2.5 flex items-center gap-3 animate-pulse">
-                          <div className="w-10 h-14 rounded-[2px] bg-vibe-border/60 flex-shrink-0" />
-                          <div className="flex-1 min-w-0 space-y-2">
-                            <div className="h-3.5 bg-vibe-border/60 rounded w-3/5" />
-                            <div className="h-2.5 bg-vibe-border/40 rounded w-2/5" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : suggestions.length > 0 ? (
-                    <div className="divide-y divide-vibe-border/50">
-                      {suggestions.map((book) => (
-                        <div
-                          key={book.id}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => handleSelectBook(book)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              handleSelectBook(book);
-                            }
-                          }}
-                          className="p-3 hover:bg-vibe-card-subtle/80 flex items-center justify-between gap-3 transition-colors group cursor-pointer outline-none focus-visible:bg-vibe-card-subtle text-left"
-                          title={`View book details for "${book.title}"`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0 flex-1">
-                            <div className="w-10 h-14 rounded-[2px] overflow-hidden bg-vibe-studio flex-shrink-0 border border-vibe-border flex items-center justify-center">
-                              {book.coverThumbnailUrl ? (
-                                <img
-                                  src={book.coverThumbnailUrl}
-                                  alt={book.title}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <BookOpen className="w-4 h-4 text-vibe-ink-muted" />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-xs sm:text-sm font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
-                                {book.title}
-                              </p>
-                              <p className="text-[11px] text-vibe-ink-muted truncate">
-                                by {book.author}
-                                {book.firstPublishYear && (
-                                  <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-[2px] bg-vibe-card-subtle border border-vibe-border">
-                                    {book.firstPublishYear}
-                                  </span>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex-shrink-0 pr-1 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
-                            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="p-6 text-center text-xs text-vibe-ink-muted space-y-1">
-                      <p className="font-semibold text-vibe-ink">No books found for "{searchQuery}"</p>
-                      <p className="text-[11px] text-vibe-ink-muted/80">Try checking the spelling or searching another title or author.</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
           </div>
         </>
       )}

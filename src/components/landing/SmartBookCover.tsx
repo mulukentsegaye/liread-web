@@ -51,22 +51,22 @@ export const SmartBookCover: React.FC<SmartBookCoverProps> = ({
 
   const typographicPlate = (
     <div
-      className={`flex flex-col justify-between bg-[#F4F2EB] dark:bg-[#1E2430] border border-[#E5E2D9] dark:border-slate-700/60 p-3.5 select-none w-full h-full`}
+      className={`flex flex-col justify-between bg-[#EAE6DC] dark:bg-[#1B2230] p-3.5 select-none w-full h-full`}
     >
-      <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.14em] text-[#7D8087] dark:text-slate-400 pl-1">
+      <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.16em] text-[#6E7175] dark:text-slate-400 pl-1">
         <span>Liread</span>
         <BookOpen className="w-3 h-3 text-vibe-accent" />
       </div>
-      <div className="my-auto pl-1 space-y-1">
+      <div className="my-auto pl-1 space-y-1.5">
         <h4 className="font-display text-xs sm:text-sm font-medium text-[#1E2022] dark:text-slate-100 leading-snug line-clamp-3">
           {title}
         </h4>
-        <p className="text-[9.5px] uppercase tracking-[0.1em] text-[#6E7175] dark:text-slate-400 line-clamp-1">
+        <p className="text-[9.5px] italic text-[#5E6268] dark:text-slate-400 line-clamp-1">
           {author}
         </p>
       </div>
-      <div className="border-t border-[#E4E1D8] dark:border-slate-700/50 pt-1.5 pl-1 text-[8.5px] font-mono text-vibe-accent">
-        EPUB · Ready
+      <div className="border-t border-black/10 dark:border-white/10 pt-1.5 pl-1 text-[8px] font-mono uppercase tracking-[0.14em] text-vibe-ink-muted">
+        Edition
       </div>
     </div>
   );

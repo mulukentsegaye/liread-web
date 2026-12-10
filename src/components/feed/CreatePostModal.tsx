@@ -18,6 +18,7 @@ import { toast } from '../../stores/noticeStore';
 import { PostType } from '../../types';
 import { getUserAvatar } from '../../utils/avatar';
 import { bookSearchService, SuggestedBook, isOfflineOrNetworkError } from '../../services/bookSearchService';
+import { SmartBookCover } from '../landing/SmartBookCover';
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -387,12 +388,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                 /* Selected Book Card */
                 <div className="flex items-center justify-between p-2.5 rounded-[3px] bg-vibe-card-subtle border border-vibe-border group">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-9 rounded-[2px] bg-vibe-border/40 overflow-hidden flex-shrink-0 flex items-center justify-center border border-vibe-border/50">
-                      {coverImageUrl ? (
-                        <img src={coverImageUrl} alt={bookTitle} className="w-full h-full object-cover" />
-                      ) : (
-                        <BookOpen className="w-3.5 h-3.5 text-vibe-ink-muted" />
-                      )}
+                    <div className="w-7 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-xs">
+                      <SmartBookCover
+                        title={bookTitle}
+                        author={bookAuthor || 'Reader'}
+                        src={coverImageUrl}
+                        showSpineLight={false}
+                        className="w-full h-full"
+                      />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-vibe-ink truncate">{bookTitle}</p>
@@ -453,12 +456,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                             onClick={() => handleSelectBook(book)}
                             className="w-full p-2 text-left hover:bg-vibe-card-subtle flex items-center gap-2.5 transition-colors cursor-pointer group"
                           >
-                            <div className="w-6 h-8 rounded overflow-hidden bg-vibe-border/30 flex-shrink-0 border border-vibe-border flex items-center justify-center">
-                              {book.coverThumbnailUrl ? (
-                                <img src={book.coverThumbnailUrl} alt={book.title} className="w-full h-full object-cover" />
-                              ) : (
-                                <BookOpen className="w-3 h-3 text-vibe-ink-muted" />
-                              )}
+                            <div className="w-6 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-xs">
+                              <SmartBookCover
+                                title={book.title}
+                                author={book.author}
+                                src={book.coverThumbnailUrl}
+                                showSpineLight={false}
+                                className="w-full h-full"
+                              />
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">

@@ -64,18 +64,15 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
         className="w-full max-w-2xl bg-white rounded-[4px] border border-[#E7E4DC] shadow-[0_32px_70px_-16px_rgba(15,23,42,0.28)] overflow-hidden grid grid-cols-1 sm:grid-cols-12"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Left Studio Cover Presentation */}
-        <div className="sm:col-span-5 bg-[#F2F2F2] p-8 flex items-center justify-center relative">
-          <span className="absolute top-3.5 left-0 bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#1E2022] shadow-2xs">
-            {book.category}
-          </span>
-          <div className="w-[155px] sm:w-[175px] aspect-[2/3] shadow-[14px_18px_32px_-8px_rgba(15,23,42,0.3)]">
+        {/* Left Studio Cover Presentation — Clean Floating Book Cover Without Padding Box */}
+        <div className="sm:col-span-5 bg-[#FAF9F6] p-6 sm:p-7 flex items-center justify-center">
+          <div className="w-[170px] sm:w-[195px] aspect-[2/3] shadow-[0_20px_38px_-10px_rgba(15,23,42,0.32)]">
             <SmartBookCover
               title={book.title}
               author={book.author}
               src={book.coverSrc}
               fallbackSrc={book.fallbackCoverSrc}
-              className="w-full h-full rounded-[1px]"
+              className="w-full h-full rounded-[2px]"
             />
           </div>
         </div>

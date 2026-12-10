@@ -777,39 +777,35 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
           <div className="flex-1 min-w-0 flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:px-14 xl:py-12">
             {/* Hero Two-Column Stage */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
-              {/* Column 1: Floating Book Jacket on Gallery Studio Plinth */}
+              {/* Column 1: Floating Hardcover Jacket — Pure Full-Bleed Cover without Padding Frame */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center pt-1 lg:pt-2">
                 <button
                   type="button"
                   onClick={() => setIsPreviewOpen(true)}
-                  className="group flex flex-col items-center focus:outline-none cursor-pointer w-full max-w-[280px]"
+                  className="group flex flex-col items-center focus:outline-none cursor-pointer"
                   title="Click to preview book synopsis & takeaways"
                 >
-                  {/* Gallery Studio Backdrop Tile */}
-                  <div className="relative w-full aspect-[4/4.6] rounded-[4px] bg-vibe-studio border border-vibe-border/60 flex items-center justify-center p-6 sm:p-8 transition-colors duration-300 group-hover:border-vibe-accent/40">
-                    {/* Floating Hardcover Book */}
-                    <div className="relative w-36 sm:w-44 aspect-[2/3] rounded-[2px] overflow-hidden editorial-book-shadow bg-stone-900 transition-all duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.02]">
-                      {detailedBook.coverImageUrl && !coverError ? (
-                        <img
-                          src={detailedBook.coverImageUrl}
-                          alt={detailedBook.title}
-                          onError={() => setCoverError(true)}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-stone-900 text-white">
-                          <BookOpen className="w-10 h-10 text-vibe-accent mb-2.5" />
-                          <p className="font-display font-normal text-sm line-clamp-3 leading-snug">
-                            {detailedBook.title}
-                          </p>
-                          <p className="text-[10px] uppercase tracking-wider text-white/60 mt-1.5">
-                            {detailedBook.author}
-                          </p>
-                        </div>
-                      )}
-                      {/* Physical Book Spine Shadow Overlay */}
-                      <div className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-black/35 via-white/10 to-transparent pointer-events-none" />
-                    </div>
+                  <div className="relative w-44 sm:w-52 xl:w-56 aspect-[2/3] rounded-[2px] overflow-hidden shadow-[0_22px_44px_-12px_rgba(15,23,42,0.34),0_6px_14px_-4px_rgba(15,23,42,0.16)] dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] bg-stone-900 transition-all duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.02]">
+                    {detailedBook.coverImageUrl && !coverError ? (
+                      <img
+                        src={detailedBook.coverImageUrl}
+                        alt={detailedBook.title}
+                        onError={() => setCoverError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-stone-900 text-white">
+                        <BookOpen className="w-10 h-10 text-vibe-accent mb-2.5" />
+                        <p className="font-display font-normal text-sm line-clamp-3 leading-snug">
+                          {detailedBook.title}
+                        </p>
+                        <p className="text-[10px] uppercase tracking-wider text-white/60 mt-1.5">
+                          {detailedBook.author}
+                        </p>
+                      </div>
+                    )}
+                    {/* Physical Book Spine Shadow Overlay */}
+                    <div className="absolute left-0 top-0 bottom-0 w-3 bg-gradient-to-r from-black/35 via-white/10 to-transparent pointer-events-none" />
                   </div>
 
                   {/* Micro-Caption Below Cover */}

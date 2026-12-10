@@ -52,45 +52,128 @@ interface EditorialStudioTileProps {
 }
 
 /**
- * Reusable gallery studio frame matching the landing page's #F2F2F2 light-gray
- * book framing tile with crisp standing book shadow and optional corner tag.
+ * Simplified full-bleed book cover frame (zero extra enclosing space around book image).
  */
 export const EditorialStudioTile: React.FC<EditorialStudioTileProps> = ({
   title,
   author,
   coverSrc,
   fallbackCoverSrc,
-  cornerBadge,
-  bottomOverlay,
-  aspectClassName = 'aspect-[1/1.02]',
-  coverWidthClassName = 'w-[56%]',
+}) => {
+  return (
+    <div className="relative w-full aspect-[2/3] rounded-[2px] overflow-hidden shadow-[0_14px_26px_-8px_rgba(15,23,42,0.28),0_4px_10px_-3px_rgba(15,23,42,0.12)] dark:shadow-[0_18px_36px_-8px_rgba(0,0,0,0.72)] transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_36px_-8px_rgba(15,23,42,0.34)]">
+      <SmartBookCover
+        title={title}
+        author={author}
+        src={coverSrc}
+        fallbackSrc={fallbackCoverSrc}
+        className="w-full h-full"
+      />
+    </div>
+  );
+};
+
+export interface GalleryBookCardProps {
+  title: string;
+  author: string;
+  coverSrc?: string;
+  fallbackCoverSrc?: string;
+  subtitle?: string;
+  onClick?: () => void;
+  className?: string;
+  eager?: boolean;
+  topRightAction?: React.ReactNode;
+  progressPercent?: number;
+  bottomMeta?: React.ReactNode;
+}
+
+/**
+ * Signature minimalist floating book item: pure full-bleed cover with grounded shadow
+ * and crisp Title + italic subtitle beneath — zero outer boxes, padding, or noisy year tags.
+ */
+export const GalleryBookCard: React.FC<GalleryBookCardProps> = ({
+  title,
+  author,
+  coverSrc,
+  fallbackCoverSrc,
+  subtitle,
+  onClick,
+  className = '',
+  eager = false,
+  topRightAction,
+  progressPercent,
+  bottomMeta,
 }) => {
   return (
     <div
-      className={`relative editorial-studio-tile ${aspectClassName} flex items-center justify-center p-5 sm:p-7 overflow-hidden transition-colors duration-300`}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`group text-left flex flex-col select-none ${
+        onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[2px]' : ''
+      } ${className}`}
     >
-      {cornerBadge && (
-        <div className="absolute top-3 right-0 z-10 bg-vibe-card px-2.5 py-0.5 text-[10.5px] font-medium text-vibe-ink shadow-[0_2px_6px_rgba(0,0,0,0.05)] border-y border-l border-vibe-border/60">
-          {cornerBadge}
-        </div>
-      )}
-
-      <div
-        className={`${coverWidthClassName} aspect-[2/3] relative transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] editorial-book-shadow`}
-      >
+      {/* Pure Full-Bleed Book Cover — ZERO outer container box, ZERO inner padding */}
+      <div className="relative w-full aspect-[2/3] rounded-[2px] overflow-hidden shadow-[0_14px_26px_-8px_rgba(15,23,42,0.28),0_4px_10px_-3px_rgba(15,23,42,0.12)] dark:shadow-[0_18px_34px_-8px_rgba(0,0,0,0.72)] group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_38px_-8px_rgba(15,23,42,0.34),0_8px_16px_-4px_rgba(15,23,42,0.16)] dark:group-hover:shadow-[0_24px_42px_-8px_rgba(0,0,0,0.85)] transition-all duration-300 ease-out">
         <SmartBookCover
           title={title}
           author={author}
           src={coverSrc}
           fallbackSrc={fallbackCoverSrc}
-          className="w-full h-full rounded-[1px]"
+          eager={eager}
+          className="w-full h-full"
         />
+
+        {topRightAction && (
+          <div onClick={(e) => e.stopPropagation()} className="absolute top-2 right-2 z-20">
+            {topRightAction}
+          </div>
+        )}
+
+        {typeof progressPercent === 'number' && progressPercent > 0 && (
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-black/25 z-10">
+            <div
+              className="h-full bg-vibe-accent transition-all duration-500"
+              style={{ width: `${Math.min(100, Math.max(4, progressPercent))}%` }}
+            />
+          </div>
+        )}
       </div>
 
-      {bottomOverlay}
+      {/* Minimal Typography Stack Directly Below Cover */}
+      <div className="pt-3 space-y-0.5 min-w-0">
+        <h3
+          className="font-sans text-[13px] sm:text-[13.5px] font-medium text-vibe-ink leading-snug line-clamp-2 group-hover:text-vibe-accent transition-colors"
+          title={title}
+        >
+          {title}
+        </h3>
+        <p className="font-sans text-[11.5px] sm:text-xs italic text-vibe-ink-muted truncate">
+          {subtitle ?? author}
+        </p>
+        {bottomMeta}
+      </div>
     </div>
   );
 };
+
+export const GalleryBookSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`space-y-2.5 animate-pulse ${className}`}>
+    <div className="aspect-[2/3] w-full rounded-[2px] bg-vibe-ink/[0.08]" />
+    <div className="h-3.5 bg-vibe-ink/[0.08] rounded w-4/5 mt-3" />
+    <div className="h-2.5 bg-vibe-ink/[0.05] rounded w-3/5" />
+  </div>
+);
 
 interface StartReadingButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   label?: string;

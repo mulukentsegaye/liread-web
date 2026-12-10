@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LandingBookItem } from './landingTypes';
-import { SmartBookCover } from './SmartBookCover';
+import { GalleryBookCard } from '../ui/EditorialElements';
 
 interface BookCarouselSectionProps {
   id?: string;
@@ -10,9 +10,8 @@ interface BookCarouselSectionProps {
 }
 
 /**
- * Clean 4-column studio book showcase carousel matching the minimalist
- * light-gray tile framing, corner tags, progress bar indicator, and
- * elongated botanical green arrow control.
+ * Clean 4-column floating book showcase carousel — pure full-bleed covers with grounded studio
+ * drop shadows and crisp Title + italic Author captions directly below each cover.
  */
 export const BookCarouselSection: React.FC<BookCarouselSectionProps> = ({
   id,
@@ -35,60 +34,29 @@ export const BookCarouselSection: React.FC<BookCarouselSectionProps> = ({
   };
 
   return (
-    <section id={id} className="w-full scroll-mt-20 py-20 sm:py-24 bg-white">
+    <section id={id} className="w-full scroll-mt-20 py-20 sm:py-24 bg-[#FAF9F6]">
       <div className="max-w-[1160px] mx-auto px-6 sm:px-10 lg:px-14">
         {/* Centered Editorial Serif Heading */}
         <h2 className="font-display text-3xl sm:text-[38px] font-normal text-[#1E2022] tracking-[-0.01em] text-center mb-12 sm:mb-14">
           {title}
         </h2>
 
-        {/* 4-Column Product Grid */}
+        {/* 4-Column Gallery Grid — Pure Floating Hardcovers */}
         <div
           key={pageIndex}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8 landing-carousel-slide"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-9 lg:gap-11 landing-carousel-slide"
         >
           {visibleBooks.map((book) => (
-            <button
+            <GalleryBookCard
               key={book.id}
-              type="button"
+              title={book.title}
+              author={book.author}
+              coverSrc={book.coverSrc}
+              fallbackCoverSrc={book.fallbackCoverSrc}
+              subtitle={book.author}
+              eager={true}
               onClick={() => onSelectBook(book)}
-              className="group text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[3px]"
-            >
-              {/* Light Gray Studio Card Frame */}
-              <div className="relative bg-[#F2F2F2] aspect-[1/1.02] flex items-center justify-center p-8 sm:p-9 rounded-[2px] overflow-hidden transition-colors duration-300 group-hover:bg-[#ECECE9]">
-                {/* Top-Right White Corner Format Badge */}
-                <span className="absolute top-3.5 right-0 z-10 bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#22252A] shadow-[0_2px_6px_rgba(0,0,0,0.04)] tracking-[0.01em]">
-                  {book.badgeText}
-                </span>
-
-                {/* Standing Studio Book Cover Mockup */}
-                <div className="w-[54%] sm:w-[57%] aspect-[2/3] relative transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] shadow-[12px_16px_26px_-6px_rgba(15,23,42,0.28)] group-hover:shadow-[16px_22px_34px_-6px_rgba(15,23,42,0.34)]">
-                  <SmartBookCover
-                    title={book.title}
-                    author={book.author}
-                    src={book.coverSrc}
-                    fallbackSrc={book.fallbackCoverSrc}
-                    eager={true}
-                    className="w-full h-full rounded-[1px]"
-                  />
-                </div>
-              </div>
-
-              {/* Clean Book Title + Accent Format/Status Row */}
-              <div className="pt-4">
-                <div className="flex items-baseline justify-between gap-2.5">
-                  <h3 className="font-display text-[15.5px] font-semibold text-[#1E2022] truncate group-hover:text-vibe-accent transition-colors">
-                    {book.title}
-                  </h3>
-                  <span className="text-xs font-semibold text-vibe-accent shrink-0">
-                    {book.accentLabel}
-                  </span>
-                </div>
-                <p className="text-xs text-[#8A8D93] mt-1 truncate">
-                  {book.author}
-                </p>
-              </div>
-            </button>
+            />
           ))}
         </div>
 

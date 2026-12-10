@@ -8,7 +8,7 @@ import {
   Trash2, 
   MoreVertical, 
   Compass, 
-  ChevronDown,
+  Clock,
   Copy 
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
@@ -17,7 +17,7 @@ import { useTimerStore } from '../../stores/timerStore';
 import { bookshelfService, BookshelfItem } from '../../services/bookshelfService';
 import { sanitizeOpenLibraryCover } from '../../services/bookSearchService';
 import { toast } from '../../stores/noticeStore';
-import { EditorialStudioTile, StartReadingButton } from '../ui/EditorialElements';
+import { GalleryBookCard } from '../ui/EditorialElements';
 
 interface BookshelfViewProps {
   initialTab?: 'bookshelf' | 'saved';
@@ -287,7 +287,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10 pt-2">
               {displayedBooks.map((b) => {
                 const isFinished = b.statusCode === 'finished';
                 const isReading = b.statusCode === 'currently_reading';
@@ -295,51 +295,27 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                 const isMenuOpen = activeMenuId === b.id;
 
                 return (
-                  <div 
-                    key={b.id} 
-                    className="editorial-card rounded-[4px] overflow-hidden flex flex-col justify-between transition-all duration-200 group relative"
-                  >
-                    {/* Studio Book Cover Presentation */}
-                    <div className="relative group/cover">
-                      <div
-                        onClick={() => onViewBookDetails?.(b.title, b.author, b.coverUrl)}
-                        className="cursor-pointer"
-                        title={`View "${b.title}" details`}
-                      >
-                        <EditorialStudioTile
-                          title={b.title}
-                          author={b.author}
-                          coverSrc={b.coverUrl}
-                          aspectClassName="aspect-[4/4.35]"
-                          coverWidthClassName="w-[58%] max-w-[126px]"
-                          cornerBadge={
-                            <span
-                              className={`text-[9.5px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-[2px] flex items-center gap-1 ${
-                                isReading
-                                  ? 'bg-amber-600 text-white'
-                                  : isFinished
-                                  ? 'bg-vibe-accent text-white'
-                                  : 'bg-vibe-card border border-vibe-border text-vibe-ink-secondary'
-                              }`}
-                            >
-                              {isFinished && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                              {b.status}
-                            </span>
-                          }
-                        />
-                      </div>
-
-                      {/* Quick Actions Dropdown Button */}
-                      {!isGuest && (
-                        <div className="absolute top-2.5 right-2.5 z-20">
+                  <GalleryBookCard
+                    key={b.id}
+                    title={b.title}
+                    author={b.author}
+                    coverSrc={b.coverUrl}
+                    progressPercent={b.progress}
+                    onClick={() => onViewBookDetails?.(b.title, b.author, b.coverUrl)}
+                    topRightAction={
+                      !isGuest ? (
+                        <div className="relative">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setActiveMenuId(isMenuOpen ? null : b.id);
                             }}
-                            className="p-1.5 rounded-[3px] bg-vibe-card/90 hover:bg-vibe-card border border-vibe-border text-vibe-ink transition-colors cursor-pointer"
+                            className={`w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 text-white backdrop-blur-sm flex items-center justify-center transition-opacity cursor-pointer ${
+                              isMenuOpen ? 'opacity-100' : 'opacity-85 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
+                            }`}
                             title="Manage Book"
+                            aria-label="Manage shelf options"
                           >
                             <MoreVertical className="w-3.5 h-3.5" />
                           </button>
@@ -347,7 +323,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                           {isMenuOpen && (
                             <div 
                               onClick={(e) => e.stopPropagation()} 
-                              className="absolute right-0 mt-1.5 w-44 rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1.5 z-30 animate-in fade-in zoom-in-95 duration-150"
+                              className="absolute right-0 mt-1.5 w-44 rounded-[6px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1.5 z-30 animate-in fade-in zoom-in-95 duration-150 text-left"
                             >
                               <div className="px-2.5 py-1 text-[9px] font-mono uppercase tracking-wider text-vibe-ink-muted">
                                 Move Status
@@ -393,59 +369,28 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                             </div>
                           )}
                         </div>
-                      )}
-                    </div>
-
-                    {/* Meta & Actions */}
-                    <div className="p-3.5 sm:p-4 border-t border-vibe-border/60 bg-vibe-card space-y-3 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3
-                          onClick={() => onViewBookDetails?.(b.title, b.author, b.coverUrl)}
-                          className="font-display text-[15px] sm:text-base font-normal text-vibe-ink line-clamp-1 group-hover:text-vibe-accent transition-colors cursor-pointer hover:underline leading-snug"
-                          title={`View book info and overview for "${b.title}"`}
-                        >
-                          {b.title}
-                        </h3>
-                        <p className="text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 line-clamp-1">{b.author}</p>
-                      </div>
-
-                      {/* Reading Progress Bar */}
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[10px] sm:text-xs text-vibe-ink-muted">
-                          <span className="font-medium text-vibe-ink-secondary">Progress</span>
-                          <span className="font-mono font-semibold text-vibe-ink">{b.progress}%</span>
-                        </div>
-                        <div className="w-full rounded-[1px] h-1 bg-vibe-card-subtle overflow-hidden">
-                          <div 
-                            className={`h-full rounded-[1px] transition-all duration-700 ${
-                              isFinished ? 'bg-vibe-accent' : isReading ? 'bg-amber-500' : 'bg-vibe-accent/70'
-                            }`} 
-                            style={{ width: `${b.progress}%` }} 
-                          />
-                        </div>
-                      </div>
-
-                      {/* Card Actions */}
-                      <div className="flex items-center gap-2 pt-1">
-                        <StartReadingButton
-                          label={isFinished ? 'Re-read' : 'Read'}
-                          variant="charcoal"
-                          size="sm"
-                          onClick={() => handleStartTimerForBook(b.title, b.author, b.coverUrl)}
-                          className="flex-1 px-3 py-1.5"
-                        />
-
+                      ) : undefined
+                    }
+                    bottomMeta={
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="text-[10.5px] font-mono text-vibe-ink-muted truncate">
+                          {b.status}
+                        </span>
                         <button
                           type="button"
-                          onClick={() => onViewBookDetails?.(b.title, b.author, b.coverUrl)}
-                          className="py-1.5 px-3 rounded-full text-xs font-medium bg-vibe-card-subtle hover:bg-vibe-card text-vibe-ink border border-vibe-border hover:border-vibe-accent transition-colors flex items-center justify-center gap-1 truncate cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleStartTimerForBook(b.title, b.author, b.coverUrl);
+                          }}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-vibe-accent hover:underline cursor-pointer shrink-0"
+                          title={`Start reading timer for "${b.title}"`}
                         >
-                          <BookOpen className="w-3 h-3 text-vibe-accent flex-shrink-0" />
-                          <span className="truncate">Details</span>
+                          <Clock className="w-3 h-3" />
+                          <span>{isFinished ? 'Re-read' : 'Read'}</span>
                         </button>
                       </div>
-                    </div>
-                  </div>
+                    }
+                  />
                 );
               })}
             </div>

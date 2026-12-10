@@ -6,6 +6,7 @@ import { useCelebrationStore } from '../../stores/celebrationStore';
 import { useReflectionStore } from '../../stores/reflectionStore';
 import { AmbientAudioController } from './AmbientAudioController';
 import { NavigationTab } from '../layout/SidebarLeft';
+import { SmartBookCover } from '../landing/SmartBookCover';
 
 interface FullTimerModalProps {
   previousTab?: NavigationTab;
@@ -191,27 +192,14 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
       <div className="w-full max-w-lg mx-auto flex flex-col items-center justify-center text-center space-y-3 sm:space-y-6 my-auto py-3 sm:py-6 relative z-10 timer-element-reveal-2 px-1">
         
         {/* Book Jacket Art */}
-        <div className="relative w-24 h-36 sm:w-32 sm:h-48 rounded-[2px] editorial-book-shadow border border-vibe-border bg-vibe-studio overflow-hidden flex flex-col items-center justify-between text-center flex-shrink-0">
-          {coverImageUrl ? (
-            <img
-              src={coverImageUrl}
-              alt={bookTitle}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full p-3 sm:p-4 flex flex-col items-center justify-between">
-              <span className="font-mono text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-vibe-ink line-clamp-2">
-                {bookTitle}
-              </span>
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-vibe-border flex items-center justify-center">
-                <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-vibe-accent/40"></span>
-              </div>
-              <span className="text-[8px] sm:text-[9px] font-medium text-vibe-ink-muted truncate w-full">
-                {bookAuthor}
-              </span>
-              <div className="absolute left-1.5 sm:left-2 top-0 bottom-0 w-[2px] bg-black/10 dark:bg-white/10"></div>
-            </div>
-          )}
+        <div className="relative w-24 sm:w-32 aspect-[2/3] rounded-[2px] editorial-book-shadow overflow-hidden flex-shrink-0">
+          <SmartBookCover
+            title={bookTitle}
+            author={bookAuthor}
+            src={coverImageUrl}
+            eager={true}
+            className="w-full h-full"
+          />
         </div>
 
         {/* Current Book Info */}

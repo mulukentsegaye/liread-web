@@ -1,19 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   BookOpen,
-  FileText,
   Star,
   Trash2,
-  Clock,
   Search,
-  CheckCircle2,
   FolderOpen,
-  ArrowRight,
   Plus
 } from 'lucide-react';
 import { useReaderStore } from '../../stores/readerStore';
 import { StoredBook } from '../../types/reader';
 import { toast } from '../../stores/noticeStore';
+import { GalleryBookCard } from '../ui/EditorialElements';
 
 interface ReadEraLibraryViewProps {
   onOpenBook?: (book: StoredBook) => void;
@@ -310,108 +307,45 @@ export const ReadEraLibraryView: React.FC<ReadEraLibraryViewProps> = ({ onOpenBo
           </button>
         </div>
       ) : (
-        /* Books Grid */
-        <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-5">
+        /* Pure Floating Book Gallery Grid */
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10 pt-2">
           {filteredBooks.map((book) => (
-            <div
+            <GalleryBookCard
               key={book.id}
+              title={book.title}
+              author={book.author}
+              coverSrc={book.coverUrl}
+              progressPercent={book.progressPercent}
               onClick={() => handleOpenBook(book)}
-              className="group editorial-card rounded-[4px] p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between"
-            >
-              <div>
-                {/* Top header row: format badge & favorite button */}
-                <div className="flex items-center justify-between mb-3.5">
-                  <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-vibe-accent-subtle text-vibe-accent">
-                    {book.format}
-                  </span>
-
-                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      onClick={() => toggleFavorite(book.id)}
-                      className={`p-1.5 rounded-[3px] transition-colors cursor-pointer ${
-                        book.isFavorite ? 'text-amber-500' : 'text-vibe-ink-muted hover:text-amber-500'
-                      }`}
-                      title={book.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                    >
-                      <Star className={`w-3.5 h-3.5 ${book.isFavorite ? 'fill-current' : ''}`} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteBook(book.id)}
-                      className="p-1.5 rounded-[3px] text-vibe-ink-muted hover:text-rose-500 transition-colors cursor-pointer"
-                      title="Remove from library"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+              topRightAction={
+                <div className="flex items-center gap-1 opacity-85 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                  <button
+                    type="button"
+                    onClick={() => toggleFavorite(book.id)}
+                    className={`w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm flex items-center justify-center transition-colors cursor-pointer ${
+                      book.isFavorite ? 'text-amber-400' : 'text-white/90 hover:text-amber-400'
+                    }`}
+                    title={book.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                  >
+                    <Star className={`w-3.5 h-3.5 ${book.isFavorite ? 'fill-current' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteBook(book.id)}
+                    className="w-7 h-7 rounded-full bg-black/55 hover:bg-rose-600 text-white/90 hover:text-white backdrop-blur-sm flex items-center justify-center transition-colors cursor-pointer"
+                    title="Remove from library"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-
-                {/* Cover & Title */}
-                <div className="flex gap-4 items-start mb-4">
-                  <div className="w-16 h-24 sm:w-[72px] sm:h-[104px] rounded-[2px] overflow-hidden border border-vibe-border editorial-book-shadow flex-shrink-0 bg-vibe-studio relative group-hover:-translate-y-0.5 transition-transform duration-200">
-                    {book.coverUrl ? (
-                      <img 
-                        src={book.coverUrl} 
-                        alt={book.title} 
-                        className="w-full h-full object-cover" 
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-vibe-accent-subtle/50 text-vibe-accent flex flex-col items-center justify-center p-2 text-center">
-                        <FileText className="w-6 h-6 mb-1 opacity-75" strokeWidth={1.5} />
-                        <span className="text-[8px] font-mono font-semibold uppercase tracking-tight">{book.format}</span>
-                      </div>
-                    )}
-                    {/* Subtle book spine edge highlight */}
-                    <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-r from-black/35 via-white/10 to-transparent pointer-events-none" />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-display text-[16px] font-normal text-vibe-ink line-clamp-2 leading-snug group-hover:text-vibe-accent transition-colors">
-                      {book.title}
-                    </h3>
-                    <p className="text-xs text-vibe-ink-muted mt-1 truncate">{book.author}</p>
-                    <span className="text-[10.5px] text-vibe-ink-muted font-mono block mt-1.5">
-                      {Math.round(book.fileSize / 1024)} KB
-                    </span>
-                  </div>
+              }
+              bottomMeta={
+                <div className="flex items-center justify-between text-[10.5px] font-mono text-vibe-ink-muted pt-1">
+                  <span className="uppercase text-vibe-accent font-semibold">{book.format}</span>
+                  <span>{book.progressPercent > 0 ? `${book.progressPercent}%` : `${Math.round(book.fileSize / 1024)} KB`}</span>
                 </div>
-              </div>
-
-              {/* Progress & Read Action Footer */}
-              <div className="pt-3 border-t border-vibe-border/80 flex items-center justify-between gap-3">
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
-                    <span className="text-[11px] truncate">
-                      {book.progressPercent > 0 ? `Page ${book.currentPage}` : 'Not started'}
-                    </span>
-                    <span className="font-mono text-[11px] font-medium text-vibe-ink ml-1">
-                      {book.progressPercent}%
-                    </span>
-                  </div>
-                  <div className="w-full h-1 rounded-[1px] bg-vibe-card-subtle overflow-hidden">
-                    <div
-                      className="h-full bg-vibe-accent rounded-[1px] transition-all duration-500"
-                      style={{ width: `${Math.max(book.progressPercent, 2)}%` }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleOpenBook(book);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] bg-vibe-accent-subtle hover:bg-vibe-accent text-vibe-accent hover:text-white text-xs font-medium transition-colors shrink-0 cursor-pointer"
-                  title="Open this book in the reader"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>{book.progressPercent > 0 ? 'Continue' : 'Read'}</span>
-                </button>
-              </div>
-            </div>
+              }
+            />
           ))}
         </div>
       )}

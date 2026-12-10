@@ -35,6 +35,7 @@ import { followService } from '../../services/followService';
 import { bookshelfService, BookshelfItem } from '../../services/bookshelfService';
 import { postsService } from '../../services/postsService';
 import { PostCard } from '../feed/PostCard';
+import { GalleryBookCard } from '../ui/EditorialElements';
 
 interface ProfileViewProps {
   viewingUserId?: string | null;
@@ -680,47 +681,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       No books currently on this bookshelf.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-8 pt-2">
                       {targetBooks.map((item) => (
-                        <div
+                        <GalleryBookCard
                           key={item.id}
-                          className="editorial-card p-4 rounded-[4px] flex gap-3.5 items-start hover:border-vibe-accent/40 transition-colors"
-                        >
-                          {item.coverImageUrl ? (
-                            <img
-                              src={item.coverImageUrl}
-                              alt={item.title}
-                              className="w-14 h-20 rounded-[2px] object-cover flex-shrink-0 editorial-book-shadow border border-vibe-border"
-                            />
-                          ) : (
-                            <div className="w-14 h-20 rounded-[2px] bg-vibe-studio flex items-center justify-center flex-shrink-0 border border-vibe-border text-vibe-ink-muted">
-                              <BookOpen className="w-5 h-5" />
+                          title={item.title}
+                          author={item.author}
+                          coverSrc={item.coverImageUrl}
+                          progressPercent={item.progressPercentage}
+                          onClick={() =>
+                            onViewBookDetails?.(item.title, item.author, item.coverImageUrl)
+                          }
+                          bottomMeta={
+                            <div className="flex items-center justify-between pt-1 text-[10.5px] font-mono text-vibe-ink-muted">
+                              <span>
+                                {item.status === 'finished'
+                                  ? 'Finished'
+                                  : item.status === 'currently_reading'
+                                  ? 'Reading'
+                                  : 'Want to Read'}
+                              </span>
+                              {item.rating && (
+                                <span className="inline-flex items-center gap-0.5 text-amber-500 font-bold">
+                                  <Star className="w-2.5 h-2.5 fill-current" />
+                                  {item.rating}
+                                </span>
+                              )}
                             </div>
-                          )}
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <span className={`inline-block text-[9.5px] font-mono uppercase font-semibold px-2 py-0.5 rounded-[2px] ${
-                              item.status === 'finished'
-                                ? 'bg-vibe-accent-subtle text-vibe-accent'
-                                : item.status === 'currently_reading'
-                                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                                : 'bg-vibe-card-subtle text-vibe-ink-muted border border-vibe-border'
-                            }`}>
-                              {item.status === 'finished' ? 'Finished' : item.status === 'currently_reading' ? 'Reading' : 'Want to Read'}
-                            </span>
-                            <h5 className="font-display font-normal text-sm sm:text-base text-vibe-ink truncate">
-                              {item.title}
-                            </h5>
-                            <p className="text-[11px] text-vibe-ink-muted truncate">
-                              {item.author}
-                            </p>
-                            {item.rating && (
-                              <div className="flex items-center gap-1 text-amber-500 text-[10px] pt-0.5">
-                                <Star className="w-3 h-3 fill-current" />
-                                <span className="font-mono font-bold">{item.rating}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                          }
+                        />
                       ))}
                     </div>
                   )}

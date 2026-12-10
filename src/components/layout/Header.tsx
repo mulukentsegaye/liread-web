@@ -5,6 +5,7 @@ import { getUserAvatar } from '../../utils/avatar';
 import { VibeTriggerButton } from '../theme/VibeTriggerButton';
 import { LireadLogo } from '../ui/LireadLogo';
 import { bookSearchService, SuggestedBook, isOfflineOrNetworkError } from '../../services/bookSearchService';
+import { SmartBookCover } from '../landing/SmartBookCover';
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -337,30 +338,22 @@ export const Header: React.FC<HeaderProps> = ({
                 title={`View dedicated book page for "${book.title}"`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-10 h-14 rounded-[2px] overflow-hidden editorial-studio-tile flex-shrink-0 border border-vibe-border/60 shadow-xs flex items-center justify-center">
-                    {book.coverThumbnailUrl ? (
-                      <img
-                        src={book.coverThumbnailUrl}
-                        alt={book.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <BookOpen className="w-4 h-4 text-vibe-ink-muted" />
-                    )}
+                  <div className="w-9 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-sm">
+                    <SmartBookCover
+                      title={book.title}
+                      author={book.author}
+                      src={book.coverThumbnailUrl || book.coverImageUrl}
+                      showSpineLight={false}
+                      className="w-full h-full"
+                    />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-sm font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
+                    <p className="font-sans text-xs sm:text-sm font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
                       {book.title}
                     </p>
-                    <p className="text-[11px] text-vibe-ink-muted truncate">
-                      by {book.author}
-                      {book.firstPublishYear && (
-                        <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-[2px] bg-vibe-card-subtle border border-vibe-border">
-                          {book.firstPublishYear}
-                        </span>
-                      )}
+                    <p className="text-[11px] italic text-vibe-ink-muted truncate">
+                      {book.author}
                     </p>
                   </div>
                 </div>
