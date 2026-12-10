@@ -1,6 +1,21 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { Post } from '../types';
+import { Post, PostComment } from '../types';
 import { DEFAULT_USER_AVATAR } from '../data/defaults';
+
+function formatTimeAgo(dateIso: string): string {
+  const createdAtDate = new Date(dateIso);
+  const timeDiffMinutes = Math.floor((Date.now() - createdAtDate.getTime()) / (1000 * 60));
+  if (timeDiffMinutes >= 1440) {
+    return `${Math.floor(timeDiffMinutes / 1440)}d ago`;
+  }
+  if (timeDiffMinutes >= 60) {
+    return `${Math.floor(timeDiffMinutes / 60)}h ago`;
+  }
+  if (timeDiffMinutes > 1) {
+    return `${timeDiffMinutes}m ago`;
+  }
+  return 'Just now';
+}
 
 interface FetchPostsOptions {
   currentUserId?: string;
@@ -75,17 +90,7 @@ export const postsService = {
 
     return data.map((item: any): Post => {
       const profile = item.profiles;
-      const createdAtDate = new Date(item.created_at);
-      const timeDiffMinutes = Math.floor((Date.now() - createdAtDate.getTime()) / (1000 * 60));
-      
-      let timeAgo = 'Just now';
-      if (timeDiffMinutes >= 1440) {
-        timeAgo = `${Math.floor(timeDiffMinutes / 1440)}d ago`;
-      } else if (timeDiffMinutes >= 60) {
-        timeAgo = `${Math.floor(timeDiffMinutes / 60)}h ago`;
-      } else if (timeDiffMinutes > 1) {
-        timeAgo = `${timeDiffMinutes}m ago`;
-      }
+      const timeAgo = formatTimeAgo(item.created_at);
 
       // Ensure real-time verified counts directly from actual user engagement
       const realUpvotesCount = Array.isArray(item.post_upvotes)
@@ -421,6 +426,116 @@ export const postsService = {
       throw error;
     }
 
+    return true;
+  },
+
+  /**
+   * Fetch comments for a specific reading post.
+   */
+  async getPostComments(postId: string): Promise<PostComment[]> {
+    if (!isSupabaseConfigured() || !postId) return [];
+
+    const { data, error } = await supabase
+      .from('post_comments')
+      .select(`
+        id,
+        post_id,
+        user_id,
+        comment_text,
+        created_at,
+        profiles:user_id (
+          username,
+          full_name,
+          avatar_url
+        )
+      `)
+      .eq('post_id', postId)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.warn('Failed to load post comments:', error.message);
+      throw error;
+    }
+
+    return (data || []).map((row: any): PostComment => {
+      const profile = row.profiles;
+      return {
+        id: row.id,
+        postId: row.post_id,
+        userId: row.user_id,
+        authorName: profile?.full_name || profile?.username || 'Reader',
+        authorAvatar: profile?.avatar_url || DEFAULT_USER_AVATAR,
+        commentText: row.comment_text,
+        timeAgo: formatTimeAgo(row.created_at),
+        createdAt: row.created_at,
+      };
+    });
+  },
+
+  /**
+   * Add a comment to a reading post in Supabase.
+   */
+  async addPostComment(postId: string, userId: string, commentText: string): Promise<PostComment> {
+    if (!isSupabaseConfigured()) {
+      throw new Error('Supabase is not configured');
+    }
+
+    const cleanText = commentText.trim();
+    const { data, error } = await supabase
+      .from('post_comments')
+      .insert({
+        post_id: postId,
+        user_id: userId,
+        comment_text: cleanText,
+      })
+      .select(`
+        id,
+        post_id,
+        user_id,
+        comment_text,
+        created_at,
+        profiles:user_id (
+          username,
+          full_name,
+          avatar_url
+        )
+      `)
+      .single();
+
+    if (error) {
+      console.warn('Failed to post comment:', error.message);
+      throw error;
+    }
+
+    const profile = (data as any).profiles;
+    return {
+      id: data.id,
+      postId: data.post_id,
+      userId: data.user_id,
+      authorName: profile?.full_name || profile?.username || 'You',
+      authorAvatar: profile?.avatar_url || DEFAULT_USER_AVATAR,
+      commentText: data.comment_text,
+      timeAgo: 'Just now',
+      createdAt: data.created_at,
+    };
+  },
+
+  /**
+   * Delete a comment owned by the current user.
+   */
+  async deletePostComment(commentId: string, userId: string): Promise<boolean> {
+    if (!isSupabaseConfigured()) return true;
+
+    const { error } = await supabase
+      .from('post_comments')
+      .delete()
+      .eq('id', commentId)
+      .eq('user_id', userId);
+
+    if (error) {
+      console.warn('Failed to delete comment:', error.message);
+      throw error;
+    }
     return true;
   },
 };

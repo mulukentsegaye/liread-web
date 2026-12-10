@@ -1,22 +1,27 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Heart, 
-  MessageSquare, 
-  Bookmark, 
-  MoreHorizontal, 
-  Star, 
-  BookOpen, 
-  Copy, 
-  Check, 
-  Timer, 
-  Share2, 
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import {
+  Heart,
+  MessageCircle,
+  Bookmark,
+  MoreHorizontal,
+  Star,
+  BookOpen,
+  Copy,
+  Check,
+  Timer,
+  Share,
   Trash2,
-  User 
+  User,
+  ChevronDown,
+  Send,
+  Loader2,
 } from 'lucide-react';
 import { Post } from '../../types';
 import { useFeedStore } from '../../stores/feedStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useNoticeStore, toast } from '../../stores/noticeStore';
+import { bookshelfService } from '../../services/bookshelfService';
+import { WEEKLY_BOOK_ROSTER } from '../../data/bookOfTheWeek';
 import { AnimatedCounter } from '../ui/AnimatedCounter';
 import { SmartBookCover } from '../landing/SmartBookCover';
 
@@ -29,6 +34,14 @@ interface PostCardProps {
   onViewUserProfile?: (userId: string) => void;
 }
 
+type ShelfStatus = 'want_to_read' | 'currently_reading' | 'finished';
+
+const SHELF_LABELS: Record<ShelfStatus, string> = {
+  want_to_read: 'Want to Read',
+  currently_reading: 'Reading',
+  finished: 'Finished',
+};
+
 export const PostCard: React.FC<PostCardProps> = ({
   post,
   className = '',
@@ -37,30 +50,65 @@ export const PostCard: React.FC<PostCardProps> = ({
   onViewBookDetails,
   onViewUserProfile,
 }) => {
-  const { toggleUpvote, toggleSave, deletePost } = useFeedStore();
-  const { user } = useAuthStore();
+  const {
+    toggleUpvote,
+    toggleSave,
+    deletePost,
+    commentsByPostId,
+    loadComments,
+    addComment,
+    deleteComment,
+  } = useFeedStore();
+  const { user, isGuest, refreshProfile, openAuthModal } = useAuthStore();
+
   const [isBouncing, setIsBouncing] = useState(false);
   const [showPlusOne, setShowPlusOne] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Close dropdown on outside click or Escape key
+  // Text expansion for long quotes/reviews ("...More")
+  const [isTextExpanded, setIsTextExpanded] = useState(false);
+
+  // Interactive Bookshelf Pill state ("Want to Read v")
+  const [shelfStatus, setShelfStatus] = useState<ShelfStatus | null>(null);
+  const [isShelfMenuOpen, setIsShelfMenuOpen] = useState(false);
+  const [isUpdatingShelf, setIsUpdatingShelf] = useState(false);
+
+  // Inline comment pill & thread state
+  const [commentInput, setCommentInput] = useState('');
+  const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const [isLoadingComments, setIsLoadingComments] = useState(false);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
+  const commentInputRef = useRef<HTMLInputElement>(null);
+
+  const comments = commentsByPostId[post.id] || [];
+
+  // Close menus on outside click or Escape key
   useEffect(() => {
-    if (!isMenuOpen) return;
+    if (!isMenuOpen && !isShelfMenuOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (
-        menuRef.current && 
+        isMenuOpen &&
+        menuRef.current &&
         !menuRef.current.contains(e.target as Node) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(e.target as Node)
+        menuButtonRef.current &&
+        !menuButtonRef.current.contains(e.target as Node)
       ) {
         setIsMenuOpen(false);
       }
+      if (isShelfMenuOpen && shelfRef.current && !shelfRef.current.contains(e.target as Node)) {
+        setIsShelfMenuOpen(false);
+      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMenuOpen(false);
+      if (e.key === 'Escape') {
+        setIsMenuOpen(false);
+        setIsShelfMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
@@ -68,7 +116,43 @@ export const PostCard: React.FC<PostCardProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, isShelfMenuOpen]);
+
+  // Synchronize existing shelf status for this book from local cache
+  useEffect(() => {
+    if (!user?.id || isGuest || !post.bookTitle) {
+      setShelfStatus(null);
+      return;
+    }
+    const localItems = bookshelfService.getLocalBookshelf(user.id);
+    const match = localItems.find(
+      (b) => b.title.trim().toLowerCase() === post.bookTitle.trim().toLowerCase()
+    );
+    setShelfStatus(match ? match.status : null);
+  }, [user?.id, isGuest, post.bookTitle]);
+
+  const nestedBookBlurb = useMemo(() => {
+    const cleanTitle = (post.bookTitle || '').trim().toLowerCase();
+    const matchedRoster = WEEKLY_BOOK_ROSTER.find(
+      (b) =>
+        b.title.toLowerCase() === cleanTitle ||
+        b.title.split(':')[0].trim().toLowerCase() === cleanTitle
+    );
+    if (matchedRoster?.description) {
+      return matchedRoster.description;
+    }
+    if (post.quoteText && post.recommendationText) {
+      return post.recommendationText;
+    }
+    return `Explore "${post.bookTitle}" details, open editions, and reader highlights on Liread.`;
+  }, [post.bookTitle, post.quoteText, post.recommendationText]);
+
+  const actionVerb = useMemo(() => {
+    if (post.postType === 'finished_book') return 'finished reading';
+    if (post.rating && !post.quoteText) return 'reviewed';
+    if (post.quoteText) return 'shared a quote from';
+    return 'reviewed';
+  }, [post.postType, post.rating, post.quoteText]);
 
   const handleUpvote = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -84,7 +168,9 @@ export const PostCard: React.FC<PostCardProps> = ({
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const citation = `"${post.quoteText || post.bookTitle}"\n— ${post.bookTitle} by ${post.bookAuthor}${post.pageNumber ? ` (p. ${post.pageNumber})` : ''}`;
+    const citation = `"${post.quoteText || post.bookTitle}"\n— ${post.bookTitle} by ${post.bookAuthor}${
+      post.pageNumber ? ` (p. ${post.pageNumber})` : ''
+    }`;
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(citation);
       setHasCopied(true);
@@ -99,14 +185,15 @@ export const PostCard: React.FC<PostCardProps> = ({
   const handleStartTimer = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsMenuOpen(false);
+    setIsShelfMenuOpen(false);
     if (onSelectBookForTimer) {
       onSelectBookForTimer(post.bookTitle, post.bookAuthor, post.coverImageUrl);
       toast.success(`Loaded "${post.bookTitle}" into your reading timer session.`, 'Timer Ready');
     }
   };
 
-  const handleViewBookDetails = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleViewBookDetails = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setIsMenuOpen(false);
     if (onViewBookDetails) {
       onViewBookDetails(post.bookTitle, post.bookAuthor, post.coverImageUrl);
@@ -132,7 +219,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         });
         return;
       } catch {
-        // Ignored if user dismissed native share sheet
+        // User dismissed native share dialog
       }
     }
     if (navigator?.clipboard?.writeText) {
@@ -160,352 +247,595 @@ export const PostCard: React.FC<PostCardProps> = ({
     });
   };
 
+  const handleSelectShelfStatus = async (status: ShelfStatus) => {
+    setIsShelfMenuOpen(false);
+    if (!user?.id || isGuest) {
+      useNoticeStore.getState().showAlertModal({
+        type: 'guest',
+        title: 'Save to Your Bookshelf',
+        message: `Sign in to add "${post.bookTitle}" to your bookshelf and sync reading progress across devices.`,
+        confirmLabel: 'Sign in',
+        cancelLabel: 'Keep Browsing',
+        onConfirm: () => openAuthModal('signin'),
+      });
+      return;
+    }
+
+    setIsUpdatingShelf(true);
+    const previous = shelfStatus;
+    setShelfStatus(status);
+    try {
+      await bookshelfService.setBookStatus(user.id, {
+        title: post.bookTitle,
+        author: post.bookAuthor,
+        coverImageUrl: post.coverImageUrl,
+        status,
+      });
+      await refreshProfile();
+      toast.success(`Saved "${post.bookTitle}" as ${SHELF_LABELS[status]}.`, 'Bookshelf Updated');
+    } catch {
+      setShelfStatus(previous);
+      toast.error('Could not update your bookshelf right now.', 'Update Failed');
+    } finally {
+      setIsUpdatingShelf(false);
+    }
+  };
+
+  const handleToggleComments = async (focusInput = false) => {
+    const nextOpen = focusInput ? true : !isCommentsOpen;
+    setIsCommentsOpen(nextOpen);
+    if (nextOpen && comments.length === 0 && (post.commentsCount || 0) > 0) {
+      setIsLoadingComments(true);
+      await loadComments(post.id);
+      setIsLoadingComments(false);
+    }
+    if (focusInput) {
+      setTimeout(() => commentInputRef.current?.focus(), 60);
+    }
+  };
+
+  const handleCommentFocus = async () => {
+    if (!isCommentsOpen && (post.commentsCount || 0) > 0 && comments.length === 0) {
+      setIsCommentsOpen(true);
+      setIsLoadingComments(true);
+      await loadComments(post.id);
+      setIsLoadingComments(false);
+    }
+  };
+
+  const handleSubmitComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!commentInput.trim() || isSubmittingComment) return;
+    setIsSubmittingComment(true);
+    const ok = await addComment(
+      post.id,
+      commentInput,
+      user && !isGuest
+        ? { id: user.id, fullName: user.fullName, avatarUrl: user.avatarUrl }
+        : null
+    );
+    setIsSubmittingComment(false);
+    if (ok) {
+      setCommentInput('');
+      setIsCommentsOpen(true);
+    }
+  };
+
+  const quoteLen = post.quoteText?.trim().length || 0;
+  const recLen = post.recommendationText?.trim().length || 0;
+  const shouldTruncateQuote = quoteLen > 190;
+  const shouldTruncateRec = !post.quoteText && recLen > 200;
+
   return (
     <article
       style={style}
-      className={`editorial-card rounded-[4px] relative transition-shadow duration-200 group ${isMenuOpen ? 'z-40' : 'z-0'} ${className}`}
+      className={`rounded-[16px] bg-[#F7F5EE] dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-5 sm:p-6 shadow-[0_2px_10px_-4px_rgba(30,32,34,0.06)] relative transition-shadow duration-200 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] ${
+        isMenuOpen || isShelfMenuOpen ? 'z-40' : 'z-0'
+      } ${className}`}
     >
+      {/* Row 1: Circular Avatar + Inline Action Header + Top-Right Coral Stars */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={(e) => {
+              if (onViewUserProfile && post.userId) {
+                e.stopPropagation();
+                onViewUserProfile(post.userId);
+              }
+            }}
+            className={`shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent ${
+              onViewUserProfile && post.userId ? 'cursor-pointer' : 'cursor-default'
+            }`}
+            title={onViewUserProfile && post.userId ? `View ${post.authorName}'s profile` : undefined}
+          >
+            <img
+              src={post.authorAvatar}
+              alt={post.authorName}
+              className="w-9 h-9 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/15"
+            />
+          </button>
 
-      {/* Author header */}
-      <div className="flex items-center justify-between px-4 sm:px-5 pt-4 sm:pt-5 pb-0">
-        <div 
-          className={`flex items-center gap-3 min-w-0 ${onViewUserProfile && post.userId ? 'cursor-pointer group/author' : ''}`}
-          onClick={(e) => {
-            if (onViewUserProfile && post.userId) {
-              e.stopPropagation();
-              onViewUserProfile(post.userId);
-            }
-          }}
-          title={onViewUserProfile && post.userId ? `View ${post.authorName}'s reader profile` : undefined}
-        >
-          <img
-            src={post.authorAvatar}
-            alt={post.authorName}
-            className="w-8 h-8 rounded-[3px] object-cover flex-shrink-0 ring-1 ring-vibe-border group-hover/author:ring-vibe-accent transition-all"
-          />
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-sans text-[13.5px] font-medium text-vibe-ink truncate group-hover/author:text-vibe-accent transition-colors">{post.authorName}</span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="font-mono text-[11px] text-vibe-ink-muted">{post.timeAgo}</span>
-              <span className="text-vibe-border">·</span>
-              <span className="font-sans text-[10px] font-medium uppercase tracking-wider text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
-                {post.tag}
-              </span>
+            <p className="text-[13.5px] sm:text-[14px] text-vibe-ink leading-snug">
+              <button
+                type="button"
+                onClick={(e) => {
+                  if (onViewUserProfile && post.userId) {
+                    e.stopPropagation();
+                    onViewUserProfile(post.userId);
+                  }
+                }}
+                className={`font-semibold text-vibe-ink hover:text-vibe-accent transition-colors ${
+                  onViewUserProfile && post.userId ? 'cursor-pointer' : 'cursor-default'
+                }`}
+              >
+                {post.authorName}
+              </button>{' '}
+              <span className="text-vibe-ink-muted font-normal">{actionVerb}</span>{' '}
+              <button
+                type="button"
+                onClick={handleViewBookDetails}
+                className="font-semibold text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer text-left"
+              >
+                {post.bookTitle}
+              </button>
+            </p>
+
+            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-vibe-ink-muted">
+              <span>{post.timeAgo}</span>
+              <span>·</span>
+              <span className="font-medium text-vibe-accent">{post.tag}</span>
+              {post.pageNumber ? (
+                <>
+                  <span>·</span>
+                  <span className="font-mono">p. {post.pageNumber}</span>
+                </>
+              ) : null}
             </div>
           </div>
         </div>
 
-        {/* Three dots overflow menu with Copy and contextual passage actions */}
-        <div className={`relative flex-shrink-0 ml-2 ${isMenuOpen ? 'z-50' : ''}`}>
-
-          <button
-            ref={buttonRef}
-            type="button"
-            aria-label="Passage options"
-            aria-expanded={isMenuOpen}
-            aria-haspopup="menu"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsMenuOpen((prev) => !prev);
-            }}
-            title="More options"
-            className={`w-8 h-8 flex items-center justify-center rounded-[3px] transition-colors cursor-pointer ${
-              isMenuOpen
-                ? 'bg-vibe-card-subtle text-vibe-ink'
-                : 'text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle'
-            }`}
-          >
-            <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
-          </button>
-
-          {/* Floating Dropdown Options Menu */}
-          {isMenuOpen && (
+        {/* Right: Coral Star Rating + Subtle Overflow Menu */}
+        <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+          {post.rating ? (
             <div
-              ref={menuRef}
-              role="menu"
-              aria-label="Passage options menu"
-              onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-full mt-1.5 w-56 rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 select-none text-left"
+              className="flex items-center gap-0.5"
+              aria-label={`Rated ${post.rating} out of 5 stars`}
+              title={`${Number.isInteger(post.rating) ? `${post.rating}.0` : post.rating} / 5 stars`}
             >
-              <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-vibe-ink-muted">
-                Passage Options
-              </div>
-
-              
-              {/* View Reader Profile */}
-              {onViewUserProfile && post.userId && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    onViewUserProfile(post.userId);
-                  }}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
-                >
-                  <User className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-accent flex-shrink-0" />
-                  <span className="truncate">View Reader Profile</span>
-                </button>
-              )}
-              {/* 1. Copy Passage */}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleCopy}
-                className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center justify-between text-vibe-ink cursor-pointer group/item"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {hasCopied ? (
-                    <Check className="w-4 h-4 text-vibe-accent flex-shrink-0" />
-                  ) : (
-                    <Copy className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-ink flex-shrink-0" />
-                  )}
-                  <span className="truncate">{hasCopied ? 'Copied to Clipboard!' : 'Copy Passage'}</span>
-                </div>
-                <span className="text-[10px] font-mono text-vibe-ink-muted ml-2">⌘C</span>
-              </button>
-
-              {/* 2. Read with Timer */}
-              {onSelectBookForTimer && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={handleStartTimer}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
-                >
-                  <Timer className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-accent flex-shrink-0" />
-                  <span className="truncate">Read with Timer</span>
-                </button>
-              )}
-
-              {/* 3. View Book Details */}
-              {onViewBookDetails && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={handleViewBookDetails}
-                  className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
-                >
-                  <BookOpen className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-accent flex-shrink-0" />
-                  <span className="truncate">View Book Details</span>
-                </button>
-              )}
-
-              {/* 4. Bookmark / Save Passage */}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleToggleBookmark}
-                className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
-              >
-                <Bookmark
-                  className={`w-4 h-4 flex-shrink-0 ${
-                    post.isSaved
-                      ? 'fill-vibe-accent text-vibe-accent'
-                      : 'text-vibe-ink-muted group-hover/item:text-vibe-ink'
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                    i < (post.rating || 0)
+                      ? 'fill-[#E26A4B] text-[#E26A4B] dark:fill-amber-400 dark:text-amber-400'
+                      : 'fill-black/[0.08] text-black/[0.08] dark:fill-white/10 dark:text-white/10'
                   }`}
+                  strokeWidth={1.25}
                 />
-                <span className="truncate">{post.isSaved ? 'Remove from Saved' : 'Save Passage'}</span>
-              </button>
+              ))}
+            </div>
+          ) : null}
 
-              {/* 5. Share Passage */}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleShare}
-                className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer group/item"
+          <div className={`relative ${isMenuOpen ? 'z-50' : ''}`}>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label="Passage options"
+              aria-expanded={isMenuOpen}
+              aria-haspopup="menu"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMenuOpen((prev) => !prev);
+              }}
+              className="w-7 h-7 flex items-center justify-center rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+
+            {isMenuOpen && (
+              <div
+                ref={menuRef}
+                role="menu"
+                aria-label="Passage options menu"
+                onClick={(e) => e.stopPropagation()}
+                className="absolute right-0 top-full mt-1.5 w-52 rounded-[10px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 select-none text-left"
               >
-                <Share2 className="w-4 h-4 text-vibe-ink-muted group-hover/item:text-vibe-ink flex-shrink-0" />
-                <span className="truncate">Share Passage</span>
-              </button>
-
-              {/* 6. Delete Post (if author) */}
-              {isOwnPost && (
-                <>
-                  <div className="my-1 border-t border-vibe-border-subtle" />
+                {onViewUserProfile && post.userId && (
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={handleDeletePost}
-                    className="w-full px-3 py-2 text-xs font-medium rounded-[3px] hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2.5 cursor-pointer"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onViewUserProfile(post.userId);
+                    }}
+                    className="w-full px-3 py-2 text-xs font-medium rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4 flex-shrink-0" />
-                    <span className="truncate">Delete Passage</span>
+                    <User className="w-3.5 h-3.5 text-vibe-ink-muted" />
+                    <span className="truncate">View Reader Profile</span>
                   </button>
-                </>
-              )}
-            </div>
-          )}
+                )}
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleCopy}
+                  className="w-full px-3 py-2 text-xs font-medium rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer"
+                >
+                  {hasCopied ? (
+                    <Check className="w-3.5 h-3.5 text-vibe-accent" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-vibe-ink-muted" />
+                  )}
+                  <span className="truncate">{hasCopied ? 'Copied!' : 'Copy Passage'}</span>
+                </button>
+
+                {onSelectBookForTimer && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleStartTimer}
+                    className="w-full px-3 py-2 text-xs font-medium rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer"
+                  >
+                    <Timer className="w-3.5 h-3.5 text-vibe-ink-muted" />
+                    <span className="truncate">Read with Timer</span>
+                  </button>
+                )}
+
+                {onViewBookDetails && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleViewBookDetails}
+                    className="w-full px-3 py-2 text-xs font-medium rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-vibe-ink-muted" />
+                    <span className="truncate">View Book Details</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleToggleBookmark}
+                  className="w-full px-3 py-2 text-xs font-medium rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2.5 text-vibe-ink cursor-pointer"
+                >
+                  <Bookmark
+                    className={`w-3.5 h-3.5 ${
+                      post.isSaved ? 'fill-vibe-accent text-vibe-accent' : 'text-vibe-ink-muted'
+                    }`}
+                  />
+                  <span className="truncate">{post.isSaved ? 'Remove from Saved' : 'Save Passage'}</span>
+                </button>
+
+                {isOwnPost && (
+                  <>
+                    <div className="my-1 border-t border-vibe-border-subtle" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleDeletePost}
+                      className="w-full px-3 py-2 text-xs font-medium rounded-[6px] hover:bg-rose-50 dark:hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span className="truncate">Delete Passage</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Book + Quote block */}
-      <div className="px-4 sm:px-5 pt-3.5 sm:pt-4">
-        <div className="flex gap-3 sm:gap-4 items-stretch">
+      {/* Row 2: Full-width Passage Quote + Reflection with ...More toggle */}
+      <div className="mt-3.5 space-y-2.5">
+        {post.quoteText && post.quoteText.trim().length > 0 && (
+          <div className="pl-3.5 border-l-2 border-vibe-accent/45">
+            <blockquote className="font-display italic text-[15.5px] sm:text-[17.5px] text-vibe-ink leading-[1.6] break-words">
+              “
+              {shouldTruncateQuote && !isTextExpanded
+                ? `${post.quoteText.trim().slice(0, 190).trim()}…`
+                : post.quoteText.trim()}
+              ”
+              {shouldTruncateQuote && (
+                <button
+                  type="button"
+                  onClick={() => setIsTextExpanded((v) => !v)}
+                  className="ml-1.5 font-sans not-italic text-xs font-medium text-vibe-accent hover:underline cursor-pointer"
+                >
+                  {isTextExpanded ? 'Less' : '...More'}
+                </button>
+              )}
+            </blockquote>
+          </div>
+        )}
 
-          {/* Book cover & info trigger */}
-          <div
-            className="flex-shrink-0 w-[68px] sm:w-[76px] cursor-pointer group/cover"
-            onClick={() => onViewBookDetails?.(post.bookTitle, post.bookAuthor, post.coverImageUrl)}
-            title={`View "${post.bookTitle}" details`}
-          >
-            <div className="p-2 bg-vibe-studio rounded-[2px] border border-vibe-border/50 transition-colors group-hover/cover:border-vibe-accent/40">
-              <div className="relative w-full aspect-[2/3] rounded-[1px] overflow-hidden editorial-book-shadow group-hover/cover:-translate-y-0.5 transition-transform duration-300">
-                <SmartBookCover
-                  title={post.bookTitle}
-                  author={post.bookAuthor}
-                  src={post.coverImageUrl}
-                  alt={post.bookTitle}
-                  className="w-full h-full"
-                />
-              </div>
-            </div>
-            <p
-              className="text-[10.5px] text-vibe-ink-muted group-hover/cover:text-vibe-accent text-center mt-1.5 leading-tight line-clamp-2 transition-colors cursor-pointer block w-full group-hover/cover:underline"
+        {post.recommendationText && post.recommendationText.trim().length > 0 && (
+          <p className="text-[13.5px] sm:text-[14px] text-vibe-ink-secondary leading-[1.65] break-words">
+            {shouldTruncateRec && !isTextExpanded
+              ? `${post.recommendationText.trim().slice(0, 200).trim()}…`
+              : post.recommendationText.trim()}
+            {shouldTruncateRec && (
+              <button
+                type="button"
+                onClick={() => setIsTextExpanded((v) => !v)}
+                className="ml-1.5 text-xs font-medium text-vibe-accent hover:underline cursor-pointer"
+              >
+                {isTextExpanded ? 'Less' : '...More'}
+              </button>
+            )}
+          </p>
+        )}
+      </div>
+
+      {/* Row 3: Nested Gray-Stone Book Showcase Box ("Want to Read v" pill) */}
+      <div className="mt-4 rounded-[12px] p-3.5 sm:p-4 bg-[#E6E5E1]/85 dark:bg-vibe-card-subtle border border-black/[0.04] dark:border-vibe-border/60 flex items-start gap-4">
+        {/* Book Cover Thumbnail */}
+        <button
+          type="button"
+          onClick={() => handleViewBookDetails()}
+          title={`View "${post.bookTitle}" details`}
+          className="w-[78px] sm:w-[92px] aspect-[2/3] shrink-0 rounded-[3px] overflow-hidden shadow-[6px_10px_20px_-5px_rgba(15,23,42,0.28)] hover:-translate-y-0.5 transition-transform duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent"
+        >
+          <SmartBookCover
+            title={post.bookTitle}
+            author={post.bookAuthor}
+            src={post.coverImageUrl}
+            alt={post.bookTitle}
+            className="w-full h-full"
+          />
+        </button>
+
+        {/* Book Meta + Botanical Green Shelf Button + Concise Synopsis */}
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div>
+            <button
+              type="button"
+              onClick={() => handleViewBookDetails()}
+              className="text-left font-sans text-[13.5px] sm:text-[14.5px] font-bold uppercase tracking-[0.03em] text-vibe-ink hover:text-vibe-accent transition-colors leading-snug line-clamp-2 cursor-pointer"
             >
               {post.bookTitle}
+            </button>
+            <p className="text-xs text-vibe-ink-secondary mt-0.5 truncate">
+              By {post.bookAuthor}
             </p>
           </div>
 
-          {/* Quote block */}
-          <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-            {post.quoteText && post.quoteText.trim().length > 0 ? (
-              <div className="pl-3.5 border-l-2 border-vibe-accent/40">
-                <blockquote className="font-display italic font-normal text-[16px] sm:text-[18.5px] text-vibe-ink leading-[1.6] break-words">
-                  “{post.quoteText}”
-                </blockquote>
-              </div>
-            ) : post.recommendationText && post.recommendationText.trim().length > 0 ? (
-              <p className="text-xs sm:text-sm text-vibe-ink leading-relaxed font-normal">
-                {post.recommendationText}
-              </p>
-            ) : (
-              <p className="text-xs italic text-vibe-ink-muted">
-                Shared a reading moment from {post.bookTitle}
-              </p>
-            )}
+          {/* Forest Botanical Green "Want to Read v" Interactive Pill */}
+          <div className="relative pt-1 inline-block" ref={shelfRef}>
+            <button
+              type="button"
+              disabled={isUpdatingShelf}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsShelfMenuOpen((prev) => !prev);
+              }}
+              aria-expanded={isShelfMenuOpen}
+              aria-haspopup="menu"
+              className="inline-flex items-center gap-1.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white px-3.5 py-1.5 text-xs font-medium shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {isUpdatingShelf ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : shelfStatus && shelfStatus !== 'want_to_read' ? (
+                <Check className="w-3 h-3" />
+              ) : null}
+              <span>{shelfStatus ? SHELF_LABELS[shelfStatus] : 'Want to Read'}</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-90" />
+            </button>
 
-            <div className="flex items-center justify-between mt-3 pt-2 border-t border-vibe-border-subtle">
-              <div className="flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-vibe-ink-muted" strokeWidth={1.75} />
-                <span className="text-[11px] text-vibe-ink-muted font-medium truncate max-w-[120px] sm:max-w-[180px]">
-                  {post.bookAuthor}
-                </span>
+            {isShelfMenuOpen && (
+              <div
+                role="menu"
+                onClick={(e) => e.stopPropagation()}
+                className="absolute left-0 top-full mt-1.5 w-44 rounded-[10px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1 z-50 animate-in fade-in zoom-in-95 duration-150"
+              >
+                {(['want_to_read', 'currently_reading', 'finished'] as ShelfStatus[]).map(
+                  (statusKey) => {
+                    const active = shelfStatus === statusKey;
+                    return (
+                      <button
+                        key={statusKey}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleSelectShelfStatus(statusKey)}
+                        className="w-full px-3 py-1.5 text-left text-xs rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center justify-between text-vibe-ink cursor-pointer"
+                      >
+                        <span className={active ? 'font-semibold text-vibe-accent' : ''}>
+                          {SHELF_LABELS[statusKey]}
+                        </span>
+                        {active && <Check className="w-3.5 h-3.5 text-vibe-accent" />}
+                      </button>
+                    );
+                  }
+                )}
+                {onSelectBookForTimer && (
+                  <>
+                    <div className="my-1 border-t border-vibe-border-subtle" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleStartTimer}
+                      className="w-full px-3 py-1.5 text-left text-xs rounded-[6px] hover:bg-vibe-card-subtle transition-colors flex items-center gap-2 text-vibe-accent font-medium cursor-pointer"
+                    >
+                      <Timer className="w-3.5 h-3.5" />
+                      <span>Start Reading Timer</span>
+                    </button>
+                  </>
+                )}
               </div>
-              {post.pageNumber && (
-                <span className="font-mono text-[11px] text-vibe-ink-muted flex-shrink-0">
-                  p.{post.pageNumber}
-                </span>
-              )}
-            </div>
+            )}
           </div>
+
+          <p className="text-xs text-vibe-ink-muted leading-relaxed line-clamp-2 pt-1">
+            {nestedBookBlurb}
+          </p>
         </div>
       </div>
 
-      {/* Star rating */}
-      {post.rating && (
-        <div className="px-3.5 sm:px-5 pt-2.5 sm:pt-3 flex items-center gap-1">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              className={`w-3.5 h-3.5 ${i < (post.rating || 0) ? 'fill-vibe-secondary text-vibe-secondary' : 'text-vibe-border'}`}
-              strokeWidth={1.5}
-            />
-          ))}
-          <span className="ml-1.5 font-mono text-xs font-medium text-vibe-ink-muted">
-            {Number.isInteger(post.rating) ? `${post.rating}.0` : post.rating}
-          </span>
+      {/* Expandable Inline Comments Thread (powered by post_comments) */}
+      {isCommentsOpen && (
+        <div className="mt-3.5 pt-3 border-t border-black/[0.06] dark:border-vibe-border-subtle space-y-2.5">
+          {isLoadingComments ? (
+            <div className="flex items-center gap-2 text-xs text-vibe-ink-muted py-1">
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-vibe-accent" />
+              <span>Loading discussion…</span>
+            </div>
+          ) : comments.length === 0 ? (
+            <p className="text-xs text-vibe-ink-muted italic">
+              No comments yet. Share the first reflection below.
+            </p>
+          ) : (
+            <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+              {comments.map((comment) => {
+                const isOwnComment = user?.id && user.id === comment.userId;
+                return (
+                  <div key={comment.id} className="flex items-start gap-2.5 text-xs group/comment">
+                    <img
+                      src={comment.authorAvatar}
+                      alt={comment.authorName}
+                      className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5 ring-1 ring-black/10 dark:ring-white/10"
+                    />
+                    <div className="flex-1 min-w-0 rounded-[10px] bg-white/75 dark:bg-vibe-card-subtle px-3 py-2 border border-black/[0.04] dark:border-vibe-border/50">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-vibe-ink truncate">
+                          {comment.authorName}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[10.5px] text-vibe-ink-muted">
+                            {comment.timeAgo}
+                          </span>
+                          {isOwnComment && (
+                            <button
+                              type="button"
+                              onClick={() => deleteComment(post.id, comment.id, user?.id)}
+                              aria-label="Delete comment"
+                              className="opacity-70 hover:opacity-100 text-rose-500 transition-opacity cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-vibe-ink-secondary mt-0.5 leading-relaxed break-words">
+                        {comment.commentText}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
-      {/* Recommendation text */}
-      {post.recommendationText && (
-        <div className="px-3.5 sm:px-5 pt-2.5 sm:pt-3">
-          <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed">
-            {post.recommendationText}
-          </p>
+      {/* Row 4: Pill Comment Input ("Write your comment") */}
+      <form onSubmit={handleSubmitComment} className="mt-4">
+        <div className="flex items-center rounded-full border border-black/15 dark:border-vibe-border bg-white/85 dark:bg-vibe-card-subtle px-4 py-1.5 focus-within:border-vibe-accent transition-colors">
+          <input
+            ref={commentInputRef}
+            type="text"
+            value={commentInput}
+            onFocus={handleCommentFocus}
+            onChange={(e) => setCommentInput(e.target.value)}
+            placeholder="Write your comment"
+            className="w-full bg-transparent text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none py-1"
+          />
+          {commentInput.trim().length > 0 && (
+            <button
+              type="submit"
+              disabled={isSubmittingComment}
+              aria-label="Post comment"
+              className="ml-2 shrink-0 inline-flex items-center gap-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {isSubmittingComment ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Send className="w-3 h-3" />
+              )}
+              <span>Post</span>
+            </button>
+          )}
         </div>
-      )}
+      </form>
 
-      {/* Footer actions */}
-      <div className="flex items-center justify-between px-4 sm:px-5 pt-3 pb-3.5 sm:pb-4 mt-1 border-t border-vibe-border-subtle">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Heart / upvote with Spring Bounce & Animated Counter */}
-          <button
-            onClick={handleUpvote}
-            aria-label={`${post.upvotesCount || 0} likes`}
-            title={
-              post.upvotesCount > 0 
-                ? `${post.upvotesCount} reader${post.upvotesCount === 1 ? '' : 's'} liked this passage` 
-                : 'Like passage'
-            }
-            className={`relative flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] text-xs font-medium transition-all active:scale-95 cursor-pointer ${
-              post.isUpvoted
-                ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 font-semibold'
-                : 'text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink'
-            }`}
-          >
-            {/* Spring Bounce Heart Icon */}
-            <span className={`inline-flex items-center justify-center ${isBouncing ? 'animate-spring-bounce' : ''}`}>
-              <Heart
-                className={`w-3.5 h-3.5 transition-colors ${post.isUpvoted ? 'fill-current' : ''}`}
-                strokeWidth={1.75}
-              />
-            </span>
-
-            <span className="font-mono text-xs">
-              <AnimatedCounter value={post.upvotesCount || 0} />
-            </span>
-
-            {/* Floating +1 Pop Badge */}
-            {showPlusOne && (
-              <span className="absolute -top-3.5 left-3 text-[10px] font-bold text-rose-500 dark:text-rose-400 pointer-events-none animate-float-badge select-none">
-                +1
-              </span>
-            )}
-          </button>
-
-          {/* Comment */}
-          <button
-            onClick={() => toast.info(`Community discussion threads for "${post.bookTitle}" are opening soon!`, 'Discussion')}
-            aria-label={`${post.commentsCount || 0} comments`}
-            title={
-              post.commentsCount > 0 
-                ? `${post.commentsCount} comment${post.commentsCount === 1 ? '' : 's'}` 
-                : 'Comment on passage'
-            }
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] text-xs font-medium text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink transition-colors cursor-pointer"
-          >
-            <MessageSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span className="font-mono text-xs">{post.commentsCount || 0}</span>
-          </button>
-        </div>
-
-        {/* Bookmark / Save with Reader Count */}
+      {/* Row 5: Minimalist 4-Icon Action Bar (Heart Count · Comment Count · Share · Bookmark) */}
+      <div className="mt-3.5 pt-1 flex items-center justify-between px-2 sm:px-6 text-vibe-ink-muted">
+        {/* Heart / Like */}
         <button
-          onClick={() => toggleSave(post.id, user?.id)}
+          type="button"
+          onClick={handleUpvote}
+          aria-label={`${post.upvotesCount || 0} likes`}
+          className={`relative flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-colors active:scale-95 cursor-pointer ${
+            post.isUpvoted
+              ? 'text-rose-500 dark:text-rose-400 font-semibold'
+              : 'hover:text-vibe-ink'
+          }`}
+        >
+          <span className={`inline-flex items-center ${isBouncing ? 'animate-spring-bounce' : ''}`}>
+            <Heart
+              className={`w-4 h-4 ${post.isUpvoted ? 'fill-current' : ''}`}
+              strokeWidth={1.65}
+            />
+          </span>
+          <span className="font-mono text-xs tabular-nums">
+            <AnimatedCounter value={post.upvotesCount || 0} />
+          </span>
+          {showPlusOne && (
+            <span className="absolute -top-3 left-2 text-[10px] font-bold text-rose-500 pointer-events-none animate-float-badge select-none">
+              +1
+            </span>
+          )}
+        </button>
+
+        {/* Comment Toggle */}
+        <button
+          type="button"
+          onClick={() => handleToggleComments(true)}
+          aria-label={`${post.commentsCount || 0} comments`}
+          className={`flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-colors cursor-pointer ${
+            isCommentsOpen ? 'text-vibe-accent font-semibold' : 'hover:text-vibe-ink'
+          }`}
+        >
+          <MessageCircle className="w-4 h-4" strokeWidth={1.65} />
+          <span className="font-mono text-xs tabular-nums">{post.commentsCount || 0}</span>
+        </button>
+
+        {/* Share */}
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="Share passage"
+          title="Share passage"
+          className="flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs hover:text-vibe-ink transition-colors cursor-pointer"
+        >
+          <Share className="w-4 h-4" strokeWidth={1.65} />
+        </button>
+
+        {/* Bookmark */}
+        <button
+          type="button"
+          onClick={handleToggleBookmark}
           aria-label={post.isSaved ? 'Remove from saved' : 'Save passage'}
           title={
             (post.bookmarksCount ?? 0) > 0
               ? `Saved by ${post.bookmarksCount} reader${post.bookmarksCount === 1 ? '' : 's'}`
-              : 'Save to library'
+              : 'Save passage'
           }
-          className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[3px] text-xs font-medium transition-colors cursor-pointer ${
-            post.isSaved
-              ? 'bg-vibe-accent-subtle text-vibe-accent font-semibold'
-              : 'text-vibe-ink-muted hover:bg-vibe-card-subtle hover:text-vibe-ink'
+          className={`flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-colors cursor-pointer ${
+            post.isSaved ? 'text-vibe-accent font-semibold' : 'hover:text-vibe-ink'
           }`}
         >
           <Bookmark
-            className={`w-3.5 h-3.5 ${post.isSaved ? 'fill-current' : ''}`}
-            strokeWidth={1.75}
+            className={`w-4 h-4 ${post.isSaved ? 'fill-current' : ''}`}
+            strokeWidth={1.65}
           />
-          <span className="font-mono text-xs">{post.bookmarksCount ?? 0}</span>
+          {(post.bookmarksCount ?? 0) > 0 && (
+            <span className="font-mono text-xs tabular-nums">{post.bookmarksCount}</span>
+          )}
         </button>
       </div>
-
     </article>
   );
 };

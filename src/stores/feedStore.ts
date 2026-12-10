@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { RealtimeChannel } from '@supabase/supabase-js';
-import { Post } from '../types';
+import { Post, PostComment } from '../types';
 import { DEFAULT_USER_AVATAR } from '../data/defaults';
 import { postsService } from '../services/postsService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -13,6 +13,7 @@ let feedRealtimeChannel: RealtimeChannel | null = null;
 
 interface FeedStore {
   posts: Post[];
+  commentsByPostId: Record<string, PostComment[]>;
   feedTab: 'for_you' | 'following';
   sortBy: 'latest' | 'top';
   isCreateModalOpen: boolean;
@@ -23,6 +24,13 @@ interface FeedStore {
   setSortBy: (sort: 'latest' | 'top') => void;
   setCreateModalOpen: (isOpen: boolean) => void;
   fetchPosts: (currentUserId?: string) => Promise<void>;
+  loadComments: (postId: string) => Promise<void>;
+  addComment: (
+    postId: string,
+    commentText: string,
+    currentUser?: { id: string; fullName?: string; avatarUrl?: string } | null
+  ) => Promise<boolean>;
+  deleteComment: (postId: string, commentId: string, currentUserId?: string) => Promise<void>;
   toggleUpvote: (postId: string, currentUserId?: string) => Promise<void>;
   toggleSave: (postId: string, currentUserId?: string) => Promise<void>;
   addPost: (postData: Partial<Post>, currentUserId?: string) => Promise<void>;
@@ -34,6 +42,7 @@ export const useFeedStore = create<FeedStore>()(
   persist(
     (set, get) => ({
       posts: [],
+      commentsByPostId: {},
       feedTab: 'for_you',
       sortBy: 'latest',
       isCreateModalOpen: false,
@@ -361,6 +370,118 @@ export const useFeedStore = create<FeedStore>()(
           }
         } else {
           toast.success('Post removed from feed.', 'Post Removed');
+        }
+      },
+
+      loadComments: async (postId: string) => {
+        if (!postId || !isSupabaseConfigured()) return;
+        try {
+          const comments = await postsService.getPostComments(postId);
+          set((state) => ({
+            commentsByPostId: {
+              ...state.commentsByPostId,
+              [postId]: comments,
+            },
+          }));
+        } catch {
+          // Silently degrade if offline or unavailable
+        }
+      },
+
+      addComment: async (postId, commentText, currentUser) => {
+        const trimmed = commentText.trim();
+        if (!trimmed) return false;
+
+        if (!currentUser?.id || currentUser.id === 'guest-user') {
+          useNoticeStore.getState().showAlertModal({
+            type: 'guest',
+            title: 'Join the Conversation',
+            message: 'Create a free Liread account to comment on passages and discuss books with other readers.',
+            confirmLabel: 'Create Account',
+            cancelLabel: 'Keep Browsing',
+            onConfirm: () => useAuthStore.getState().openAuthModal('signup'),
+          });
+          return false;
+        }
+
+        if (!isSupabaseConfigured()) {
+          toast.warning('Unable to post comments while offline.', 'Offline');
+          return false;
+        }
+
+        const tempId = `temp-comment-${Date.now()}`;
+        const optimistic: PostComment = {
+          id: tempId,
+          postId,
+          userId: currentUser.id,
+          authorName: currentUser.fullName || 'You',
+          authorAvatar: currentUser.avatarUrl || DEFAULT_USER_AVATAR,
+          commentText: trimmed,
+          timeAgo: 'Just now',
+          createdAt: new Date().toISOString(),
+        };
+
+        set((state) => ({
+          commentsByPostId: {
+            ...state.commentsByPostId,
+            [postId]: [...(state.commentsByPostId[postId] || []), optimistic],
+          },
+          posts: state.posts.map((p) =>
+            p.id === postId ? { ...p, commentsCount: (p.commentsCount || 0) + 1 } : p
+          ),
+        }));
+
+        try {
+          const saved = await postsService.addPostComment(postId, currentUser.id, trimmed);
+          set((state) => ({
+            commentsByPostId: {
+              ...state.commentsByPostId,
+              [postId]: (state.commentsByPostId[postId] || []).map((c) => (c.id === tempId ? saved : c)),
+            },
+          }));
+          return true;
+        } catch {
+          set((state) => ({
+            commentsByPostId: {
+              ...state.commentsByPostId,
+              [postId]: (state.commentsByPostId[postId] || []).filter((c) => c.id !== tempId),
+            },
+            posts: state.posts.map((p) =>
+              p.id === postId ? { ...p, commentsCount: Math.max(0, (p.commentsCount || 1) - 1) } : p
+            ),
+          }));
+          toast.error('Could not post your comment. Please try again.', 'Comment Failed');
+          return false;
+        }
+      },
+
+      deleteComment: async (postId, commentId, currentUserId) => {
+        const previous = get().commentsByPostId[postId] || [];
+        set((state) => ({
+          commentsByPostId: {
+            ...state.commentsByPostId,
+            [postId]: previous.filter((c) => c.id !== commentId),
+          },
+          posts: state.posts.map((p) =>
+            p.id === postId ? { ...p, commentsCount: Math.max(0, (p.commentsCount || 1) - 1) } : p
+          ),
+        }));
+
+        if (currentUserId && !commentId.startsWith('temp-comment-')) {
+          try {
+            await postsService.deletePostComment(commentId, currentUserId);
+          } catch {
+            set((state) => ({
+              commentsByPostId: {
+                ...state.commentsByPostId,
+                [postId]: previous,
+              },
+              posts: state.posts.map((p) =>
+                p.id === postId ? { ...p, commentsCount: (p.commentsCount || 0) + 1 } : p
+              ),
+            }));
+            toast.error('Could not remove comment.', 'Delete Failed');
+          }
         }
       },
     }),

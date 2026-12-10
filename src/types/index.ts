@@ -56,6 +56,17 @@ export interface Post {
   createdAt: string;
 }
 
+export interface PostComment {
+  id: string;
+  postId: string;
+  userId: string;
+  authorName: string;
+  authorAvatar?: string;
+  commentText: string;
+  timeAgo: string;
+  createdAt: string;
+}
+
 export interface ConsistentReader {
   userId: string;
   username: string;

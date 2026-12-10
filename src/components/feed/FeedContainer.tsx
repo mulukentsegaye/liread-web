@@ -71,15 +71,15 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
         </h1>
       </div>
 
-      {/* Share bar / write prompt */}
+      {/* Share bar / write prompt harmonized with warm card geometry */}
       <div
-        className="editorial-card rounded-[4px] p-4 sm:p-5 flex items-center gap-3.5 hover:border-vibe-accent/35 transition-all group cursor-pointer"
+        className="rounded-[16px] bg-[#F7F5EE] dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-4 sm:p-5 flex items-center gap-3.5 hover:border-vibe-accent/35 transition-all group cursor-pointer shadow-[0_2px_10px_-4px_rgba(30,32,34,0.05)]"
         onClick={onOpenCreateModal}
       >
         <img
           src={getUserAvatar(user)}
           alt={isRealUser ? (user?.fullName ?? 'User avatar') : 'Liread avatar'}
-          className="w-9 h-9 rounded-[3px] object-cover flex-shrink-0 ring-1 ring-vibe-border"
+          className="w-9 h-9 rounded-full object-cover flex-shrink-0 ring-1 ring-black/10 dark:ring-white/15"
         />
         <div className="flex-1 min-w-0">
           <p className="font-display text-[15px] sm:text-[16px] font-normal text-vibe-ink transition-colors truncate">
@@ -95,7 +95,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onOpenCreateModal(); }}
-          className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium tracking-wide transition-colors cursor-pointer"
+          className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium tracking-wide transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" strokeWidth={2} />
           <span>Share</span>
@@ -130,7 +130,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
         {/* Sort toggle */}
         <button
           onClick={() => setSortBy(sortBy === 'latest' ? 'top' : 'latest')}
-          className="mb-1.5 flex items-center gap-1.5 px-3 py-1 rounded-[3px] text-[11.5px] font-medium text-vibe-ink-secondary hover:text-vibe-ink bg-vibe-card hover:bg-vibe-card-subtle border border-vibe-border transition-colors cursor-pointer"
+          className="mb-1.5 flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11.5px] font-medium text-vibe-ink-secondary hover:text-vibe-ink bg-[#F7F5EE] dark:bg-vibe-card hover:bg-vibe-card-subtle border border-black/[0.08] dark:border-vibe-border transition-colors cursor-pointer"
         >
           {sortBy === 'latest' ? (
             <><Clock className="w-3.5 h-3.5" strokeWidth={1.75} />Latest</>
@@ -141,7 +141,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
       </div>
 
       {/* Post stream with Staggered Cascading Entrance */}
-      <div key={`${feedTab}-${sortBy}`} className="space-y-4 sm:space-y-5">
+      <div key={`${feedTab}-${sortBy}`} className="space-y-5 sm:space-y-6">
         {isLoading && posts.length === 0 && (
           <div className="py-12 text-center text-sm text-vibe-ink-muted">Loading the feed…</div>
         )}
