@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   BookOpen,
   Clock,
+  Download,
   Flame,
   Pause,
   Play,
@@ -30,8 +31,9 @@ function getCardIcon(id: string) {
       return <ShieldCheck className="w-4 h-4 text-vibe-accent" />;
     case 'exp-ambient-audio':
       return <Volume2 className="w-4 h-4 text-vibe-accent" />;
+    case 'exp-instant-downloads':
     case 'exp-offline-reader':
-      return <BookOpen className="w-4 h-4 text-vibe-accent" />;
+      return <Download className="w-4 h-4 text-vibe-accent" />;
     case 'exp-zen-timer':
       return <Clock className="w-4 h-4 text-vibe-accent" />;
     case 'exp-commonplace':

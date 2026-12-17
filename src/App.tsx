@@ -14,14 +14,6 @@ import { BookshelfView } from './components/bookshelf/BookshelfView';
 import { BookDetailsView } from './components/book/BookDetailsView';
 import { ExploreView } from './components/explore/ExploreView';
 import { ProfileView } from './components/profile/ProfileView';
-import { useReaderStore } from './stores/readerStore';
-
-const ReadEraLibraryView = React.lazy(() =>
-  import('./components/reader/ReadEraLibraryView').then((m) => ({ default: m.ReadEraLibraryView }))
-);
-const ReadEraViewer = React.lazy(() =>
-  import('./components/reader/ReadEraViewer').then((m) => ({ default: m.ReadEraViewer }))
-);
 import { VibeSelector } from './components/theme/VibeSelector';
 import { LandingPage } from './components/landing/LandingPage';
 import { LoginPage } from './components/auth/LoginPage';
@@ -108,7 +100,6 @@ export const App: React.FC = () => {
 
   const { isPopoverOpen, closePopover, theme } = useTheme();
   const { isFullScreenOpen, setFullScreenOpen, setBook, startTimer, prepareTimerForBook } = useTimerStore();
-  const { isReaderOpen } = useReaderStore();
   const { 
     user, 
     isAuthenticated, 
@@ -178,19 +169,21 @@ export const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  // Pre-warm the Reader bundle and PDF worker during browser idle time
-  // This guarantees books open instantaneously with zero waiting and enables offline viewing
+  // Clean up any legacy browser-local e-reader IndexedDB & preferences once
   useEffect(() => {
-    const prewarmReader = () => {
-      import('./components/reader/ReadEraViewer').catch(() => {});
+    try {
       if (typeof window !== 'undefined') {
-        fetch('/pdf.worker.min.js', { cache: 'force-cache' }).catch(() => {});
+        window.indexedDB?.deleteDatabase?.('readers_hub_ereader_db');
+        [
+          'readers_hub_reader_theme',
+          'readers_hub_reader_font',
+          'readers_hub_reader_size',
+          'liread_focus_shield_enabled',
+          'liread_focus_shield_options',
+        ].forEach((k) => window.localStorage?.removeItem(k));
       }
-    };
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(prewarmReader, { timeout: 3500 });
-    } else {
-      setTimeout(prewarmReader, 1800);
+    } catch {
+      // Ignore storage cleanup restrictions
     }
   }, []);
 
@@ -601,7 +594,7 @@ export const App: React.FC = () => {
       {!isOnline && (
         <div className="w-full bg-amber-600 dark:bg-amber-700 text-white text-xs font-medium text-center py-1.5 px-4 flex items-center justify-center gap-2 shadow-xs transition-all">
           <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>You are offline. Reading timer, cached summaries, and offline books remain accessible.</span>
+          <span>You are offline. Reading timer and cached summaries remain accessible.</span>
         </div>
       )}
 
@@ -732,12 +725,6 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'reader' && (
-              <React.Suspense fallback={<div className="py-16 text-center text-xs text-vibe-ink-muted">Loading E-Reader Library...</div>}>
-                <ReadEraLibraryView />
-              </React.Suspense>
-            )}
-
             {(activeTab === 'bookshelf' || activeTab === 'saved') && (
               <BookshelfView 
                 initialTab={activeTab} 
@@ -818,22 +805,6 @@ export const App: React.FC = () => {
         activeTab={activeTab}
         onTabChange={handleTabChange}
       />
-
-      {isReaderOpen && (
-        <React.Suspense fallback={null}>
-          <ReadEraViewer
-            onOpenShareModal={(quoteData) => {
-              setPreSelectedBook({
-                title: quoteData.bookTitle,
-                author: quoteData.bookAuthor,
-                quoteText: quoteData.quoteText,
-                pageNumber: quoteData.pageNumber,
-              });
-              setCreateModalOpen(true);
-            }}
-          />
-        </React.Suspense>
-      )}
 
     </div>
   );

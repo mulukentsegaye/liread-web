@@ -1,11 +1,10 @@
-// Liread High-Performance Offline Service Worker
-const CACHE_NAME = 'liread-cache-v1';
+// Liread High-Performance Service Worker
+const CACHE_NAME = 'liread-cache-v2';
 
 // Core critical static assets pre-cached upon service worker installation
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
-  '/pdf.worker.min.js',
   '/liread_logo.png',
   '/liread_logo.jpg',
 ];
@@ -63,25 +62,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Same-origin Reader assets, PDF worker, CMaps, and JS/CSS chunks:
-  // Cache-First with background revalidation for zero-latency offline loading
-  const isReaderStaticAsset =
+  // 2. Same-origin static assets and JS/CSS chunks:
+  // Cache-First with background revalidation for fast repeat loading
+  const isStaticAppAsset =
     url.origin === self.location.origin &&
     (url.pathname.startsWith('/assets/') ||
-      url.pathname.startsWith('/cmaps/') ||
       url.pathname.endsWith('.js') ||
       url.pathname.endsWith('.css') ||
       url.pathname.endsWith('.woff2') ||
       url.pathname.endsWith('.png') ||
       url.pathname.endsWith('.jpg') ||
-      url.pathname.endsWith('.svg') ||
-      url.pathname.endsWith('.bcmap') ||
-      url.pathname === '/pdf.worker.min.js');
+      url.pathname.endsWith('.svg'));
 
   const isGoogleFont =
     url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
-  if (isReaderStaticAsset || isGoogleFont) {
+  if (isStaticAppAsset || isGoogleFont) {
     event.respondWith(
       caches.match(req).then((cachedResponse) => {
         if (cachedResponse) {

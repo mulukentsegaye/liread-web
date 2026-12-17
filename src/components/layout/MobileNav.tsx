@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageSquare, Compass, BookOpen, Library, Users } from 'lucide-react';
+import { MessageSquare, Compass, Library, Users } from 'lucide-react';
 import { NavigationTab } from './SidebarLeft';
 
 interface MobileNavProps {
@@ -11,7 +11,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
   const items: { id: NavigationTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'feed', label: 'Feed', icon: MessageSquare },
     { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'reader', label: 'Reader', icon: BookOpen },
     { id: 'bookshelf', label: 'Shelf', icon: Library },
     { id: 'sanctuary', label: 'Community', icon: Users },
   ];

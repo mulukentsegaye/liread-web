@@ -31,13 +31,7 @@ export default defineConfig({
     preserveSymlinks: true,
     alias: {
       '@': path.resolve(__dirname, './src'),
-      'epubjs': path.resolve(__dirname, './node_modules/epubjs/dist/epub.js'),
-      'JSZip': path.resolve(__dirname, './node_modules/jszip/dist/jszip.min.js'),
-      'jszip': path.resolve(__dirname, './node_modules/jszip/dist/jszip.min.js'),
     },
-  },
-  optimizeDeps: {
-    include: ['epubjs', 'jszip'],
   },
   build: {
     rollupOptions: {
@@ -46,7 +40,6 @@ export default defineConfig({
           'vendor-icons': ['lucide-react'],
           'vendor-charts': ['recharts'],
           'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-reader': ['pdfjs-dist', 'epubjs', 'jszip'],
         },
       },
     },

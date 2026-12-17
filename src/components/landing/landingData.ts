@@ -201,7 +201,7 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     workKey: '/works/OL30687578W',
     tagline: 'Private philosophical reflections on serenity and character.',
     description:
-      'Read Marcus Aurelius’s timeless Stoic journal offline in Liread with ambient audio and passage bookmarking.',
+      'Pair Marcus Aurelius’s timeless Stoic reflections with Liread’s focus timer, ambient audio, and passage bookmarking.',
   },
   {
     id: 'grid-deep-work',
@@ -309,9 +309,9 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     accentLabel: 'Free EPUB/PDF',
     category: 'Fiction',
     firstPublishYear: 1813,
-    tagline: 'Beloved Regency classic ready for instant offline reading.',
+    tagline: 'Beloved Regency classic ready for your bookshelf.',
     description:
-      'Download EPUB or PDF straight into your Liread shelf and bookmark your favorite witty exchanges.',
+      'Download EPUB or PDF to your favorite e-reader and bookmark your favorite witty exchanges in Liread.',
   },
   {
     id: 'cls-crime',
@@ -324,7 +324,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     firstPublishYear: 1866,
     tagline: 'Russian literature at its most gripping and profound.',
     description:
-      'Open instantly inside Liread’s customizable EPUB reader with adjustable serif typography and offline bookmarking.',
+      'Download the classic EPUB edition directly and track every quiet chapter session inside Liread.',
   },
   {
     id: 'cls-republic',
@@ -360,10 +360,10 @@ export const READER_EXPERIENCE_CARDS: LandingExperienceCard[] = [
     id: 'exp-focus-shield',
     ratingStars: 5,
     quote:
-      'Stay immersed without constant phone interruptions. Liread silences popups and gives a gentle 15-second pause countdown whenever you try to switch apps mid-chapter.',
-    title: 'Focus Shield',
-    subtitle: '15s App-Switch Guard',
-    tag: 'Distraction Blocker',
+      'Stay immersed during every reading chapter. Liread clears away visual noise behind a serene full-screen focus canvas with gentle milestone chimes.',
+    title: 'Deep Focus Mode',
+    subtitle: 'Distraction-Free Studio',
+    tag: 'Focus Sanctuary',
   },
   {
     id: 'exp-ambient-audio',
@@ -376,13 +376,13 @@ export const READER_EXPERIENCE_CARDS: LandingExperienceCard[] = [
     supportsAudioToggle: true,
   },
   {
-    id: 'exp-offline-reader',
+    id: 'exp-instant-downloads',
     ratingStars: 5,
     quote:
-      'Download classic EPUB and PDF editions directly or upload your own books. Pages, typography, and reading positions save securely on your device for 100% offline access.',
-    title: 'Offline E-Reader',
-    subtitle: 'EPUB • PDF • Local Storage',
-    tag: 'Works Off-Grid',
+      'Discover classic EPUB and PDF editions from Open Library and Project Gutenberg, download files directly, or request any title via our Telegram library bot.',
+    title: 'Instant Downloads',
+    subtitle: 'EPUB • PDF • Telegram',
+    tag: 'Free Classics',
   },
   {
     id: 'exp-zen-timer',

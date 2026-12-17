@@ -22,7 +22,6 @@ const TAB_NAME_MAP: Record<NavigationTab, string> = {
   bookshelf: 'My Bookshelf',
   saved: 'Saved Passages',
   book_details: 'Book Info',
-  reader: 'E-Reader',
   profile: 'Reader Profile',
 };
 

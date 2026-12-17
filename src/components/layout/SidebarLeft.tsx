@@ -7,17 +7,17 @@ import {
   Users,
   Library,
   Bookmark,
-  BookOpen,
   HelpCircle,
   ChevronsUpDown,
   Quote,
+  LucideIcon,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useNoticeStore } from '../../stores/noticeStore';
 import { getUserAvatar } from '../../utils/avatar';
 import { VibeTriggerButton } from '../theme/VibeTriggerButton';
 
-export type NavigationTab = 'feed' | 'explore' | 'timer' | 'analytics' | 'sanctuary' | 'leaderboard' | 'bookshelf' | 'saved' | 'book_details' | 'reader' | 'profile';
+export type NavigationTab = 'feed' | 'explore' | 'timer' | 'analytics' | 'sanctuary' | 'leaderboard' | 'bookshelf' | 'saved' | 'book_details' | 'profile';
 
 interface SidebarLeftProps {
   activeTab: NavigationTab;
@@ -35,28 +35,35 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   const { user, isGuest, isAuthenticated } = useAuthStore();
   const { openInfoModal } = useNoticeStore();
 
-  const navSections = [
+  const navSections: Array<{
+    title: string;
+    items: Array<{
+      id: NavigationTab;
+      label: string;
+      icon: LucideIcon;
+      badge?: number;
+    }>;
+  }> = [
     {
       title: 'Discover',
       items: [
-        { id: 'feed' as NavigationTab,    label: 'Feed',    icon: MessageSquare },
-        { id: 'explore' as NavigationTab, label: 'Explore', icon: Compass },
+        { id: 'feed',    label: 'Feed',    icon: MessageSquare },
+        { id: 'explore', label: 'Explore', icon: Compass },
       ],
     },
     {
       title: 'Library',
       items: [
-        { id: 'bookshelf' as NavigationTab, label: 'Bookshelf', icon: Library,  badge: user?.bookshelfCount ?? 0 },
-        { id: 'reader' as NavigationTab,    label: 'Reader',    icon: BookOpen },
-        { id: 'saved' as NavigationTab,     label: 'Saved',     icon: Bookmark, badge: user?.savedPassagesCount ?? 0 },
+        { id: 'bookshelf', label: 'Bookshelf', icon: Library,  badge: user?.bookshelfCount ?? 0 },
+        { id: 'saved',     label: 'Saved',     icon: Bookmark, badge: user?.savedPassagesCount ?? 0 },
       ],
     },
     {
       title: 'Habits',
       items: [
-        { id: 'timer' as NavigationTab,     label: 'Timer',     icon: Clock },
-        { id: 'analytics' as NavigationTab, label: 'Analytics', icon: BarChart3 },
-        { id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users },
+        { id: 'timer',     label: 'Timer',     icon: Clock },
+        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+        { id: 'sanctuary', label: 'Community', icon: Users },
       ],
     },
   ];
