@@ -1,0 +1,1779 @@
+/**
+ * Telegram Admin Assistant Bot Webhook Endpoint for Liread
+ * Route: /api/telegram-assistant
+ *
+ * Interactive admin-only publishing studio that collects book metadata via a
+ * guided form, stores the downloadable file in the private Vault channel,
+ * indexes it in Supabase (`telegram_vault_books`), and publishes an editorial
+ * book card + instant Download CTA button to @lireadofficial.
+ *
+ * Setup: Visit GET /api/telegram-assistant?setup=1 after deploying env vars.
+ */
+
+interface TelegramPhotoSize {
+  file_id: string;
+  file_unique_id?: string;
+  width: number;
+  height: number;
+  file_size?: number;
+}
+
+interface TelegramDocument {
+  file_id: string;
+  file_unique_id?: string;
+  file_name?: string;
+  mime_type?: string;
+  file_size?: number;
+}
+
+interface TelegramUser {
+  id: number;
+  first_name?: string;
+  last_name?: string;
+  username?: string;
+  is_bot?: boolean;
+}
+
+interface TelegramChat {
+  id: number | string;
+  type?: string;
+  title?: string;
+  username?: string;
+}
+
+interface TelegramMessage {
+  message_id: number;
+  from?: TelegramUser;
+  chat: TelegramChat;
+  date: number;
+  text?: string;
+  caption?: string;
+  photo?: TelegramPhotoSize[];
+  document?: TelegramDocument;
+}
+
+interface TelegramCallbackQuery {
+  id: string;
+  from: TelegramUser;
+  message?: TelegramMessage;
+  data?: string;
+}
+
+interface TelegramUpdate {
+  update_id: number;
+  message?: TelegramMessage;
+  callback_query?: TelegramCallbackQuery;
+}
+
+type WizardStep =
+  | 'idle'
+  | 'title'
+  | 'author'
+  | 'description'
+  | 'genre'
+  | 'rating'
+  | 'cover'
+  | 'file'
+  | 'preview'
+  | 'publishing';
+
+interface BookDraft {
+  title?: string;
+  author?: string;
+  description?: string;
+  genre?: string;
+  rating?: string;
+  coverPhotoFileId?: string;
+  coverUrl?: string;
+  coverSourceLabel?: string;
+  bookFileId?: string;
+  bookFileName?: string;
+  bookMimeType?: string;
+  bookFileSize?: number;
+  pendingLongDescription?: string;
+  editingSingleField?: boolean;
+}
+
+interface BotSessionRow {
+  id: string;
+  bot_kind: string;
+  admin_user_id: string;
+  step: WizardStep;
+  draft: BookDraft;
+  updated_at?: string;
+}
+
+interface VaultBookSummary {
+  id: string;
+  title: string;
+  author?: string | null;
+  format?: string | null;
+  vault_message_id: number;
+  channel_post_message_id?: number | null;
+  created_at?: string;
+}
+
+const GENRE_PRESETS = [
+  'Self-Growth',
+  'Psychology',
+  'Philosophy',
+  'Business',
+  'Productivity',
+  'Fiction',
+  'Science',
+  'History',
+  'Biography',
+  'Mindfulness',
+];
+
+const RATING_PRESETS = ['5.0', '4.9', '4.8', '4.7', '4.5', '4.3'];
+
+const MAX_DESCRIPTION_CHARS = 195;
+const MAX_DESCRIPTION_LINES = 2;
+
+// ============================================================================
+// CONFIGURATION & ENVIRONMENT HELPERS
+// ============================================================================
+
+function parseAdminIds(): Set<string> {
+  const combined = [
+    process.env.TELEGRAM_ADMIN_IDS || '',
+    process.env.TELEGRAM_ADMIN_CHAT_ID || '',
+  ].join(',');
+
+  const ids = combined
+    .split(/[\s,;]+/)
+    .map((id) => id.trim())
+    .filter((id) => /^-?\d+$/.test(id));
+
+  return new Set(ids);
+}
+
+function getPublishChannel(): string {
+  const raw = (
+    process.env.TELEGRAM_PUBLISH_CHANNEL ||
+    process.env.TELEGRAM_REQUIRED_CHANNEL ||
+    '@lireadofficial'
+  ).trim();
+  return raw || '@lireadofficial';
+}
+
+function getDeliveryBotUsername(): string {
+  const raw = (
+    process.env.TELEGRAM_DELIVERY_BOT_USERNAME ||
+    process.env.VITE_TELEGRAM_BOT_USERNAME ||
+    'lireadbooksbot'
+  ).trim();
+  return raw.replace(/^@/, '') || 'lireadbooksbot';
+}
+
+function getSupabaseConfig(): { url: string; serviceKey: string } {
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return { url, serviceKey };
+}
+
+function formatVaultChatId(rawId: string | number): (string | number)[] {
+  const str = String(rawId).trim();
+  if (!str) return [];
+  if (str.startsWith('@') || str.startsWith('-100') || str.startsWith('-')) {
+    return [str];
+  }
+  return [`-100${str}`, Number(str) || str];
+}
+
+function resolveWebhookOrigin(req: any): string {
+  const forwardedHost = String(req?.headers?.['x-forwarded-host'] || '').split(',')[0].trim();
+  const host = String(req?.headers?.host || '').trim();
+  const prodHost = String(process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  const candidate = forwardedHost || host || prodHost || 'liread.vercel.app';
+  const cleanHost = candidate.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  return `https://${cleanHost}`;
+}
+
+// ============================================================================
+// TEXT, FORMATTING & VALIDATION HELPERS
+// ============================================================================
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function normalizeTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatFileSize(bytes?: number): string {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function inferBookFormat(fileName?: string, mimeType?: string): string {
+  const extMatch = (fileName || '').match(/\.([a-z0-9]{2,6})$/i);
+  if (extMatch) {
+    return extMatch[1].toUpperCase();
+  }
+  const mime = (mimeType || '').toLowerCase();
+  if (mime.includes('pdf')) return 'PDF';
+  if (mime.includes('epub')) return 'EPUB';
+  if (mime.includes('mobipocket')) return 'MOBI';
+  if (mime.includes('wordprocessingml')) return 'DOCX';
+  if (mime.includes('plain')) return 'TXT';
+  return 'FILE';
+}
+
+function normalizeDescriptionInput(raw: string): string {
+  return raw
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line, index, arr) => line.length > 0 || (index > 0 && arr[index - 1].length > 0))
+    .join('\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}
+
+function isDescriptionShortEnough(text: string): boolean {
+  const lines = text.split('\n').filter((l) => l.length > 0);
+  return text.length <= MAX_DESCRIPTION_CHARS && lines.length <= MAX_DESCRIPTION_LINES;
+}
+
+function smartTruncateDescription(text: string, maxLen = 180): string {
+  const flat = text.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (flat.length <= maxLen) return flat;
+
+  const slice = flat.slice(0, maxLen);
+  // Prefer ending at a full sentence if one ends cleanly in the second half
+  const lastPeriod = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+  if (lastPeriod >= Math.floor(maxLen * 0.55)) {
+    return slice.slice(0, lastPeriod + 1).trim();
+  }
+
+  const lastSpace = slice.lastIndexOf(' ');
+  const trimmed = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
+  return `${trimmed.replace(/[,;:\-]+$/, '').trim()}…`;
+}
+
+function parseRatingInput(raw: string): string | null {
+  const match = raw.replace(',', '.').match(/(\d(?:\.\d{1,2})?)/);
+  if (!match) return null;
+  const num = Number(match[1]);
+  if (!Number.isFinite(num) || num <= 0 || num > 5) return null;
+  const formatted = Number.isInteger(num) ? `${num}.0` : String(Math.round(num * 10) / 10);
+  return `${formatted}/5`;
+}
+
+function buildDownloadCtaUrl(deliveryBotUsername: string, vaultMessageId: number | string): string {
+  return `https://t.me/${deliveryBotUsername}?start=book_${vaultMessageId}`;
+}
+
+function formatChannelPostUrl(channelHandle: string, messageId: number): string | null {
+  if (channelHandle.startsWith('@')) {
+    return `https://t.me/${channelHandle.slice(1)}/${messageId}`;
+  }
+  return null;
+}
+
+function buildChannelCaption(draft: BookDraft, maxLength = 1024): string {
+  const titleLine = `📖 <b>${escapeHtml(draft.title || 'Untitled Book')}</b>`;
+  const authorLine = draft.author ? `\n<i>by ${escapeHtml(draft.author)}</i>` : '';
+
+  const specParts: string[] = [];
+  if (draft.genre) {
+    specParts.push(`🏷️ ${escapeHtml(draft.genre)}`);
+  }
+  if (draft.rating) {
+    specParts.push(`⭐ ${escapeHtml(draft.rating)}`);
+  }
+  const format = inferBookFormat(draft.bookFileName, draft.bookMimeType);
+  const sizeLabel = formatFileSize(draft.bookFileSize);
+  specParts.push(sizeLabel ? `📄 ${format} · ${sizeLabel}` : `📄 ${format}`);
+
+  const specsLine = specParts.join('  ·  ');
+  const descBlock = draft.description ? `\n\n${escapeHtml(draft.description)}` : '';
+  const metaBlock = `\n\n${specsLine}`;
+
+  const full = `${titleLine}${authorLine}${descBlock}${metaBlock}`;
+  if (full.length <= maxLength) return full;
+
+  // Safeguard if title/author are unusually long with a photo caption limit
+  const allowedDesc = Math.max(60, maxLength - titleLine.length - authorLine.length - metaBlock.length - 10);
+  const shorterDesc = draft.description
+    ? `\n\n${escapeHtml(smartTruncateDescription(draft.description, allowedDesc))}`
+    : '';
+  return `${titleLine}${authorLine}${shorterDesc}${metaBlock}`.slice(0, maxLength);
+}
+
+// ============================================================================
+// SUPABASE REST STORAGE (SERVICE ROLE ONLY)
+// ============================================================================
+
+async function supabaseRequest<T = any>(
+  path: string,
+  options: {
+    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+    body?: any;
+    prefer?: string;
+  } = {}
+): Promise<{ ok: boolean; data: T | null; error?: string; status?: number }> {
+  const { url, serviceKey } = getSupabaseConfig();
+  if (!url || !serviceKey) {
+    return {
+      ok: false,
+      data: null,
+      error: 'Missing SUPABASE_URL/VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY',
+    };
+  }
+
+  try {
+    const res = await fetch(`${url}/rest/v1/${path}`, {
+      method: options.method || 'GET',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        ...(options.prefer ? { Prefer: options.prefer } : {}),
+      },
+      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    });
+
+    const text = await res.text();
+    let parsed: any = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        data: null,
+        status: res.status,
+        error: parsed?.message || parsed?.hint || text || `HTTP ${res.status}`,
+      };
+    }
+
+    return { ok: true, data: parsed as T, status: res.status };
+  } catch (err) {
+    return { ok: false, data: null, error: String(err) };
+  }
+}
+
+function sessionKey(userId: number | string): string {
+  return `assistant:${userId}`;
+}
+
+async function getSession(userId: number | string): Promise<{
+  session: BotSessionRow | null;
+  dbError?: string;
+}> {
+  const key = encodeURIComponent(sessionKey(userId));
+  const res = await supabaseRequest<BotSessionRow[]>(
+    `telegram_bot_sessions?id=eq.${key}&select=*&limit=1`
+  );
+  if (!res.ok) {
+    return { session: null, dbError: res.error };
+  }
+  const row = Array.isArray(res.data) && res.data.length > 0 ? res.data[0] : null;
+  return { session: row };
+}
+
+async function saveSession(
+  userId: number | string,
+  step: WizardStep,
+  draft: BookDraft
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await supabaseRequest<BotSessionRow[]>(
+    'telegram_bot_sessions?on_conflict=id',
+    {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates,return=representation',
+      body: {
+        id: sessionKey(userId),
+        bot_kind: 'assistant',
+        admin_user_id: String(userId),
+        step,
+        draft,
+        updated_at: new Date().toISOString(),
+      },
+    }
+  );
+  return { ok: res.ok, error: res.error };
+}
+
+async function clearSession(userId: number | string): Promise<void> {
+  await saveSession(userId, 'idle', {});
+}
+
+async function findExistingVaultBookByTitle(title: string): Promise<VaultBookSummary | null> {
+  const normalized = normalizeTitle(title);
+  if (!normalized) return null;
+  const res = await supabaseRequest<VaultBookSummary[]>(
+    `telegram_vault_books?title_normalized=eq.${encodeURIComponent(
+      normalized
+    )}&select=id,title,author,format,vault_message_id,channel_post_message_id,created_at&order=created_at.desc&limit=1`
+  );
+  if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) return null;
+  return res.data[0];
+}
+
+async function insertVaultBookRecord(payload: {
+  draft: BookDraft;
+  vaultChannelId: string;
+  vaultMessageId: number;
+  channelHandle: string;
+  adminUserId: string;
+}): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const format = inferBookFormat(payload.draft.bookFileName, payload.draft.bookMimeType);
+  const res = await supabaseRequest<Array<{ id: string }>>('telegram_vault_books', {
+    method: 'POST',
+    prefer: 'return=representation',
+    body: {
+      title: payload.draft.title || 'Untitled Book',
+      title_normalized: normalizeTitle(payload.draft.title || ''),
+      author: payload.draft.author || null,
+      description: payload.draft.description || null,
+      genre: payload.draft.genre || null,
+      rating: payload.draft.rating || null,
+      format,
+      file_name: payload.draft.bookFileName || null,
+      file_size: payload.draft.bookFileSize || null,
+      vault_channel_id: String(payload.vaultChannelId),
+      vault_message_id: payload.vaultMessageId,
+      channel_handle: payload.channelHandle,
+      created_by_admin_id: payload.adminUserId,
+    },
+  });
+
+  if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) {
+    return { ok: false, error: res.error || 'Failed to save vault record' };
+  }
+  return { ok: true, id: res.data[0].id };
+}
+
+async function patchVaultChannelPostId(recordId: string, channelPostMessageId: number): Promise<void> {
+  await supabaseRequest(`telegram_vault_books?id=eq.${encodeURIComponent(recordId)}`, {
+    method: 'PATCH',
+    body: { channel_post_message_id: channelPostMessageId },
+  });
+}
+
+async function listRecentVaultBooks(limit = 10): Promise<{
+  ok: boolean;
+  books: VaultBookSummary[];
+  error?: string;
+}> {
+  const res = await supabaseRequest<VaultBookSummary[]>(
+    `telegram_vault_books?select=id,title,author,format,vault_message_id,channel_post_message_id,created_at&order=created_at.desc&limit=${limit}`
+  );
+  if (!res.ok || !Array.isArray(res.data)) {
+    return { ok: false, books: [], error: res.error };
+  }
+  return { ok: true, books: res.data };
+}
+
+// ============================================================================
+// TELEGRAM BOT API HELPERS
+// ============================================================================
+
+interface TgResponse<T = any> {
+  ok: boolean;
+  result?: T;
+  description?: string;
+  error_code?: number;
+}
+
+async function tgCall<T = any>(
+  token: string,
+  method: string,
+  payload: Record<string, any>
+): Promise<TgResponse<T>> {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = (await res.json().catch(() => null)) as TgResponse<T> | null;
+    if (!data) {
+      return { ok: false, description: `Invalid response from Telegram (${res.status})` };
+    }
+    return data;
+  } catch (err) {
+    return { ok: false, description: String(err) };
+  }
+}
+
+async function sendText(
+  token: string,
+  chatId: number | string,
+  text: string,
+  replyMarkup?: Record<string, any>,
+  disablePreview = true
+): Promise<TgResponse> {
+  const resp = await tgCall(token, 'sendMessage', {
+    chat_id: chatId,
+    text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: disablePreview,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+
+  if (!resp.ok && /parse entities/i.test(resp.description || '')) {
+    return tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text: text.replace(/<\/?[a-z]+>/gi, ''),
+      disable_web_page_preview: disablePreview,
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    });
+  }
+  return resp;
+}
+
+async function answerCallback(
+  token: string,
+  callbackQueryId: string,
+  text?: string,
+  showAlert = false
+): Promise<void> {
+  await tgCall(token, 'answerCallbackQuery', {
+    callback_query_id: callbackQueryId,
+    ...(text ? { text } : {}),
+    ...(showAlert ? { show_alert: true } : {}),
+  });
+}
+
+async function clearInlineButtons(
+  token: string,
+  chatId: number | string,
+  messageId?: number
+): Promise<void> {
+  if (!messageId) return;
+  await tgCall(token, 'editMessageReplyMarkup', {
+    chat_id: chatId,
+    message_id: messageId,
+    reply_markup: { inline_keyboard: [] },
+  });
+}
+
+// ============================================================================
+// OPEN LIBRARY AUTO-COVER LOOKUP
+// ============================================================================
+
+async function findOpenLibraryCover(title: string, author?: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+
+  try {
+    const params = new URLSearchParams({
+      title,
+      limit: '5',
+      fields: 'title,author_name,cover_i',
+    });
+    if (author) {
+      params.set('author', author);
+    }
+
+    const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`, {
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+
+    const data = (await res.json().catch(() => null)) as {
+      docs?: Array<{ cover_i?: number }>;
+    } | null;
+    const docs = Array.isArray(data?.docs) ? data.docs : [];
+
+    for (const doc of docs) {
+      if (!doc.cover_i) continue;
+      const candidateUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+      // Probe cover URL to ensure it returns a real image instead of a tiny 1x1 stub
+      const checkRes = await fetch(`${candidateUrl}?default=false`, {
+        method: 'HEAD',
+        signal: controller.signal,
+      }).catch(() => null);
+      if (checkRes && checkRes.ok) {
+        const len = Number(checkRes.headers.get('content-length') || '0');
+        if (len === 0 || len > 1500) {
+          return candidateUrl;
+        }
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ============================================================================
+// WIZARD PROMPTS & UI SCREENS
+// ============================================================================
+
+const CANCEL_ROW = [{ text: '❌ Cancel', callback_data: 'wiz:cancel' }];
+
+async function sendHomeMenu(
+  token: string,
+  chatId: number | string,
+  session: BotSessionRow | null
+): Promise<void> {
+  const publishChannel = getPublishChannel();
+  const deliveryBot = getDeliveryBotUsername();
+  const hasDraft = Boolean(session && session.step !== 'idle' && session.draft?.title);
+
+  const keyboard: Array<Array<{ text: string; callback_data: string }>> = [
+    [{ text: '➕ Publish New Book', callback_data: 'wiz:new' }],
+  ];
+  if (hasDraft && session) {
+    keyboard.push([
+      {
+        text: `▶️ Resume "${session.draft.title?.slice(0, 22)}"`,
+        callback_data: 'wiz:resume',
+      },
+      { text: '🗑️ Discard Draft', callback_data: 'wiz:cancel' },
+    ]);
+  }
+  keyboard.push([
+    { text: '📦 Vault Catalog', callback_data: 'wiz:vault' },
+    { text: '❓ Quick Guide', callback_data: 'wiz:guide' },
+  ]);
+
+  const text =
+    `📚 <b>Liread Channel Studio</b>\n\n` +
+    `Publish clean book cards to <b>${escapeHtml(publishChannel)}</b>, archive files in your private Vault, and automate delivery via <b>@${escapeHtml(deliveryBot)}</b>.\n\n` +
+    (hasDraft && session?.draft?.title
+      ? `📝 <i>Saved draft:</i> <b>${escapeHtml(session.draft.title)}</b> (at step: <code>${escapeHtml(session.step)}</code>)\n\n`
+      : '') +
+    `Choose an action below or send <code>/new</code> to start a book post.`;
+
+  await sendText(token, chatId, text, { inline_keyboard: keyboard });
+}
+
+async function promptForStep(
+  token: string,
+  chatId: number | string,
+  step: WizardStep,
+  draft: BookDraft
+): Promise<BookDraft> {
+  const publishChannel = getPublishChannel();
+
+  if (step === 'title') {
+    await sendText(
+      token,
+      chatId,
+      `📖 <b>Step 1 of 7 — Book Title</b>\n\nSend the exact name of the book (e.g. <code>Atomic Habits</code>).`,
+      { inline_keyboard: [CANCEL_ROW] }
+    );
+    return draft;
+  }
+
+  if (step === 'author') {
+    await sendText(
+      token,
+      chatId,
+      `✍️ <b>Step 2 of 7 — Author</b>\n\nBook: <b>${escapeHtml(draft.title || '')}</b>\nWho wrote this book? (e.g. <code>James Clear</code>)`,
+      {
+        inline_keyboard: [
+          [{ text: '⏭️ Skip Author', callback_data: 'wiz:skip:author' }],
+          CANCEL_ROW,
+        ],
+      }
+    );
+    return draft;
+  }
+
+  if (step === 'description') {
+    await sendText(
+      token,
+      chatId,
+      `📝 <b>Step 3 of 7 — Short Description (&lt; 3 lines)</b>\n\n` +
+        `Send a crisp 1–2 line hook for readers in <b>${escapeHtml(publishChannel)}</b>.\n` +
+        `<i>Keep it under ${MAX_DESCRIPTION_CHARS} characters so the post stays clean and scannable on phones.</i>`,
+      { inline_keyboard: [CANCEL_ROW] }
+    );
+    return draft;
+  }
+
+  if (step === 'genre') {
+    const rows: Array<Array<{ text: string; callback_data: string }>> = [];
+    for (let i = 0; i < GENRE_PRESETS.length; i += 2) {
+      const pair = GENRE_PRESETS.slice(i, i + 2).map((g) => ({
+        text: g,
+        callback_data: `wiz:genre:${g}`,
+      }));
+      rows.push(pair);
+    }
+    rows.push([
+      { text: '⏭️ Skip Genre', callback_data: 'wiz:skip:genre' },
+      { text: '❌ Cancel', callback_data: 'wiz:cancel' },
+    ]);
+
+    await sendText(
+      token,
+      chatId,
+      `🏷️ <b>Step 4 of 7 — Genre / Category</b>\n\nTap a category below or type any custom genre (e.g. <code>Stoicism</code>).`,
+      { inline_keyboard: rows }
+    );
+    return draft;
+  }
+
+  if (step === 'rating') {
+    await sendText(
+      token,
+      chatId,
+      `⭐ <b>Step 5 of 7 — Rating</b>\n\nPick a rating or type a score between <code>0.1</code> and <code>5.0</code> (e.g. <code>4.8</code>).`,
+      {
+        inline_keyboard: [
+          RATING_PRESETS.slice(0, 3).map((r) => ({ text: `⭐ ${r}`, callback_data: `wiz:rating:${r}` })),
+          RATING_PRESETS.slice(3, 6).map((r) => ({ text: `⭐ ${r}`, callback_data: `wiz:rating:${r}` })),
+          [
+            { text: '⏭️ Skip Rating', callback_data: 'wiz:skip:rating' },
+            { text: '❌ Cancel', callback_data: 'wiz:cancel' },
+          ],
+        ],
+      }
+    );
+    return draft;
+  }
+
+  if (step === 'cover') {
+    await sendText(
+      token,
+      chatId,
+      `🖼️ <b>Step 6 of 7 — Book Cover Image</b>\n\n` +
+        `Send a <b>Photo</b> directly, paste an <code>https://...</code> image link, or let me look up a cover automatically.`,
+      {
+        inline_keyboard: [
+          [{ text: '🔍 Auto-Find Cover', callback_data: 'wiz:find_cover' }],
+          [
+            { text: '⏭️ Skip Cover', callback_data: 'wiz:skip:cover' },
+            { text: '❌ Cancel', callback_data: 'wiz:cancel' },
+          ],
+        ],
+      }
+    );
+    return draft;
+  }
+
+  if (step === 'file') {
+    await sendText(
+      token,
+      chatId,
+      `📎 <b>Step 7 of 7 — Upload Book File</b>\n\n` +
+        `Send the downloadable book file (<code>PDF</code>, <code>EPUB</code>, <code>MOBI</code>, etc.) as a document.\n` +
+        `<i>It will be backed up to your private Vault and delivered automatically by @${escapeHtml(getDeliveryBotUsername())}.</i>`,
+      { inline_keyboard: [CANCEL_ROW] }
+    );
+    return draft;
+  }
+
+  if (step === 'preview') {
+    return sendPreviewCard(token, chatId, draft);
+  }
+
+  return draft;
+}
+
+async function sendPreviewCard(
+  token: string,
+  chatId: number | string,
+  draft: BookDraft
+): Promise<BookDraft> {
+  const publishChannel = getPublishChannel();
+  const previewFooter =
+    `\n\n━━━━━━━━━━\n` +
+    `👀 <b>PREVIEW ONLY</b> — File: <code>${escapeHtml(draft.bookFileName || 'Book document')}</code>\n` +
+    `Target: <b>${escapeHtml(publishChannel)}</b>`;
+
+  const hasCover = Boolean(draft.coverPhotoFileId || draft.coverUrl);
+  const maxCaptionLen = hasCover ? 1024 : 4096;
+  const baseCaption = buildChannelCaption(draft, maxCaptionLen - previewFooter.length);
+  const fullPreviewText = `${baseCaption}${previewFooter}`;
+
+  const previewKeyboard = {
+    inline_keyboard: [
+      [{ text: `🚀 Publish to ${publishChannel}`, callback_data: 'wiz:publish' }],
+      [
+        { text: '✏️ Title', callback_data: 'wiz:edit:title' },
+        { text: '✏️ Author', callback_data: 'wiz:edit:author' },
+        { text: '✏️ Desc', callback_data: 'wiz:edit:description' },
+      ],
+      [
+        { text: '✏️ Genre', callback_data: 'wiz:edit:genre' },
+        { text: '✏️ Rating', callback_data: 'wiz:edit:rating' },
+        { text: '✏️ Cover', callback_data: 'wiz:edit:cover' },
+      ],
+      [
+        { text: '✏️ Replace File', callback_data: 'wiz:edit:file' },
+        { text: '🗑️ Discard', callback_data: 'wiz:cancel' },
+      ],
+    ],
+  };
+
+  let updatedDraft = { ...draft };
+
+  if (draft.coverPhotoFileId || draft.coverUrl) {
+    const photoRef = draft.coverPhotoFileId || draft.coverUrl;
+    const photoResp = await tgCall(token, 'sendPhoto', {
+      chat_id: chatId,
+      photo: photoRef,
+      caption: fullPreviewText,
+      parse_mode: 'HTML',
+      reply_markup: previewKeyboard,
+    });
+
+    if (photoResp.ok) {
+      const photos: TelegramPhotoSize[] | undefined = photoResp.result?.photo;
+      if (Array.isArray(photos) && photos.length > 0 && !draft.coverPhotoFileId) {
+        // Cache Telegram file_id from successful URL upload so publishing to channel is instant
+        updatedDraft.coverPhotoFileId = photos[photos.length - 1].file_id;
+      }
+      return updatedDraft;
+    }
+
+    // Cover URL failed Telegram fetch: notify clearly and fall back to text preview
+    await sendText(
+      token,
+      chatId,
+      `⚠️ Could not load that cover image URL (<code>${escapeHtml(
+        photoResp.description || 'Fetch failed'
+      )}</code>). Showing text-only preview below — tap <b>✏️ Cover</b> to upload a photo directly.`
+    );
+    updatedDraft.coverUrl = undefined;
+    updatedDraft.coverPhotoFileId = undefined;
+  }
+
+  await sendText(token, chatId, fullPreviewText, previewKeyboard, true);
+  return updatedDraft;
+}
+
+// ============================================================================
+// PUBLISH PIPELINE (VAULT -> SUPABASE -> @lireadofficial)
+// ============================================================================
+
+async function executePublish(
+  token: string,
+  chatId: number | string,
+  userId: string,
+  adminTag: string,
+  draft: BookDraft
+): Promise<void> {
+  const vaultChannelId = String(process.env.TELEGRAM_VAULT_CHANNEL_ID || '').trim();
+  const publishChannel = getPublishChannel();
+  const deliveryBot = getDeliveryBotUsername();
+
+  if (!draft.title || !draft.bookFileId) {
+    await saveSession(userId, 'file', { ...draft, editingSingleField: false });
+    await sendText(token, chatId, '⚠️ Missing book title or file. Please upload the book file.');
+    return;
+  }
+
+  if (!vaultChannelId) {
+    await saveSession(userId, 'preview', draft);
+    await sendText(
+      token,
+      chatId,
+      '❌ <b>TELEGRAM_VAULT_CHANNEL_ID is not configured on Vercel.</b>\nAdd it in Environment Variables, redeploy, and tap Publish again.'
+    );
+    return;
+  }
+
+  // Lock draft to prevent accidental duplicate taps
+  await saveSession(userId, 'publishing', draft);
+
+  // 1. Archive book document into private Vault Channel
+  const format = inferBookFormat(draft.bookFileName, draft.bookMimeType);
+  const sizeLabel = formatFileSize(draft.bookFileSize);
+  const vaultCaption =
+    `📦 LIREAD VAULT ARCHIVE\n` +
+    `📖 ${draft.title}` +
+    (draft.author ? `\n✍️ ${draft.author}` : '') +
+    `\n📄 ${format}${sizeLabel ? ` (${sizeLabel})` : ''}` +
+    `\n👤 Published by ${adminTag}`;
+
+  const vaultCandidates = formatVaultChatId(vaultChannelId);
+  let vaultMessageId: number | null = null;
+  let usedVaultChatId = vaultChannelId;
+  let lastVaultError = '';
+
+  for (const candidateId of vaultCandidates) {
+    const uploadResp = await tgCall(token, 'sendDocument', {
+      chat_id: candidateId,
+      document: draft.bookFileId,
+      caption: vaultCaption.slice(0, 1024),
+    });
+    if (uploadResp.ok && uploadResp.result?.message_id) {
+      vaultMessageId = Number(uploadResp.result.message_id);
+      usedVaultChatId = String(candidateId);
+      break;
+    }
+    lastVaultError = uploadResp.description || 'Unknown Vault upload error';
+  }
+
+  if (!vaultMessageId) {
+    await saveSession(userId, 'preview', draft);
+    await sendText(
+      token,
+      chatId,
+      `❌ <b>Could not upload file to Private Vault</b>\n` +
+        `Reason: <code>${escapeHtml(lastVaultError)}</code>\n\n` +
+        `Make sure this Assistant Bot is added as an <b>Administrator</b> in your Private Vault channel with permission to post messages.`
+    );
+    return;
+  }
+
+  // 2. Record book in Supabase catalog so @lireadbooksbot can search it by title too
+  const dbInsert = await insertVaultBookRecord({
+    draft,
+    vaultChannelId: usedVaultChatId,
+    vaultMessageId,
+    channelHandle: publishChannel,
+    adminUserId: userId,
+  });
+
+  // 3. Publish editorial card + Download CTA button to @lireadofficial
+  const ctaUrl = buildDownloadCtaUrl(deliveryBot, vaultMessageId);
+  const channelReplyMarkup = {
+    inline_keyboard: [[{ text: '📥 Download Book Free', url: ctaUrl }]],
+  };
+
+  let channelResp: TgResponse | null = null;
+  if (draft.coverPhotoFileId || draft.coverUrl) {
+    channelResp = await tgCall(token, 'sendPhoto', {
+      chat_id: publishChannel,
+      photo: draft.coverPhotoFileId || draft.coverUrl,
+      caption: buildChannelCaption(draft, 1024),
+      parse_mode: 'HTML',
+      reply_markup: channelReplyMarkup,
+    });
+  }
+
+  // If no cover or photo upload to channel failed cleanly, check if no cover vs error
+  if (!channelResp) {
+    channelResp = await tgCall(token, 'sendMessage', {
+      chat_id: publishChannel,
+      text: buildChannelCaption(draft, 4096),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: channelReplyMarkup,
+    });
+  }
+
+  if (!channelResp.ok || !channelResp.result?.message_id) {
+    await saveSession(userId, 'preview', draft);
+    await sendText(
+      token,
+      chatId,
+      `⚠️ Book was saved to Vault (<b>#${vaultMessageId}</b>), but posting to <b>${escapeHtml(
+        publishChannel
+      )}</b> failed:\n<code>${escapeHtml(channelResp.description || 'Channel post error')}</code>\n\n` +
+        `Make sure this Assistant Bot is an <b>Administrator</b> in <b>${escapeHtml(
+          publishChannel
+        )}</b> with <i>Post Messages</i> permission.`
+    );
+    return;
+  }
+
+  const channelPostMessageId = Number(channelResp.result.message_id);
+  if (dbInsert.ok && dbInsert.id) {
+    await patchVaultChannelPostId(dbInsert.id, channelPostMessageId);
+  }
+
+  await clearSession(userId);
+
+  const postUrl = formatChannelPostUrl(publishChannel, channelPostMessageId);
+  const dbWarning = dbInsert.ok
+    ? ''
+    : `\n⚠️ <i>Catalog sync note: ${escapeHtml(
+        dbInsert.error || 'Supabase table unavailable'
+      )}. The Download CTA button still works via Vault #${vaultMessageId}.</i>`;
+
+  const resultButtons: Array<Array<{ text: string; url?: string; callback_data?: string }>> = [];
+  if (postUrl) {
+    resultButtons.push([{ text: '📢 View Post in Channel', url: postUrl }]);
+  }
+  resultButtons.push([
+    { text: '📥 Test Download Bot', url: ctaUrl },
+    { text: '➕ Publish Another Book', callback_data: 'wiz:new' },
+  ]);
+
+  await sendText(
+    token,
+    chatId,
+    `✅ <b>Published Successfully!</b>\n\n` +
+      `📖 <b>${escapeHtml(draft.title)}</b>\n` +
+      `📦 Vault ID: <code>#${vaultMessageId}</code>\n` +
+      `📢 Channel Post: <b>${escapeHtml(publishChannel)}</b>\n` +
+      `🤖 Delivery Link: <code>${escapeHtml(ctaUrl)}</code>${dbWarning}`,
+    { inline_keyboard: resultButtons }
+  );
+}
+
+// ============================================================================
+// MAIN WEBHOOK HANDLERS
+// ============================================================================
+
+async function handleAuthorizedMessage(
+  token: string,
+  message: TelegramMessage
+): Promise<void> {
+  const userId = String(message.from?.id || message.chat.id);
+  const chatId = message.chat.id;
+  const adminTag = message.from?.username
+    ? `@${message.from.username}`
+    : `${message.from?.first_name || 'Admin'} (${userId})`;
+  const text = (message.text || '').trim();
+
+  const { session, dbError } = await getSession(userId);
+  if (dbError) {
+    await sendText(
+      token,
+      chatId,
+      `⚠️ <b>Database Setup Incomplete</b>\n\n` +
+        `Could not read <code>telegram_bot_sessions</code> in Supabase:\n` +
+        `<code>${escapeHtml(dbError)}</code>\n\n` +
+        `Run <code>supabase/create_telegram_vault_tables.sql</code> in Supabase SQL Editor and verify <code>SUPABASE_SERVICE_ROLE_KEY</code> on Vercel.`
+    );
+    return;
+  }
+
+  // Global commands available at any step
+  if (/^\/(start|menu)(?:@\w+)?$/i.test(text)) {
+    await sendHomeMenu(token, chatId, session);
+    return;
+  }
+
+  if (/^\/cancel(?:@\w+)?$/i.test(text)) {
+    await clearSession(userId);
+    await sendText(
+      token,
+      chatId,
+      '🗑️ Current book draft discarded.',
+      {
+        inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]],
+      }
+    );
+    return;
+  }
+
+  if (/^\/(new|publish)(?:@\w+)?$/i.test(text)) {
+    await saveSession(userId, 'title', {});
+    await promptForStep(token, chatId, 'title', {});
+    return;
+  }
+
+  if (/^\/vault(?:@\w+)?$/i.test(text)) {
+    await sendVaultCatalog(token, chatId);
+    return;
+  }
+
+  if (/^\/help(?:@\w+)?$/i.test(text)) {
+    await sendGuide(token, chatId);
+    return;
+  }
+
+  const currentStep: WizardStep = session?.step || 'idle';
+  let draft: BookDraft = { ...(session?.draft || {}) };
+
+  if (currentStep === 'idle') {
+    await sendHomeMenu(token, chatId, session);
+    return;
+  }
+
+  if (currentStep === 'publishing') {
+    await sendText(token, chatId, '⏳ Still finishing your previous publish... please wait a moment.');
+    return;
+  }
+
+  // Step 1: Book Title
+  if (currentStep === 'title') {
+    if (!text) {
+      await sendText(token, chatId, 'Please send the book title as text (e.g. <code>Atomic Habits</code>).');
+      return;
+    }
+    if (text.length > 140) {
+      await sendText(token, chatId, '⚠️ Please keep the title under 140 characters.');
+      return;
+    }
+
+    draft.title = text;
+    const existing = await findExistingVaultBookByTitle(text);
+    if (existing) {
+      await sendText(
+        token,
+        chatId,
+        `ℹ️ <b>Note:</b> "<i>${escapeHtml(existing.title)}</i>" is already in the Vault (<code>#${existing.vault_message_id}</code>). Continuing will create a new post & archive.`
+      );
+    }
+
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'author';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  // Step 2: Author
+  if (currentStep === 'author') {
+    if (!text) {
+      await sendText(token, chatId, 'Please type the author name, or tap <b>⏭️ Skip Author</b>.', {
+        inline_keyboard: [[{ text: '⏭️ Skip Author', callback_data: 'wiz:skip:author' }], CANCEL_ROW],
+      });
+      return;
+    }
+    draft.author = text.slice(0, 100);
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'description';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  // Step 3: Short Description (< 3 lines)
+  if (currentStep === 'description') {
+    if (!text) {
+      await sendText(token, chatId, 'Please send a short 1–2 line description as text.');
+      return;
+    }
+
+    const normalized = normalizeDescriptionInput(text);
+    if (!isDescriptionShortEnough(normalized)) {
+      const trimmedPreview = smartTruncateDescription(normalized, 180);
+      draft.pendingLongDescription = trimmedPreview;
+      await saveSession(userId, 'description', draft);
+
+      await sendText(
+        token,
+        chatId,
+        `📏 <b>Description is longer than 2 lines (${normalized.length} chars)</b>\n\n` +
+          `To keep posts in <b>${escapeHtml(getPublishChannel())}</b> crisp (&lt; 3 lines), here is a clean auto-trimmed version:\n\n` +
+          `<i>"${escapeHtml(trimmedPreview)}"</i>\n\n` +
+          `Tap <b>✂️ Use Trimmed Version</b> or send a shorter rewrite directly.`,
+        {
+          inline_keyboard: [
+            [{ text: '✂️ Use Trimmed Version', callback_data: 'wiz:trim_desc' }],
+            CANCEL_ROW,
+          ],
+        }
+      );
+      return;
+    }
+
+    draft.description = normalized;
+    draft.pendingLongDescription = undefined;
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'genre';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  // Step 4: Genre (allows custom typed text too)
+  if (currentStep === 'genre') {
+    if (!text) {
+      await sendText(token, chatId, 'Please type a genre name or tap one of the genre buttons above.');
+      return;
+    }
+    draft.genre = text.slice(0, 40);
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'rating';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  // Step 5: Rating (allows custom typed number too)
+  if (currentStep === 'rating') {
+    const parsed = text ? parseRatingInput(text) : null;
+    if (!parsed) {
+      await sendText(
+        token,
+        chatId,
+        '⚠️ Please send a rating between <code>0.1</code> and <code>5.0</code> (e.g. <code>4.8</code>), or tap one of the preset buttons.'
+      );
+      return;
+    }
+    draft.rating = parsed;
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'cover';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  // Step 6: Cover Photo
+  if (currentStep === 'cover') {
+    if (message.photo && message.photo.length > 0) {
+      draft.coverPhotoFileId = message.photo[message.photo.length - 1].file_id;
+      draft.coverUrl = undefined;
+      draft.coverSourceLabel = 'Uploaded Photo';
+    } else if (/^https:\/\/\S+$/i.test(text)) {
+      draft.coverUrl = text;
+      draft.coverPhotoFileId = undefined;
+      draft.coverSourceLabel = 'Image URL';
+    } else if (message.document && /^image\//i.test(message.document.mime_type || '')) {
+      await sendText(
+        token,
+        chatId,
+        `🖼️ Please send the cover as a regular <b>Photo</b> (uncheck "Send without compression"), or tap <b>🔍 Auto-Find Cover</b>.`,
+        {
+          inline_keyboard: [
+            [{ text: '🔍 Auto-Find Cover', callback_data: 'wiz:find_cover' }],
+            [{ text: '⏭️ Skip Cover', callback_data: 'wiz:skip:cover' }],
+          ],
+        }
+      );
+      return;
+    } else {
+      await sendText(
+        token,
+        chatId,
+        'Please send a <b>Photo</b>, paste an <code>https://</code> image link, or use the buttons below.',
+        {
+          inline_keyboard: [
+            [{ text: '🔍 Auto-Find Cover', callback_data: 'wiz:find_cover' }],
+            [{ text: '⏭️ Skip Cover', callback_data: 'wiz:skip:cover' }, ...CANCEL_ROW],
+          ],
+        }
+      );
+      return;
+    }
+
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'file';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  // Step 7: Book Document Upload
+  if (currentStep === 'file') {
+    if (!message.document || !message.document.file_id) {
+      await sendText(
+        token,
+        chatId,
+        '📎 Please attach the downloadable book file as a <b>Document</b> (PDF, EPUB, MOBI, etc.).'
+      );
+      return;
+    }
+
+    draft.bookFileId = message.document.file_id;
+    draft.bookFileName = message.document.file_name || `${draft.title || 'book'}.pdf`;
+    draft.bookMimeType = message.document.mime_type || '';
+    draft.bookFileSize = message.document.file_size;
+    draft.editingSingleField = false;
+
+    const finalDraft = await promptForStep(token, chatId, 'preview', draft);
+    await saveSession(userId, 'preview', finalDraft);
+    return;
+  }
+
+  // On Preview step, remind admin to use preview buttons or type /cancel
+  if (currentStep === 'preview') {
+    await sendText(
+      token,
+      chatId,
+      `Your post preview is ready above — tap <b>🚀 Publish to ${escapeHtml(
+        getPublishChannel()
+      )}</b> or choose any <b>✏️ Edit</b> button.\n<i>Need a clean slate? Send /cancel.</i>`
+    );
+    void adminTag;
+  }
+}
+
+async function handleAuthorizedCallback(
+  token: string,
+  cb: TelegramCallbackQuery
+): Promise<void> {
+  const userId = String(cb.from.id);
+  const chatId = cb.message?.chat.id || cb.from.id;
+  const adminTag = cb.from.username
+    ? `@${cb.from.username}`
+    : `${cb.from.first_name || 'Admin'} (${userId})`;
+  const data = cb.data || '';
+
+  const { session, dbError } = await getSession(userId);
+  if (dbError) {
+    await answerCallback(token, cb.id, 'Database setup error. Run SQL schema first.', true);
+    return;
+  }
+
+  if (data === 'wiz:new') {
+    await answerCallback(token, cb.id);
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    await saveSession(userId, 'title', {});
+    await promptForStep(token, chatId, 'title', {});
+    return;
+  }
+
+  if (data === 'wiz:resume') {
+    await answerCallback(token, cb.id);
+    const step = session?.step && session.step !== 'idle' ? session.step : 'title';
+    const draft = session?.draft || {};
+    const finalDraft = await promptForStep(token, chatId, step, draft);
+    await saveSession(userId, step, finalDraft);
+    return;
+  }
+
+  if (data === 'wiz:cancel') {
+    await answerCallback(token, cb.id, 'Draft discarded.');
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    await clearSession(userId);
+    await sendText(token, chatId, '🗑️ Draft discarded. Ready whenever you want to publish a new book.', {
+      inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]],
+    });
+    return;
+  }
+
+  if (data === 'wiz:vault') {
+    await answerCallback(token, cb.id);
+    await sendVaultCatalog(token, chatId);
+    return;
+  }
+
+  if (data === 'wiz:guide') {
+    await answerCallback(token, cb.id);
+    await sendGuide(token, chatId);
+    return;
+  }
+
+  let draft: BookDraft = { ...(session?.draft || {}) };
+
+  if (data === 'wiz:trim_desc') {
+    if (!draft.pendingLongDescription) {
+      await answerCallback(token, cb.id, 'No pending description found — please send text again.', true);
+      return;
+    }
+    await answerCallback(token, cb.id, 'Trimmed cleanly!');
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    draft.description = draft.pendingLongDescription;
+    draft.pendingLongDescription = undefined;
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'genre';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  if (data.startsWith('wiz:genre:')) {
+    const genre = data.slice('wiz:genre:'.length);
+    await answerCallback(token, cb.id, `Genre: ${genre}`);
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    draft.genre = genre;
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'rating';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  if (data.startsWith('wiz:rating:')) {
+    const score = data.slice('wiz:rating:'.length);
+    await answerCallback(token, cb.id, `Rating: ${score}/5`);
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    draft.rating = `${score}/5`;
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'cover';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  if (data === 'wiz:find_cover') {
+    await answerCallback(token, cb.id, 'Searching Open Library covers...');
+    const foundUrl = await findOpenLibraryCover(draft.title || '', draft.author);
+    if (!foundUrl) {
+      await sendText(
+        token,
+        chatId,
+        '🔍 No high-resolution cover found on Open Library for that title. Please upload a photo directly or tap <b>⏭️ Skip Cover</b>.',
+        {
+          inline_keyboard: [[{ text: '⏭️ Skip Cover', callback_data: 'wiz:skip:cover' }], CANCEL_ROW],
+        }
+      );
+      return;
+    }
+
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    draft.coverUrl = foundUrl;
+    draft.coverPhotoFileId = undefined;
+    draft.coverSourceLabel = 'Open Library Cover';
+
+    await sendText(token, chatId, '✅ Found a matching book cover on Open Library!');
+    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'file';
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  if (data.startsWith('wiz:skip:')) {
+    const field = data.slice('wiz:skip:'.length);
+    await answerCallback(token, cb.id, `Skipped ${field}`);
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+
+    let nextStep: WizardStep = 'preview';
+    if (field === 'author') {
+      draft.author = undefined;
+      nextStep = draft.editingSingleField ? 'preview' : 'description';
+    } else if (field === 'genre') {
+      draft.genre = undefined;
+      nextStep = draft.editingSingleField ? 'preview' : 'rating';
+    } else if (field === 'rating') {
+      draft.rating = undefined;
+      nextStep = draft.editingSingleField ? 'preview' : 'cover';
+    } else if (field === 'cover') {
+      draft.coverPhotoFileId = undefined;
+      draft.coverUrl = undefined;
+      nextStep = draft.editingSingleField ? 'preview' : 'file';
+    }
+
+    draft.editingSingleField = false;
+    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
+    await saveSession(userId, nextStep, finalDraft);
+    return;
+  }
+
+  if (data.startsWith('wiz:edit:')) {
+    const targetStep = data.slice('wiz:edit:'.length) as WizardStep;
+    const editableSteps: WizardStep[] = [
+      'title',
+      'author',
+      'description',
+      'genre',
+      'rating',
+      'cover',
+      'file',
+    ];
+    if (!editableSteps.includes(targetStep)) {
+      await answerCallback(token, cb.id);
+      return;
+    }
+
+    await answerCallback(token, cb.id);
+    draft.editingSingleField = true;
+    await saveSession(userId, targetStep, draft);
+    await promptForStep(token, chatId, targetStep, draft);
+    return;
+  }
+
+  if (data === 'wiz:publish') {
+    if (session?.step === 'publishing') {
+      await answerCallback(token, cb.id, 'Already publishing — please wait!', true);
+      return;
+    }
+    await answerCallback(token, cb.id, 'Uploading to Vault & publishing to channel...');
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    await executePublish(token, chatId, userId, adminTag, draft);
+    return;
+  }
+
+  await answerCallback(token, cb.id);
+}
+
+async function sendVaultCatalog(token: string, chatId: number | string): Promise<void> {
+  const deliveryBot = getDeliveryBotUsername();
+  const { ok, books, error } = await listRecentVaultBooks(10);
+
+  if (!ok) {
+    await sendText(
+      token,
+      chatId,
+      `⚠️ Could not load Vault catalog: <code>${escapeHtml(error || 'Supabase unavailable')}</code>`
+    );
+    return;
+  }
+
+  if (books.length === 0) {
+    await sendText(
+      token,
+      chatId,
+      `📦 <b>Vault Catalog is empty</b>\n\nUse <code>/new</code> to upload your first book to Vault &amp; ${escapeHtml(getPublishChannel())}.`,
+      { inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]] }
+    );
+    return;
+  }
+
+  const lines = books.map((b, i) => {
+    const cta = buildDownloadCtaUrl(deliveryBot, b.vault_message_id);
+    const authorPart = b.author ? ` — <i>${escapeHtml(b.author)}</i>` : '';
+    const formatPart = b.format ? ` [${escapeHtml(b.format)}]` : '';
+    return `${i + 1}. <b>${escapeHtml(b.title)}</b>${authorPart}${formatPart}\n   📦 Vault <code>#${b.vault_message_id}</code> · <a href="${cta}">Download Link</a>`;
+  });
+
+  await sendText(
+    token,
+    chatId,
+    `📦 <b>Latest Vault Books (${books.length})</b>\n\n${lines.join('\n\n')}`,
+    { inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]] },
+    true
+  );
+}
+
+async function sendGuide(token: string, chatId: number | string): Promise<void> {
+  const publishChannel = getPublishChannel();
+  const deliveryBot = getDeliveryBotUsername();
+
+  await sendText(
+    token,
+    chatId,
+    `ℹ️ <b>Liread Studio Quick Guide</b>\n\n` +
+      `<b>1. How publishing works:</b>\n` +
+      `Send <code>/new</code> and answer each short prompt (Title, Author, &lt;3 line Hook, Genre, Rating, Cover, Book File).\n\n` +
+      `<b>2. Live Preview &amp; Editing:</b>\n` +
+      `Before anything goes public, you get an exact preview where you can tweak any single field without restarting.\n\n` +
+      `<b>3. Automatic Vault Sync:</b>\n` +
+      `When you tap <b>🚀 Publish</b>, your book file is archived to your private Vault channel, indexed in Supabase, and posted to <b>${escapeHtml(
+        publishChannel
+      )}</b> with a direct button to <b>@${escapeHtml(deliveryBot)}</b>.`,
+    { inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]] }
+  );
+}
+
+// ============================================================================
+// SERVERLESS HTTP HANDLER (GET DIAGNOSTICS & POST WEBHOOK)
+// ============================================================================
+
+export default async function handler(req: any, res?: any) {
+  const respondJson = (data: any, status = 200) => {
+    if (res && typeof res.status === 'function') {
+      return res.status(status).json(data);
+    }
+    return new Response(JSON.stringify(data, null, 2), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  if (req.method === 'GET') {
+    const rawUrl = req.url || '';
+    const origin = resolveWebhookOrigin(req);
+    const parsedUrl = new URL(rawUrl, origin);
+    const isSetupRequested =
+      parsedUrl.searchParams.get('setup') === '1' ||
+      parsedUrl.searchParams.get('set_webhook') === '1';
+
+    const botToken = (process.env.TELEGRAM_ASSISTANT_BOT_TOKEN || '').trim();
+    const vaultChannelId = (process.env.TELEGRAM_VAULT_CHANNEL_ID || '').trim();
+    const publishChannel = getPublishChannel();
+    const deliveryBot = getDeliveryBotUsername();
+    const adminIds = parseAdminIds();
+    const { url: supabaseUrl, serviceKey } = getSupabaseConfig();
+
+    if (isSetupRequested) {
+      if (!botToken) {
+        return respondJson(
+          {
+            ok: false,
+            error: 'TELEGRAM_ASSISTANT_BOT_TOKEN is not set on Vercel.',
+            hint: 'Create a second bot via @BotFather, add TELEGRAM_ASSISTANT_BOT_TOKEN in Vercel Environment Variables, and redeploy.',
+          },
+          400
+        );
+      }
+
+      const webhookUrl = `${origin}/api/telegram-assistant`;
+      const webhookSecret =
+        process.env.TELEGRAM_ASSISTANT_WEBHOOK_SECRET || process.env.TELEGRAM_WEBHOOK_SECRET;
+
+      const setWebhookUrl = new URL(`https://api.telegram.org/bot${botToken}/setWebhook`);
+      setWebhookUrl.searchParams.set('url', webhookUrl);
+      setWebhookUrl.searchParams.set('allowed_updates', JSON.stringify(['message', 'callback_query']));
+      if (webhookSecret) {
+        setWebhookUrl.searchParams.set('secret_token', webhookSecret);
+      }
+
+      const tgRes = await fetch(setWebhookUrl.toString());
+      const tgData = await tgRes.json().catch(() => null);
+
+      await tgCall(botToken, 'setMyCommands', {
+        commands: [
+          { command: 'start', description: 'Open Liread Channel Studio menu' },
+          { command: 'new', description: 'Publish a new book to channel & Vault' },
+          { command: 'vault', description: 'View recent books stored in Vault' },
+          { command: 'cancel', description: 'Discard the current book draft' },
+          { command: 'help', description: 'Show quick formatting & workflow guide' },
+        ],
+      });
+
+      const meResp = await tgCall(botToken, 'getMe', {});
+      const botId = meResp.result?.id;
+
+      // Probe Vault channel permissions
+      let vaultReady = false;
+      let vaultNote = vaultChannelId ? 'Unable to verify Vault channel.' : 'TELEGRAM_VAULT_CHANNEL_ID is missing.';
+      if (vaultChannelId && botId) {
+        for (const chId of formatVaultChatId(vaultChannelId)) {
+          const member = await tgCall(botToken, 'getChatMember', {
+            chat_id: chId,
+            user_id: botId,
+          });
+          if (member.ok && member.result) {
+            const st = member.result.status;
+            vaultReady = st === 'administrator' || st === 'creator';
+            vaultNote = vaultReady
+              ? `Ready (${st} in Vault)`
+              : `Bot status in Vault is '${st}'. Promote it to Administrator with Post Messages right.`;
+            break;
+          }
+          vaultNote = member.description || vaultNote;
+        }
+      }
+
+      // Probe Publish channel permissions
+      let channelReady = false;
+      let channelNote = `Unable to verify ${publishChannel}.`;
+      if (botId) {
+        const member = await tgCall(botToken, 'getChatMember', {
+          chat_id: publishChannel,
+          user_id: botId,
+        });
+        if (member.ok && member.result) {
+          const st = member.result.status;
+          const canPost = st === 'creator' || Boolean(member.result.can_post_messages);
+          channelReady = (st === 'administrator' || st === 'creator') && canPost;
+          channelNote = channelReady
+            ? `Ready (${st} with Post Messages in ${publishChannel})`
+            : `Bot status in ${publishChannel} is '${st}'. Ensure it is Administrator with Post Messages enabled.`;
+        } else {
+          channelNote = member.description || channelNote;
+        }
+      }
+
+      // Probe Supabase tables
+      const dbProbe = await supabaseRequest('telegram_bot_sessions?select=id&limit=1');
+      const vaultTableProbe = await supabaseRequest('telegram_vault_books?select=id&limit=1');
+      const supabaseReady = Boolean(dbProbe.ok && vaultTableProbe.ok);
+
+      return respondJson({
+        ok: Boolean(tgData?.ok || tgData?.error_code === 429),
+        webhook_url: webhookUrl,
+        assistant_bot: meResp.result?.username ? `@${meResp.result.username}` : null,
+        delivery_bot: `@${deliveryBot}`,
+        publish_channel: publishChannel,
+        checks: {
+          webhook_registered: Boolean(tgData?.ok || tgData?.error_code === 429),
+          admin_ids_configured: adminIds.size > 0,
+          admin_count: adminIds.size,
+          vault_channel_ready: vaultReady,
+          vault_note: vaultNote,
+          publish_channel_ready: channelReady,
+          publish_channel_note: channelNote,
+          supabase_ready: supabaseReady,
+          supabase_note: supabaseReady
+            ? 'telegram_bot_sessions and telegram_vault_books are reachable.'
+            : dbProbe.error || vaultTableProbe.error || `Configured URL=${Boolean(supabaseUrl)} ServiceKey=${Boolean(serviceKey)}`,
+        },
+        telegram_response: tgData,
+      });
+    }
+
+    return respondJson({
+      status: 'active',
+      service: 'Liread Assistant Publisher Bot',
+      assistant_bot_token_configured: Boolean(botToken),
+      admin_count: adminIds.size,
+      publish_channel: publishChannel,
+      delivery_bot: `@${deliveryBot}`,
+      vault_configured: Boolean(vaultChannelId),
+      supabase_configured: Boolean(supabaseUrl && serviceKey),
+      setup_instruction: `Visit ${origin}/api/telegram-assistant?setup=1 to register webhook and verify permissions.`,
+    });
+  }
+
+  if (req.method !== 'POST') {
+    return respondJson({ error: 'Method Not Allowed' }, 405);
+  }
+
+  const botToken = (process.env.TELEGRAM_ASSISTANT_BOT_TOKEN || '').trim();
+  if (!botToken) {
+    console.error('[telegram-assistant] Missing TELEGRAM_ASSISTANT_BOT_TOKEN');
+    return respondJson({ ok: true });
+  }
+
+  const webhookSecret =
+    process.env.TELEGRAM_ASSISTANT_WEBHOOK_SECRET || process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (webhookSecret) {
+    const incomingSecret = req.headers?.['x-telegram-bot-api-secret-token'];
+    if (incomingSecret !== webhookSecret) {
+      return respondJson({ error: 'Unauthorized' }, 401);
+    }
+  }
+
+  const update: TelegramUpdate =
+    typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+
+  const adminIds = parseAdminIds();
+
+  // Route callback queries
+  if (update.callback_query) {
+    const cb = update.callback_query;
+    const chatType = cb.message?.chat?.type || 'private';
+    if (chatType !== 'private') {
+      return respondJson({ ok: true });
+    }
+    const senderId = String(cb.from.id);
+    if (!adminIds.has(senderId)) {
+      await answerCallback(
+        botToken,
+        cb.id,
+        '🔒 Private Assistant Bot: Only authorized Liread admins can use this studio.',
+        true
+      );
+      return respondJson({ ok: true });
+    }
+    await handleAuthorizedCallback(botToken, cb);
+    return respondJson({ ok: true });
+  }
+
+  const message = update.message;
+  if (!message) {
+    return respondJson({ ok: true });
+  }
+
+  // Only operate inside private 1-on-1 DM chats with admins
+  if (message.chat.type && message.chat.type !== 'private') {
+    return respondJson({ ok: true });
+  }
+
+  const senderId = String(message.from?.id || message.chat.id);
+  if (!adminIds.has(senderId)) {
+    const deliveryBot = getDeliveryBotUsername();
+    const publishChannel = getPublishChannel();
+    const setupHint =
+      adminIds.size === 0
+        ? `\n\n<i>Admin setup note: Add ID <code>${escapeHtml(
+            senderId
+          )}</code> to <code>TELEGRAM_ADMIN_IDS</code> on Vercel to unlock studio access.</i>`
+        : '';
+
+    await sendText(
+      botToken,
+      message.chat.id,
+      `🔒 <b>Private Publishing Studio</b>\n\n` +
+        `This assistant bot is strictly for Liread channel admins.\n\n` +
+        `📚 Looking to download books? Open <b>@${escapeHtml(deliveryBot)}</b> or browse <b>${escapeHtml(
+          publishChannel
+        )}</b>.\n\n` +
+        `Your Telegram ID: <code>${escapeHtml(senderId)}</code>${setupHint}`
+    );
+    return respondJson({ ok: true });
+  }
+
+  await handleAuthorizedMessage(botToken, message);
+  return respondJson({ ok: true });
+}

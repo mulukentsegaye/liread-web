@@ -11,9 +11,9 @@
  * CASE B: User requests a book (either via website deep-link "/start req_..." or by typing a book title):
  *         Replies immediately to the user and notifies Admin with the UID for one-tap fulfillment.
  * 
- * CASE C: User clicks "/start <numericMessageId>" (from instant vault downloads):
- *         Copies the document from the Vault channel directly to the user.
- *         If not found, gracefully notifies Admin as a request so the reader is never left waiting!
+ * CASE C: User clicks "/start book_<id>" (from @lireadofficial CTA) or "/start <numericMessageId>":
+ *         Verifies channel join, looks up metadata in Vault/Supabase, and copies the document
+ *         directly to the user cleanly without exposing Vault archive headers.
  * 
  * UTILITY: GET /api/telegram?setup=1 automatically calls Telegram's setWebhook API
  *          using the configured TELEGRAM_BOT_TOKEN environment variable.
@@ -72,7 +72,20 @@ interface TelegramUpdate {
   callback_query?: TelegramCallbackQuery;
 }
 
-const REQUIRED_CHANNEL_HANDLE = (process.env.TELEGRAM_REQUIRED_CHANNEL || '@LireadOfficial').trim();
+interface VaultBookRow {
+  id: string;
+  title: string;
+  author?: string | null;
+  format?: string | null;
+  vault_channel_id?: string | null;
+  vault_message_id: number;
+}
+
+const REQUIRED_CHANNEL_HANDLE = (
+  process.env.TELEGRAM_REQUIRED_CHANNEL ||
+  process.env.TELEGRAM_PUBLISH_CHANNEL ||
+  '@lireadofficial'
+).trim();
 const REQUIRED_CHANNEL_URL = `https://t.me/${REQUIRED_CHANNEL_HANDLE.replace(/^@/, '')}`;
 
 // ============================================================================
@@ -137,8 +150,12 @@ export const BOT_TEXTS = {
       );
     }
     if (kind === 'vault') {
+      const bookLine = bookTitle
+        ? `📖 Requested book:\n➡️ <b>${escapeHtml(bookTitle)}</b>\n\n`
+        : '';
       return (
         `📢 <b>Join Our Official Channel First</b>\n\n` +
+        `${bookLine}` +
         `To download books via LiRead Bot, please join ${escapeHtml(REQUIRED_CHANNEL_HANDLE)} first, then tap <b>Verify &amp; Download</b> below.`
       );
     }
@@ -159,6 +176,7 @@ function escapeHtml(str: string): string {
 // Helper to format channel ID for Telegram Bot API (-100 prefix for supergroups/channels)
 function formatVaultChatId(rawId: string | number): (string | number)[] {
   const str = String(rawId).trim();
+  if (!str) return [];
   if (str.startsWith('@') || str.startsWith('-100')) {
     return [str];
   }
@@ -167,6 +185,171 @@ function formatVaultChatId(rawId: string | number): (string | number)[] {
   }
   // Try with -100 prefix first, then raw number as fallback
   return [`-100${str}`, Number(str) || str];
+}
+
+function parseAdminIds(): string[] {
+  const combined = [
+    process.env.TELEGRAM_ADMIN_CHAT_ID || '',
+    process.env.TELEGRAM_ADMIN_IDS || '',
+  ].join(',');
+  return Array.from(
+    new Set(
+      combined
+        .split(/[\s,;]+/)
+        .map((id) => id.trim())
+        .filter((id) => /^-?\d+$/.test(id))
+    )
+  );
+}
+
+function resolveWebhookOrigin(req: any): string {
+  const forwardedHost = String(req?.headers?.['x-forwarded-host'] || '').split(',')[0].trim();
+  const host = String(req?.headers?.host || '').trim();
+  const prodHost = String(process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  const candidate = forwardedHost || host || prodHost || 'liread.vercel.app';
+  const cleanHost = candidate.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  return `https://${cleanHost}`;
+}
+
+function getSupabaseConfig(): { url: string; serviceKey: string } {
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  return { url, serviceKey };
+}
+
+function stripFormatSuffix(title: string): string {
+  return title.replace(/\s*\((?:pdf|epub|mobi|azw3)\)\s*$/i, '').trim();
+}
+
+function extractFormatPreference(title: string): string | null {
+  const match = title.match(/\((pdf|epub|mobi|azw3)\)\s*$/i);
+  return match ? match[1].toUpperCase() : null;
+}
+
+function normalizeBookTitle(title: string): string {
+  return stripFormatSuffix(title)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function inferBookFormat(fileName?: string, mimeType?: string): string {
+  const extMatch = (fileName || '').match(/\.([a-z0-9]{2,6})$/i);
+  if (extMatch) return extMatch[1].toUpperCase();
+  const mime = (mimeType || '').toLowerCase();
+  if (mime.includes('pdf')) return 'PDF';
+  if (mime.includes('epub')) return 'EPUB';
+  if (mime.includes('mobipocket')) return 'MOBI';
+  return 'FILE';
+}
+
+async function supabaseRest<T = any>(
+  path: string,
+  options: { method?: 'GET' | 'POST'; body?: any; prefer?: string } = {}
+): Promise<{ ok: boolean; data: T | null; error?: string }> {
+  const { url, serviceKey } = getSupabaseConfig();
+  if (!url || !serviceKey) {
+    return { ok: false, data: null, error: 'Supabase service credentials not configured' };
+  }
+  try {
+    const res = await fetch(`${url}/rest/v1/${path}`, {
+      method: options.method || 'GET',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
+        ...(options.prefer ? { Prefer: options.prefer } : {}),
+      },
+      ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    });
+    const text = await res.text();
+    const parsed = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      return { ok: false, data: null, error: parsed?.message || `HTTP ${res.status}` };
+    }
+    return { ok: true, data: parsed as T };
+  } catch (err) {
+    return { ok: false, data: null, error: String(err) };
+  }
+}
+
+async function lookupVaultBookByMessageId(vaultMessageId: number): Promise<VaultBookRow | null> {
+  const res = await supabaseRest<VaultBookRow[]>(
+    `telegram_vault_books?vault_message_id=eq.${vaultMessageId}&select=id,title,author,format,vault_channel_id,vault_message_id&limit=1`
+  );
+  if (!res.ok || !Array.isArray(res.data) || res.data.length === 0) return null;
+  return res.data[0];
+}
+
+async function lookupVaultBookByTitle(rawTitle: string): Promise<VaultBookRow | null> {
+  const normalized = normalizeBookTitle(rawTitle);
+  if (!normalized || normalized.length < 2) return null;
+  const preferredFormat = extractFormatPreference(rawTitle);
+
+  // 1. Exact normalized title match first
+  const exactRes = await supabaseRest<VaultBookRow[]>(
+    `telegram_vault_books?title_normalized=eq.${encodeURIComponent(
+      normalized
+    )}&select=id,title,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=5`
+  );
+  if (exactRes.ok && Array.isArray(exactRes.data) && exactRes.data.length > 0) {
+    if (preferredFormat) {
+      const formatMatch = exactRes.data.find(
+        (b) => (b.format || '').toUpperCase() === preferredFormat
+      );
+      if (formatMatch) return formatMatch;
+    }
+    return exactRes.data[0];
+  }
+
+  // 2. Clean substring match for queries with >= 4 chars (e.g. "Atomic Habits" matching "Atomic Habits James Clear")
+  if (normalized.length < 4) return null;
+  const pattern = `*${normalized.replace(/\s+/g, '*')}*`;
+  const fuzzyRes = await supabaseRest<VaultBookRow[]>(
+    `telegram_vault_books?title_normalized=ilike.${encodeURIComponent(
+      pattern
+    )}&select=id,title,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=5`
+  );
+  if (!fuzzyRes.ok || !Array.isArray(fuzzyRes.data) || fuzzyRes.data.length === 0) return null;
+
+  if (preferredFormat) {
+    const formatMatch = fuzzyRes.data.find(
+      (b) => (b.format || '').toUpperCase() === preferredFormat
+    );
+    if (formatMatch) return formatMatch;
+  }
+  return fuzzyRes.data[0];
+}
+
+async function saveVaultBookFromBot(params: {
+  title: string;
+  format: string;
+  fileName?: string;
+  fileSize?: number;
+  vaultChannelId: string | number;
+  vaultMessageId: number;
+  adminId: string | number;
+}): Promise<void> {
+  const normalized = normalizeBookTitle(params.title);
+  if (!normalized) return;
+  await supabaseRest('telegram_vault_books', {
+    method: 'POST',
+    prefer: 'return=minimal',
+    body: {
+      title: stripFormatSuffix(params.title),
+      title_normalized: normalized,
+      format: params.format,
+      file_name: params.fileName || null,
+      file_size: params.fileSize || null,
+      vault_channel_id: String(params.vaultChannelId),
+      vault_message_id: params.vaultMessageId,
+      channel_handle: REQUIRED_CHANNEL_HANDLE,
+      created_by_admin_id: String(params.adminId),
+    },
+  });
 }
 
 async function sendTelegramMessage(
@@ -332,12 +515,15 @@ async function sendChannelJoinPrompt(
   chatId: number | string,
   pendingContext:
     | { kind: 'req'; bookTitle: string }
-    | { kind: 'vault'; messageId: number }
+    | { kind: 'vault'; messageId: number; bookTitle?: string }
     | { kind: 'welcome' }
 ): Promise<boolean> {
   const text = BOT_TEXTS.joinChannelPrompt({
     kind: pendingContext.kind,
-    bookTitle: pendingContext.kind === 'req' ? pendingContext.bookTitle : undefined,
+    bookTitle:
+      pendingContext.kind === 'req' || pendingContext.kind === 'vault'
+        ? pendingContext.bookTitle
+        : undefined,
   });
 
   const verifyLabel =
@@ -362,9 +548,19 @@ async function sendChannelJoinPrompt(
   });
 }
 
+async function notifyAdmins(
+  botToken: string,
+  adminIds: string[],
+  messageText: string
+): Promise<void> {
+  for (const id of adminIds) {
+    await sendTelegramMessage(botToken, id, messageText);
+  }
+}
+
 async function submitBookRequestToLibrarian({
   botToken,
-  adminChatId,
+  adminIds,
   chatId,
   bookTitle,
   firstName,
@@ -373,7 +569,7 @@ async function submitBookRequestToLibrarian({
   channelCheckNote,
 }: {
   botToken: string;
-  adminChatId: string;
+  adminIds: string[];
   chatId: number | string;
   bookTitle: string;
   firstName: string;
@@ -402,52 +598,74 @@ async function submitBookRequestToLibrarian({
   if (channelCheckNote) {
     adminNotice += `\n\n${channelCheckNote}`;
   }
-  await sendTelegramMessage(botToken, adminChatId, adminNotice);
+  await notifyAdmins(botToken, adminIds, adminNotice);
 }
 
 async function deliverVaultMessageOrFallback({
   botToken,
   vaultChannelId,
-  adminChatId,
+  preferredVaultChannelId,
+  adminIds,
   chatId,
   messageId,
+  bookTitle,
   firstName,
   username,
   editMessageId,
 }: {
   botToken: string;
   vaultChannelId: string;
-  adminChatId: string;
+  preferredVaultChannelId?: string | null;
+  adminIds: string[];
   chatId: number | string;
   messageId: number;
+  bookTitle?: string;
   firstName: string;
   username: string;
   editMessageId?: number;
 }): Promise<void> {
-  let copied = false;
+  let copiedOk = false;
 
-  if (vaultChannelId) {
-    const candidates = formatVaultChatId(vaultChannelId);
-    for (const chId of candidates) {
-      copied = await copyTelegramMessage(botToken, chatId, chId, messageId);
-      if (copied) break;
+  const candidateChannels = Array.from(
+    new Set([
+      ...(preferredVaultChannelId ? formatVaultChatId(preferredVaultChannelId) : []),
+      ...formatVaultChatId(vaultChannelId),
+    ].map(String))
+  );
+
+  const deliveryCaption = bookTitle
+    ? BOT_TEXTS.userDeliveryCaption(bookTitle)
+    : `🎉 Your book from LiRead is ready. Enjoy reading!\n\n🌐 https://liread.vercel.app/\n📢 ${REQUIRED_CHANNEL_HANDLE}`;
+
+  for (const chId of candidateChannels) {
+    const res = await copyTelegramMessage(botToken, chatId, chId, messageId, deliveryCaption);
+    if (res.ok) {
+      copiedOk = true;
+      break;
     }
   }
 
-  if (copied) {
+  if (copiedOk) {
     if (editMessageId) {
-      await editTelegramMessage(botToken, chatId, editMessageId, '✅ Verified! Sending your book file now.', undefined, {
-        inline_keyboard: [],
-      });
+      await editTelegramMessage(
+        botToken,
+        chatId,
+        editMessageId,
+        bookTitle
+          ? `✅ Verified! Sending "${bookTitle}" now.`
+          : '✅ Verified! Sending your book file now.',
+        undefined,
+        { inline_keyboard: [] }
+      );
     }
     return;
   }
 
   await submitBookRequestToLibrarian({
     botToken,
-    adminChatId,
+    adminIds,
     chatId,
-    bookTitle: `Catalog ID #${messageId}`,
+    bookTitle: bookTitle || `Catalog ID #${messageId}`,
     firstName,
     username,
     editMessageId,
@@ -459,7 +677,7 @@ async function sendTelegramDocument(
   chatId: number | string,
   documentFileId: string,
   caption?: string
-): Promise<boolean> {
+): Promise<{ ok: boolean; messageId?: number }> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
       method: 'POST',
@@ -467,16 +685,18 @@ async function sendTelegramDocument(
       body: JSON.stringify({
         chat_id: chatId,
         document: documentFileId,
-        ...(caption ? { caption } : {}),
+        ...(caption ? { caption: caption.slice(0, 1024) } : {}),
       }),
     });
     const data = await res.json().catch(() => null);
-    if (data && data.ok) return true;
+    if (data && data.ok) {
+      return { ok: true, messageId: data.result?.message_id };
+    }
     console.warn('[telegram-webhook] sendDocument response not ok:', data);
-    return false;
+    return { ok: false };
   } catch (err) {
     console.error('[telegram-webhook] Error in sendDocument:', err);
-    return false;
+    return { ok: false };
   }
 }
 
@@ -486,7 +706,7 @@ async function copyTelegramMessage(
   fromChatId: number | string,
   messageId: number,
   caption?: string
-): Promise<boolean> {
+): Promise<{ ok: boolean; messageId?: number }> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/copyMessage`, {
       method: 'POST',
@@ -495,14 +715,17 @@ async function copyTelegramMessage(
         chat_id: chatId,
         from_chat_id: fromChatId,
         message_id: messageId,
-        ...(caption ? { caption } : {}),
+        ...(caption ? { caption: caption.slice(0, 1024) } : {}),
       }),
     });
     const data = await res.json().catch(() => null);
-    return Boolean(data && data.ok);
+    if (data && data.ok) {
+      return { ok: true, messageId: data.result?.message_id };
+    }
+    return { ok: false };
   } catch (err) {
     console.error('[telegram-webhook] Error in copyMessage:', err);
-    return false;
+    return { ok: false };
   }
 }
 
@@ -513,18 +736,22 @@ async function backupToVault(
   caption: string,
   fromChatId?: number | string,
   messageId?: number
-): Promise<boolean> {
-  if (!vaultId) return false;
+): Promise<{ ok: boolean; messageId?: number; usedChatId?: string | number }> {
+  if (!vaultId) return { ok: false };
   const candidates = formatVaultChatId(vaultId);
   for (const targetId of candidates) {
     const sent = await sendTelegramDocument(token, targetId, documentFileId, caption);
-    if (sent) return true;
+    if (sent.ok) {
+      return { ok: true, messageId: sent.messageId, usedChatId: targetId };
+    }
     if (fromChatId && messageId) {
       const copied = await copyTelegramMessage(token, targetId, fromChatId, messageId, caption);
-      if (copied) return true;
+      if (copied.ok) {
+        return { ok: true, messageId: copied.messageId, usedChatId: targetId };
+      }
     }
   }
-  return false;
+  return { ok: false };
 }
 
 // Universal response helper supporting both Node (res.status().json()) and Web Response (Edge/Fetch API)
@@ -546,12 +773,16 @@ export default async function handler(req: any, res?: any) {
   // Support GET for diagnostic health-check and 1-click webhook registration (?setup=1)
   if (req.method === 'GET') {
     const rawUrl = req.url || '';
-    const parsedUrl = new URL(rawUrl, 'https://liread.vercel.app');
+    const origin = resolveWebhookOrigin(req);
+    const parsedUrl = new URL(rawUrl, origin);
     const isSetupRequested =
       parsedUrl.searchParams.get('setup') === '1' ||
       parsedUrl.searchParams.get('set_webhook') === '1';
 
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    const vaultChannelId = String(process.env.TELEGRAM_VAULT_CHANNEL_ID || '').trim();
+    const adminIds = parseAdminIds();
+    const { url: supabaseUrl, serviceKey } = getSupabaseConfig();
 
     // One-Click Webhook Registration
     if (isSetupRequested) {
@@ -563,7 +794,7 @@ export default async function handler(req: any, res?: any) {
         }, 400);
       }
 
-      const webhookUrl = 'https://liread.vercel.app/api/telegram';
+      const webhookUrl = `${origin}/api/telegram`;
       const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
       const setWebhookUrl = new URL(`https://api.telegram.org/bot${botToken}/setWebhook`);
       setWebhookUrl.searchParams.set('url', webhookUrl);
@@ -582,22 +813,46 @@ export default async function handler(req: any, res?: any) {
         currentInfo = await infoRes.json().catch(() => null);
       }
 
-      // Check if bot has admin visibility on the required channel
+      // Check if bot has admin visibility on the required channel & Vault channel
       let channelVerificationReady: boolean | null = null;
       let channelStatusNote = '';
+      let vaultReady: boolean | null = null;
+      let vaultNote = '';
       try {
         const meRes = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
         const meData = await meRes.json().catch(() => null);
-        if (meData?.ok && meData?.result?.id) {
-          const checkRes = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, meData.result.id);
+        const botId = meData?.result?.id;
+        if (meData?.ok && botId) {
+          const checkRes = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, botId);
           channelVerificationReady = checkRes.status === 'joined';
           channelStatusNote =
             checkRes.status === 'joined'
               ? `Bot is verified in ${REQUIRED_CHANNEL_HANDLE} and can enforce channel join.`
               : `Add the bot as an Administrator in ${REQUIRED_CHANNEL_HANDLE} so Telegram allows getChatMember verification.`;
+
+          if (vaultChannelId) {
+            for (const chId of formatVaultChatId(vaultChannelId)) {
+              const vRes = await fetch(`https://api.telegram.org/bot${botToken}/getChatMember`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: chId, user_id: botId }),
+              });
+              const vData = await vRes.json().catch(() => null);
+              if (vData?.ok && vData?.result) {
+                const st = vData.result.status;
+                vaultReady = st === 'administrator' || st === 'creator';
+                vaultNote = vaultReady
+                  ? `Bot is ${st} in Vault channel and can auto-deliver books.`
+                  : `Bot status in Vault is '${st}'. Promote it to Administrator so copyMessage works.`;
+                break;
+              }
+              vaultNote = vData?.description || 'Unable to inspect Vault channel.';
+            }
+          }
         }
       } catch {}
 
+      const vaultTableProbe = await supabaseRest('telegram_vault_books?select=id&limit=1');
       const alreadyActive = currentInfo?.result?.url === webhookUrl;
 
       return respondJson(res, {
@@ -607,6 +862,13 @@ export default async function handler(req: any, res?: any) {
         requiredChannel: REQUIRED_CHANNEL_HANDLE,
         channelVerificationReady,
         channelStatusNote,
+        vaultReady,
+        vaultNote,
+        supabaseCatalogReady: vaultTableProbe.ok,
+        supabaseNote: vaultTableProbe.ok
+          ? 'Connected to telegram_vault_books catalog.'
+          : vaultTableProbe.error,
+        adminCount: adminIds.length,
         telegramResult: tgData,
         currentWebhookStatus: currentInfo?.result,
         statusMessage: (tgData && tgData.ok) || alreadyActive
@@ -620,11 +882,13 @@ export default async function handler(req: any, res?: any) {
       service: 'LiRead Telegram Bot Webhook (@lireadbooksbot)',
       requiredChannel: REQUIRED_CHANNEL_HANDLE,
       configured: Boolean(botToken),
-      adminConfigured: Boolean(process.env.TELEGRAM_ADMIN_CHAT_ID),
-      vaultConfigured: Boolean(process.env.TELEGRAM_VAULT_CHANNEL_ID),
+      adminConfigured: adminIds.length > 0,
+      adminCount: adminIds.length,
+      vaultConfigured: Boolean(vaultChannelId),
+      supabaseCatalogConfigured: Boolean(supabaseUrl && serviceKey),
       webhookSecretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
       setupHelper: Boolean(botToken)
-        ? 'Click https://liread.vercel.app/api/telegram?setup=1 to activate webhook with Telegram'
+        ? `Visit ${origin}/api/telegram?setup=1 to activate webhook and verify Vault + channel access`
         : 'TELEGRAM_BOT_TOKEN missing from Vercel deployment. Add it and redeploy.',
     };
     return respondJson(res, info);
@@ -637,7 +901,8 @@ export default async function handler(req: any, res?: any) {
 
   try {
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    const adminChatId = String(process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
+    const adminIds = parseAdminIds();
+    const adminChatId = adminIds[0] || '';
     const vaultChannelId = String(process.env.TELEGRAM_VAULT_CHANNEL_ID || '').trim();
     const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
 
@@ -711,12 +976,15 @@ export default async function handler(req: any, res?: any) {
         if (cbData.startsWith('verify_join:vault:')) {
           const vaultMsgId = Number(cbData.replace('verify_join:vault:', '').trim());
           if (vaultMsgId) {
+            const vaultBook = await lookupVaultBookByMessageId(vaultMsgId);
             await deliverVaultMessageOrFallback({
               botToken,
               vaultChannelId,
-              adminChatId,
+              preferredVaultChannelId: vaultBook?.vault_channel_id,
+              adminIds,
               chatId: cbChatId,
               messageId: vaultMsgId,
+              bookTitle: vaultBook?.title,
               firstName,
               username,
               editMessageId: cbMsgId,
@@ -729,9 +997,26 @@ export default async function handler(req: any, res?: any) {
           const pendingMatch = cbMsgText.match(/^➡️\s*(.+)$/m);
           const pendingTitle = pendingMatch ? pendingMatch[1].trim() : '';
           if (pendingTitle) {
+            const vaultBook = await lookupVaultBookByTitle(pendingTitle);
+            if (vaultBook) {
+              await deliverVaultMessageOrFallback({
+                botToken,
+                vaultChannelId,
+                preferredVaultChannelId: vaultBook.vault_channel_id,
+                adminIds,
+                chatId: cbChatId,
+                messageId: vaultBook.vault_message_id,
+                bookTitle: vaultBook.title,
+                firstName,
+                username,
+                editMessageId: cbMsgId,
+              });
+              return respondOk(res);
+            }
+
             await submitBookRequestToLibrarian({
               botToken,
-              adminChatId,
+              adminIds,
               chatId: cbChatId,
               bookTitle: pendingTitle,
               firstName,
@@ -767,8 +1052,8 @@ export default async function handler(req: any, res?: any) {
     const senderUserId = message.from?.id ?? chatId;
     const rawText = (message.text || message.caption || '').trim();
     const isAdmin =
-      String(message.chat.id) === adminChatId ||
-      (message.from && String(message.from.id) === adminChatId);
+      adminIds.includes(String(message.chat.id)) ||
+      (message.from ? adminIds.includes(String(message.from.id)) : false);
 
     // =========================================================================
     // CASE A: ADMIN REPLIES TO A REQUEST NOTIFICATION WITH A DOCUMENT/PDF
@@ -794,9 +1079,9 @@ export default async function handler(req: any, res?: any) {
           deliveryCaption
         );
 
-        // 2. If TELEGRAM_VAULT_CHANNEL_ID is set, also back up to Vault Channel
+        // 2. Back up to Vault Channel and index in Supabase for automatic future delivery
         if (vaultChannelId) {
-          await backupToVault(
+          const backup = await backupToVault(
             botToken,
             vaultChannelId,
             fileId,
@@ -804,10 +1089,21 @@ export default async function handler(req: any, res?: any) {
             message.chat.id,
             message.message_id
           );
+          if (backup.ok && backup.messageId && backup.usedChatId) {
+            await saveVaultBookFromBot({
+              title: bookTitle,
+              format: inferBookFormat(message.document.file_name, message.document.mime_type),
+              fileName: message.document.file_name,
+              fileSize: message.document.file_size,
+              vaultChannelId: backup.usedChatId,
+              vaultMessageId: backup.messageId,
+              adminId: message.from?.id || message.chat.id,
+            });
+          }
         }
 
         // 3. Reply directly to Admin confirming which user and book were fulfilled
-        const confirmationMessage = delivered
+        const confirmationMessage = delivered.ok
           ? BOT_TEXTS.adminDeliverySuccess({ bookTitle, targetUserId })
           : BOT_TEXTS.adminDeliveryUserFailed({ bookTitle, targetUserId });
 
@@ -825,34 +1121,60 @@ export default async function handler(req: any, res?: any) {
 
     // Safety: If Admin sends a document directly without replying to a request
     if (isAdmin && !message.reply_to_message && message.document) {
+      const derivedTitle =
+        rawText ||
+        (message.document.file_name || 'Untitled Book')
+          .replace(/\.[a-z0-9]{2,6}$/i, '')
+          .replace(/[_-]+/g, ' ')
+          .trim();
+
+      let vaultNote = '';
       if (vaultChannelId) {
-        await backupToVault(
+        const backup = await backupToVault(
           botToken,
           vaultChannelId,
           message.document.file_id,
-          '📁 LiRead Vault Direct Upload',
+          BOT_TEXTS.vaultBackupCaption(derivedTitle),
           message.chat.id,
           message.message_id
         );
+        if (backup.ok && backup.messageId && backup.usedChatId) {
+          await saveVaultBookFromBot({
+            title: derivedTitle,
+            format: inferBookFormat(message.document.file_name, message.document.mime_type),
+            fileName: message.document.file_name,
+            fileSize: message.document.file_size,
+            vaultChannelId: backup.usedChatId,
+            vaultMessageId: backup.messageId,
+            adminId: message.from?.id || message.chat.id,
+          });
+          vaultNote = `\n\n✅ Indexed as "${derivedTitle}" (Vault #${backup.messageId}) for instant auto-delivery.`;
+        }
       }
       await sendTelegramMessage(
         botToken,
         message.chat.id,
-        BOT_TEXTS.adminUnlinkedFileReceived
+        `${BOT_TEXTS.adminUnlinkedFileReceived}${vaultNote}`
       );
       return respondOk(res);
     }
 
     // =========================================================================
-    // CASE C: NUMERIC PAYLOAD (e.g., /start 101 from direct vault message)
+    // CASE C: VAULT PAYLOAD (e.g., /start book_101 from @lireadofficial or /start 101)
     // =========================================================================
-    const numericMatch = rawText.match(/^\/start(?:@\w+)?\s+(\d+)$/i);
-    if (numericMatch) {
-      const messageId = Number(numericMatch[1]);
+    const vaultMatch = rawText.match(/^\/start(?:@\w+)?\s+(?:book_|v_)?(\d+)$/i);
+    if (vaultMatch) {
+      const messageId = Number(vaultMatch[1]);
+      const vaultBook = await lookupVaultBookByMessageId(messageId);
+
       if (!isAdmin) {
         const membership = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, senderUserId);
         if (membership.status === 'not_joined') {
-          await sendChannelJoinPrompt(botToken, chatId, { kind: 'vault', messageId });
+          await sendChannelJoinPrompt(botToken, chatId, {
+            kind: 'vault',
+            messageId,
+            bookTitle: vaultBook?.title,
+          });
           return respondOk(res);
         }
       }
@@ -862,9 +1184,11 @@ export default async function handler(req: any, res?: any) {
       await deliverVaultMessageOrFallback({
         botToken,
         vaultChannelId,
-        adminChatId,
+        preferredVaultChannelId: vaultBook?.vault_channel_id,
+        adminIds,
         chatId,
         messageId,
+        bookTitle: vaultBook?.title,
         firstName,
         username,
       });
@@ -931,15 +1255,24 @@ export default async function handler(req: any, res?: any) {
     }
 
     if (requestedBookTitle) {
+      const vaultBook = await lookupVaultBookByTitle(requestedBookTitle);
       let channelCheckNote: string | undefined;
 
       if (!isAdmin) {
         const membership = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, senderUserId);
         if (membership.status === 'not_joined') {
-          await sendChannelJoinPrompt(botToken, chatId, {
-            kind: 'req',
-            bookTitle: requestedBookTitle,
-          });
+          if (vaultBook) {
+            await sendChannelJoinPrompt(botToken, chatId, {
+              kind: 'vault',
+              messageId: vaultBook.vault_message_id,
+              bookTitle: vaultBook.title,
+            });
+          } else {
+            await sendChannelJoinPrompt(botToken, chatId, {
+              kind: 'req',
+              bookTitle: requestedBookTitle,
+            });
+          }
           return respondOk(res);
         }
         if (membership.status === 'unavailable') {
@@ -949,9 +1282,25 @@ export default async function handler(req: any, res?: any) {
 
       const firstName = message.from?.first_name || '';
       const username = message.from?.username ? `@${message.from.username}` : 'no_username';
+
+      if (vaultBook) {
+        await deliverVaultMessageOrFallback({
+          botToken,
+          vaultChannelId,
+          preferredVaultChannelId: vaultBook.vault_channel_id,
+          adminIds,
+          chatId,
+          messageId: vaultBook.vault_message_id,
+          bookTitle: vaultBook.title,
+          firstName,
+          username,
+        });
+        return respondOk(res);
+      }
+
       await submitBookRequestToLibrarian({
         botToken,
-        adminChatId,
+        adminIds,
         chatId,
         bookTitle: requestedBookTitle,
         firstName,
