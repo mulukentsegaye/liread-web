@@ -1,10 +1,17 @@
 import React, { useEffect } from 'react';
-import { ArrowRight, BookOpen, Clock, Download, ExternalLink, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Download, ExternalLink, Send, X } from 'lucide-react';
 import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { LandingBookItem } from './landingTypes';
 import { SmartBookCover } from './SmartBookCover';
 import { useAuthStore } from '../../stores/authStore';
-import { requireSignedInForBookAction } from '../../utils/downloadGate';
+import {
+  buildTelegramBookRequestUrl,
+  getTelegramBotUsername,
+  requireSignedInForBookAction,
+} from '../../utils/downloadGate';
+
+/** Toggle to re-enable instant public-domain downloads in Quick View when ready. */
+const ENABLE_INSTANT_DOWNLOADS = false;
 
 interface BookQuickModalProps {
   book: LandingBookItem | null;
@@ -45,6 +52,16 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
 
   const isSignedInReader = Boolean(isAuthenticated && !isGuest && user);
   const pdEntry = findPublicDomainBook(book.title, book.author);
+  const showInstantDownloads = ENABLE_INSTANT_DOWNLOADS && Boolean(pdEntry?.available);
+  const telegramBotUsername = getTelegramBotUsername();
+  const telegramEpubUrl = buildTelegramBookRequestUrl(book.title, 'EPUB');
+  const telegramPdfUrl = buildTelegramBookRequestUrl(book.title, 'PDF');
+
+  const handleTelegramGateClick = (e: React.MouseEvent) => {
+    if (!requireSignedInForBookAction(book.title, 'request')) {
+      e.preventDefault();
+    }
+  };
 
   const handleDownloadGateClick = (e: React.MouseEvent) => {
     if (!requireSignedInForBookAction(book.title, 'download')) {
@@ -83,7 +100,7 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold text-vibe-accent uppercase tracking-[0.12em]">
-                  {pdEntry?.available ? 'Instant Free Classic' : book.accentLabel}
+                  {showInstantDownloads ? 'Instant Free Classic' : book.accentLabel}
                 </p>
                 <h3
                   id="quick-book-title"
@@ -109,7 +126,7 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
             <p className="text-[13px] text-[#5E6268] leading-[1.7]">{book.description}</p>
 
             {/* Free Download Formats if Available in Public Domain Registry */}
-            {pdEntry?.available && (
+            {showInstantDownloads && pdEntry?.available && (
               <div className="p-3.5 bg-[#FAF9F6] border border-[#EAE7DF] rounded-[3px] space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] text-[#6E7175]">
                   <span className="font-semibold text-[#1E2022]">Direct Offline Downloads</span>
@@ -150,6 +167,40 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
                       <span>Open Source</span>
                     </a>
                   )}
+                </div>
+              </div>
+            )}
+            {/* Telegram Bot Book Request Card (Supports Any Book, Not Only Open Library) */}
+            {!showInstantDownloads && (
+              <div className="p-3.5 bg-[#FAF9F6] border border-[#EAE7DF] rounded-[3px] space-y-2.5">
+                <div className="flex items-center justify-between text-[11px] text-[#6E7175]">
+                  <span className="font-semibold text-[#1E2022]">Download via Telegram Bot</span>
+                  <span>{isSignedInReader ? `@${telegramBotUsername}` : 'Sign in required'}</span>
+                </div>
+                <p className="text-[11.5px] text-[#6E7175] leading-relaxed">
+                  Request any book—not limited to Open Library classics—for EPUB or PDF delivery via our Telegram bot.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={telegramEpubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleTelegramGateClick}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#229ED9] hover:bg-[#1f8ec4] text-white text-xs font-semibold rounded-[2px] transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Get EPUB on Telegram</span>
+                  </a>
+                  <a
+                    href={telegramPdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleTelegramGateClick}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F3F2EC] text-[#1E2022] border border-[#DDDAD0] text-xs font-semibold rounded-[2px] transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5 text-[#229ED9]" />
+                    <span>Get PDF on Telegram</span>
+                  </a>
                 </div>
               </div>
             )}

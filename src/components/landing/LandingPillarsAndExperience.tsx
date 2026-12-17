@@ -11,6 +11,7 @@ import {
   Star,
   Users,
   Volume2,
+  Send,
 } from 'lucide-react';
 import { LireadLogo } from '../ui/LireadLogo';
 import { useAmbientAudioStore } from '../../stores/ambientAudioStore';
@@ -31,6 +32,8 @@ function getCardIcon(id: string) {
       return <ShieldCheck className="w-4 h-4 text-vibe-accent" />;
     case 'exp-ambient-audio':
       return <Volume2 className="w-4 h-4 text-vibe-accent" />;
+    case 'exp-telegram-bot':
+      return <Send className="w-4 h-4 text-[#229ED9]" />;
     case 'exp-instant-downloads':
     case 'exp-offline-reader':
       return <Download className="w-4 h-4 text-vibe-accent" />;
@@ -262,7 +265,7 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
                 <div className="w-28 h-[1px] bg-[#D9D6CD] my-5" aria-hidden="true" />
 
                 <p className="text-[13px] text-[#767980] leading-[1.68] max-w-[300px] mb-8">
-                  Browse thousands of free classics, download EPUB &amp; PDF editions, and build a calm daily reading habit.
+                  Explore any book you want to read next, get PDF &amp; EPUB editions on Telegram, and build a calm daily reading habit.
                 </p>
 
                 <button

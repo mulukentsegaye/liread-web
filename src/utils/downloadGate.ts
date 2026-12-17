@@ -2,6 +2,42 @@ import { useAuthStore } from '../stores/authStore';
 import { useNoticeStore } from '../stores/noticeStore';
 
 /**
+ * Returns the configured Telegram librarian bot handle without leading `@`.
+ */
+export function getTelegramBotUsername(): string {
+  return (
+    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string) ||
+    (typeof process !== 'undefined' && (process as any).env?.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME) ||
+    'lireadbooksbot'
+  )
+    .trim()
+    .replace(/^@/, '');
+}
+
+/**
+ * Builds a Telegram deep-link start parameter slug for a book title and optional format.
+ */
+export function getTelegramRequestSlug(title: string, formatChoice?: 'PDF' | 'EPUB'): string {
+  if (!title) return formatChoice ? `req_${formatChoice.toLowerCase()}_book` : 'req_book';
+  const sanitized = title
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const prefix = formatChoice ? `req_${formatChoice.toLowerCase()}_` : 'req_';
+  const maxSlugLength = 50 - prefix.length;
+  const truncated = sanitized.slice(0, maxSlugLength).replace(/_+$/, '');
+  return `${prefix}${truncated || 'book'}`;
+}
+
+/**
+ * Builds the `t.me` URL to request a book (optionally pinned to PDF or EPUB) from the bot.
+ */
+export function buildTelegramBookRequestUrl(title: string, formatChoice?: 'PDF' | 'EPUB'): string {
+  const botUsername = getTelegramBotUsername();
+  return `https://t.me/${botUsername}?start=${getTelegramRequestSlug(title, formatChoice)}`;
+}
+
+/**
  * Allows guests to explore the library freely while requiring a signed-in
  * reader account before downloading or requesting book files from Liread.
  *

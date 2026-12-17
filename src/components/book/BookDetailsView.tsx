@@ -31,8 +31,15 @@ import { useFeedStore } from '../../stores/feedStore';
 import { PostCard } from '../feed/PostCard';
 import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { WEEKLY_BOOK_ROSTER } from '../../data/bookOfTheWeek';
-import { requireSignedInForBookAction } from '../../utils/downloadGate';
+import {
+  buildTelegramBookRequestUrl,
+  getTelegramBotUsername,
+  requireSignedInForBookAction,
+} from '../../utils/downloadGate';
 import { StartReadingButton } from '../ui/EditorialElements';
+
+/** Toggle to re-enable instant public-domain downloads when ready. */
+const ENABLE_INSTANT_DOWNLOADS = false;
 
 interface BookAvailability {
   available: boolean;
@@ -65,18 +72,6 @@ interface BookDetailsViewProps {
   onViewBookDetails?: (title: string, author: string, cover?: string) => void;
   onOpenBookshelf?: () => void;
   onViewUserProfile?: (userId: string) => void;
-}
-
-function getTelegramRequestSlug(title: string, formatChoice?: 'PDF' | 'EPUB'): string {
-  if (!title) return formatChoice ? `req_${formatChoice.toLowerCase()}_book` : 'req_book';
-  const sanitized = title
-    .trim()
-    .replace(/[^a-zA-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-  const prefix = formatChoice ? `req_${formatChoice.toLowerCase()}_` : 'req_';
-  const maxSlugLength = 50 - prefix.length;
-  const truncated = sanitized.slice(0, maxSlugLength).replace(/_+$/, '');
-  return `${prefix}${truncated || 'book'}`;
 }
 
 function renderFormattedInline(text: string): React.ReactNode {
@@ -273,19 +268,11 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
   const summarySectionRef = useRef<HTMLDivElement>(null);
   const shelfDropdownRef = useRef<HTMLDivElement>(null);
 
-  const telegramBotUsername = (
-    (import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string) ||
-    (typeof process !== 'undefined' && (process as any).env?.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME) ||
-    'lireadbooksbot'
-  ).trim().replace(/^@/, '');
+  const telegramBotUsername = getTelegramBotUsername();
 
-  const getTelegramUrlForFormat = (format?: 'PDF' | 'EPUB') => {
-    return `https://t.me/${telegramBotUsername}?start=${getTelegramRequestSlug(detailedBook.title, format)}`;
-  };
-
-  const telegramRequestUrl = getTelegramUrlForFormat();
-  const telegramPdfRequestUrl = getTelegramUrlForFormat('PDF');
-  const telegramEpubRequestUrl = getTelegramUrlForFormat('EPUB');
+  const telegramRequestUrl = buildTelegramBookRequestUrl(detailedBook.title);
+  const telegramPdfRequestUrl = buildTelegramBookRequestUrl(detailedBook.title, 'PDF');
+  const telegramEpubRequestUrl = buildTelegramBookRequestUrl(detailedBook.title, 'EPUB');
 
   const telegramBotUrl = (() => {
     if (detailedBook.telegramMessageId) {
@@ -297,8 +284,8 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
     return telegramRequestUrl;
   })();
 
-  const isPdfInstant = Boolean(availability?.hasPdf);
-  const isEpubInstant = Boolean(availability?.hasEpub);
+  const isPdfInstant = ENABLE_INSTANT_DOWNLOADS && Boolean(availability?.hasPdf);
+  const isEpubInstant = ENABLE_INSTANT_DOWNLOADS && Boolean(availability?.hasEpub);
   const isSelectedFormatInstant = selectedFormat === 'PDF' ? isPdfInstant : isEpubInstant;
   const isSignedInReader = Boolean(isAuthenticated && !isGuest && user);
 
@@ -360,6 +347,12 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
     let isMounted = true;
     const title = detailedBook.title?.trim();
     const author = detailedBook.author?.trim();
+
+    if (!ENABLE_INSTANT_DOWNLOADS) {
+      setIsCheckingAvailability(false);
+      setAvailability({ available: false });
+      return;
+    }
 
     if (!title) {
       setIsCheckingAvailability(false);
@@ -713,6 +706,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
   }, [detailedBook.description, summary?.fullSummaryMarkdown]);
 
   const availableFormatsLabel = useMemo(() => {
+    if (!ENABLE_INSTANT_DOWNLOADS) return 'PDF & EPUB (Telegram)';
     if (isCheckingAvailability) return 'Checking formats…';
     if (isPdfInstant && isEpubInstant) return 'Full EPUB & PDF';
     if (isEpubInstant) return 'Instant EPUB';
@@ -989,12 +983,12 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                 <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap sm:items-center justify-end gap-2.5">
                   {/* Group 1: Smart Availability Download / Telegram Delivery */}
                   <div className="flex-1 sm:flex-initial">
-                    {isCheckingAvailability ? (
+                    {ENABLE_INSTANT_DOWNLOADS && isCheckingAvailability ? (
                       <div className="h-10 px-4 rounded-[3px] bg-vibe-card border border-vibe-border flex items-center justify-center gap-2 text-xs font-medium text-vibe-ink-muted select-none">
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-vibe-accent" />
                         <span>Checking library…</span>
                       </div>
-                    ) : availability?.available ? (
+                    ) : ENABLE_INSTANT_DOWNLOADS && availability?.available ? (
                       <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
                         {/* Primary Instant Download OR Bot Fallback */}
                         {isSelectedFormatInstant ? (
@@ -1079,10 +1073,10 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={handleTelegramBookClick}
-                          className="flex-1 sm:flex-initial h-10 px-4 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border text-vibe-ink hover:border-vibe-accent transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                          className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                         >
-                          <Bell className="w-3.5 h-3.5 text-vibe-accent" />
-                          <span>Request Book</span>
+                          <Send className="w-3.5 h-3.5" />
+                          <span>Download on Telegram</span>
                         </a>
                         <a
                           href={telegramPdfRequestUrl}
@@ -1235,7 +1229,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     </button>{' '}
                     to download or request books
                   </>
-                ) : availability?.available ? (
+                ) : ENABLE_INSTANT_DOWNLOADS && availability?.available ? (
                   <>
                     Need another edition or language?{' '}
                     <a
@@ -1249,7 +1243,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     </a>
                   </>
                 ) : (
-                  <span>Delivery fulfilled via @{telegramBotUsername} librarian bot</span>
+                  <span>Request &amp; download any book in PDF or EPUB via @{telegramBotUsername}</span>
                 )}
               </p>
             </div>

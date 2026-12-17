@@ -173,8 +173,10 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
   };
 
   const t = toneStyles[tone];
+  const ENABLE_INSTANT_DOWNLOADS = false;
   const isSelectedFormatInstant =
-    selectedFormat === 'PDF' ? Boolean(availability?.hasPdf) : Boolean(availability?.hasEpub);
+    ENABLE_INSTANT_DOWNLOADS &&
+    (selectedFormat === 'PDF' ? Boolean(availability?.hasPdf) : Boolean(availability?.hasEpub));
 
   const thesisText =
     summary?.oneSentenceTakeaway && !summary.oneSentenceTakeaway.startsWith('An acclaimed work')

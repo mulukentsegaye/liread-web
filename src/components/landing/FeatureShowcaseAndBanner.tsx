@@ -94,7 +94,7 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
                 </h2>
 
                 <p className="text-[13.5px] sm:text-sm text-[#767980] leading-[1.75] max-w-[440px] mt-5">
-                  Liread connects directly to open archives like Open Library and Project Gutenberg—helping you discover memorable classics, download EPUB &amp; PDF editions, and read peacefully offline without interruptions.
+                  Liread brings open catalogs and calm reading rituals together—helping you explore any title and request clean PDF or EPUB editions through our Telegram library bot.
                 </p>
 
                 {/* 3-Column Serif Statistics Row */}
@@ -110,10 +110,10 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
 
                   <div>
                     <div className="font-display text-[32px] sm:text-[38px] font-normal text-[#1E2022] leading-none">
-                      40+
+                      Any
                     </div>
                     <p className="text-[11.5px] text-[#7D8087] leading-[1.45] mt-2">
-                      Instant Free Downloads
+                      Book via Telegram Bot
                     </p>
                   </div>
 
@@ -122,7 +122,7 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
                       100%
                     </div>
                     <p className="text-[11.5px] text-[#7D8087] leading-[1.45] mt-2">
-                      Offline &amp; Ad-Free
+                      Distraction &amp; Ad-Free
                     </p>
                   </div>
                 </div>

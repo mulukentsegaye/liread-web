@@ -122,11 +122,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {/* LEFT COLUMN: Serif Editorial Headline, Subcopy, White Search Bar */}
           <div className="lg:col-span-6 space-y-6 relative z-30">
             <h1 className="landing-hero-rise-1 font-display font-normal text-[#1E2022] text-[36px] sm:text-[48px] lg:text-[54px] leading-[1.13] tracking-[-0.015em] max-w-[520px]">
-              Discover and download timeless books for free
+              Discover and download any book via Telegram
             </h1>
 
             <p className="landing-hero-rise-2 text-sm sm:text-[15px] text-[#767980] leading-[1.7] max-w-[445px]">
-              From timeless philosophy and classic literature to modern science, discover millions of books to download as EPUB or PDF and read without distractions.
+              From timeless philosophy and classic literature to modern science, explore millions of titles, save passages, and request EPUB or PDF editions on Telegram.
             </p>
 
             {/* Elevated White Search Bar + Botanical Green Button */}
@@ -185,6 +185,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     <div className="divide-y divide-[#F1EFE9]">
                       {searchResults.map((book) => {
                         const pd = findPublicDomainBook(book.title, book.author);
+                        const showInstantBadge = false && Boolean(pd?.available);
                         return (
                           <button
                             key={book.id}
@@ -196,8 +197,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                                 title: book.title,
                                 author: book.author,
                                 coverSrc: book.coverImageUrl || book.coverThumbnailUrl || '',
-                                badgeText: pd?.available ? 'EPUB • Instant' : 'Open Library',
-                                accentLabel: pd?.available ? 'Free EPUB' : 'Preview',
+                                badgeText: showInstantBadge ? 'EPUB • Instant' : 'PDF • EPUB',
+                                accentLabel: showInstantBadge ? 'Free EPUB' : 'Telegram Bot',
                                 category: 'Discovery',
                                 firstPublishYear: book.firstPublishYear,
                                 workKey: book.workKey,
@@ -223,7 +224,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                               <p className="text-[11px] text-[#767980] truncate">{book.author}</p>
                             </div>
                             <span className="text-[10.5px] font-semibold text-vibe-accent shrink-0 px-2 py-0.5 bg-vibe-accent-subtle rounded-[2px]">
-                              {pd?.available ? 'Free EPUB' : 'Explore'}
+                              {showInstantBadge ? 'Free EPUB' : 'Explore'}
                             </span>
                           </button>
                         );
@@ -241,7 +242,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   ) : (
                     <div className="p-5 text-center space-y-2.5">
                       <p className="text-xs text-[#6E7175]">
-                        No instant match shown — search the full catalog inside Liread.
+                        No preview match yet — search the full catalog inside Liread or request it on Telegram.
                       </p>
                       <button
                         type="button"
