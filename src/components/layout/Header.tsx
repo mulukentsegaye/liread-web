@@ -423,8 +423,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-vibe-border bg-vibe-bg/92 backdrop-blur-md">
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-16 gap-2 sm:gap-4">
+    <header className="sticky top-0 z-40 w-full border-b border-vibe-border/80 bg-vibe-bg/92 backdrop-blur-md">
+      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-14 sm:h-16 gap-2 sm:gap-4">
 
         {/* Top-Left Corner Sidebar Collapse / Maximize Toggle */}
         {onToggleSidebar && (
@@ -451,8 +451,8 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 group outline-none cursor-pointer"
           title="Liread — Home"
         >
-          <LireadLogo size="md" className="!rounded-[4px] shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
-          <span className="font-display text-xl font-semibold tracking-tight text-vibe-ink hidden sm:block">
+          <LireadLogo size="sm" className="sm:w-8 sm:h-8 !rounded-lg shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
+          <span className="font-display text-[17px] sm:text-xl font-medium tracking-tight text-vibe-ink">
             Liread
           </span>
         </button>
@@ -513,7 +513,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right Section */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 ml-auto">
+        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0 ml-auto">
 
           {/* Theme Toggle */}
           <VibeTriggerButton variant="header" />
@@ -522,7 +522,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onGoToLogin}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all active:scale-95 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all active:scale-95 cursor-pointer"
             >
               Sign In
             </button>
@@ -538,37 +538,37 @@ export const Header: React.FC<HeaderProps> = ({
               }
             }}
             aria-label="Search"
-            className="md:hidden w-9 h-9 flex items-center justify-center rounded-[3px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-full text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
           >
             {isMobileSearchOpen ? (
-              <X className="w-4.5 h-4.5" strokeWidth={2} />
+              <X className="w-[18px] h-[18px]" strokeWidth={2} />
             ) : (
-              <Search className="w-4.5 h-4.5" strokeWidth={1.75} />
+              <Search className="w-[18px] h-[18px]" strokeWidth={1.75} />
             )}
           </button>
 
-          {/* Streak badge (mobile - clickable to Sanctuary) */}
+          {/* Streak badge (mobile - unified pill) */}
           <button
             type="button"
             onClick={onViewSanctuary || onViewProfile}
             aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
-            className="flex sm:hidden items-center gap-1 px-2 py-1 rounded-[3px] bg-vibe-accent-subtle border border-vibe-accent/25 text-vibe-accent active:scale-95 transition-transform cursor-pointer"
+            className="flex sm:hidden items-center gap-1 h-7 px-2 rounded-full bg-vibe-accent-subtle text-vibe-accent active:scale-95 transition-transform cursor-pointer"
             title="View reading streak in Community"
           >
             <Flame className="w-3.5 h-3.5 fill-current" />
-            <span className="font-mono text-xs font-semibold leading-none">{user?.currentStreak ?? 0}</span>
+            <span className="font-sans text-xs font-semibold tabular-nums leading-none">{user?.currentStreak ?? 0}</span>
           </button>
 
-          {/* Streak badge (desktop - clickable to Sanctuary) */}
+          {/* Streak badge (desktop) */}
           <button
             type="button"
             onClick={onViewSanctuary || onViewProfile}
             aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] bg-vibe-accent-subtle border border-vibe-accent/25 text-vibe-accent hover:border-vibe-accent/50 active:scale-95 transition-all cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-full bg-vibe-accent-subtle border border-vibe-accent/20 text-vibe-accent hover:border-vibe-accent/40 active:scale-95 transition-all cursor-pointer"
             title="View reading streak in Community"
           >
             <Flame className="w-3.5 h-3.5 fill-current" />
-            <span className="font-mono text-xs font-semibold">{user?.currentStreak ?? 0}d</span>
+            <span className="font-sans text-xs font-semibold tabular-nums">{user?.currentStreak ?? 0}d</span>
           </button>
 
           {/* Notifications */}
@@ -577,10 +577,10 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setNotificationsOpen(!isNotificationsOpen)}
               aria-label="Notifications"
-              className="relative w-9 h-9 flex items-center justify-center rounded-[3px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className="relative w-9 h-9 flex items-center justify-center rounded-full text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
             >
-              <Bell className="w-4.5 h-4.5" strokeWidth={1.75} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-vibe-secondary ring-1 ring-vibe-card" />
+              <Bell className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-vibe-secondary ring-2 ring-vibe-bg" />
             </button>
 
             {isNotificationsOpen && (
@@ -607,11 +607,11 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Profile trigger with clean avatar + name (matches reference top-right bar) */}
+          {/* Profile trigger with clean avatar + name */}
           <button
             type="button"
             onClick={onViewProfile || onGoToLogin}
-            className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-vibe-card-subtle transition-colors active:scale-95 flex-shrink-0 cursor-pointer"
+            className="flex items-center gap-2 p-0.5 sm:pl-1 sm:pr-2 sm:py-1 rounded-full hover:bg-vibe-card-subtle transition-colors active:scale-95 flex-shrink-0 cursor-pointer"
             title={`${user?.fullName ?? 'Guest'} — View profile`}
           >
             <img
@@ -629,8 +629,8 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile search drawer */}
       {isMobileSearchOpen && (
-        <div className="md:hidden px-3.5 sm:px-4 pb-3.5 pt-1 border-t border-vibe-border-subtle relative bg-vibe-bg/95 backdrop-blur-md" ref={mobileSearchRef}>
-          <div className="relative flex items-center mt-1.5 bg-vibe-card border border-vibe-border rounded-[3px] focus-within:border-vibe-accent">
+        <div className="md:hidden px-3.5 pb-3 pt-2 border-t border-vibe-border/60 relative bg-vibe-bg/98 backdrop-blur-md" ref={mobileSearchRef}>
+          <div className="relative flex items-center bg-vibe-card border border-vibe-border rounded-full focus-within:border-vibe-ink-muted/50">
             {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
               <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
             ) : isSearching ? (

@@ -179,27 +179,27 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
             </h1>
           </div>
 
-          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-[3px] border border-vibe-border bg-vibe-card-subtle">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-full border border-vibe-border bg-vibe-card-subtle">
             <button 
               onClick={() => setActiveSubTab('bookshelf')} 
-              className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-[2px] transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
                 activeSubTab === 'bookshelf' 
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border' 
+                  ? 'bg-vibe-card text-vibe-ink font-semibold shadow-xs border border-vibe-border/70' 
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpen className="w-3.5 h-3.5 text-vibe-accent" />
               <span>Bookshelf ({mappedBooks.length})</span>
             </button>
             <button 
               onClick={() => setActiveSubTab('saved')} 
-              className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-[2px] transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
                 activeSubTab === 'saved' 
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border' 
+                  ? 'bg-vibe-card text-vibe-ink font-semibold shadow-xs border border-vibe-border/70' 
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
-              <Bookmark className="w-3.5 h-3.5" />
+              <Bookmark className="w-3.5 h-3.5 text-vibe-accent" />
               <span>Saved ({savedPosts.length})</span>
             </button>
           </div>
@@ -228,7 +228,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setShelfFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-[3px] text-xs font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                     isActive
                       ? 'bg-vibe-accent text-white'
                       : 'bg-vibe-card border border-vibe-border text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
@@ -236,7 +236,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] ${
+                    className={`text-[10.5px] font-sans tabular-nums px-1.5 py-0.5 rounded-full ${
                       isActive ? 'bg-white/20 text-white' : 'bg-vibe-card-subtle text-vibe-ink-muted'
                     }`}
                   >

@@ -118,86 +118,65 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
 
   // Full Expanded Controller for Reading Timer Modal
   return (
-    <div className="w-full max-w-xl mx-auto rounded-2xl bg-vibe-card/90 border border-vibe-border/90 backdrop-blur-md shadow-vibe-elevated p-3 sm:p-4 text-vibe-ink transition-all overflow-hidden">
+    <div className="w-full max-w-md mx-auto rounded-2xl bg-vibe-card/85 border border-vibe-border/80 backdrop-blur-md p-3 sm:p-3.5 text-vibe-ink transition-all overflow-hidden">
       
-      {/* Top Summary Bar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-3 w-full">
+      {/* Top Summary Bar (Single clear play toggle + track details + mixer expander) */}
+      <div className="flex items-center justify-between gap-3 w-full">
         
-        {/* Left: Current Ambient Track & Live Animated Equalizer */}
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        {/* Left: Soundscape Play/Pause + Track Info */}
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause ambient audio' : 'Play ambient audio'}
-            className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center flex-shrink-0 border transition-all active:scale-95 cursor-pointer ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 border transition-all active:scale-95 cursor-pointer ${
               isPlaying
-                ? 'bg-vibe-accent text-white border-vibe-accent shadow-md'
+                ? 'bg-vibe-accent text-white border-vibe-accent shadow-sm'
                 : 'bg-vibe-card-subtle text-vibe-ink-secondary border-vibe-border hover:text-vibe-ink'
             }`}
-            title={isPlaying ? 'Pause ambient sound' : 'Start ambient sound'}
+            title={isPlaying ? 'Pause ambient sound' : 'Play ambient sound'}
           >
             {isPlaying ? (
-              <div className="flex items-end gap-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 justify-center">
+              <div className="flex items-end gap-0.5 h-3.5 w-3.5 justify-center">
                 <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(20, levels[0])}%` }} />
                 <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(50, levels[1])}%` }} />
                 <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(30, levels[2])}%` }} />
                 <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(60, levels[3])}%` }} />
               </div>
             ) : (
-              getSoundIcon(activeTrack.id, 'w-4 h-4 sm:w-5 sm:h-5')
-            )}
-          </button>
-
-          <div className="min-w-0 flex-1 text-left">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs sm:text-sm font-semibold truncate text-vibe-ink">
-                {activeTrack.name}
-              </span>
-              <span className="hidden xs:inline-block text-[9.5px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-vibe-badge-bg text-vibe-badge-text border border-vibe-border-subtle flex-shrink-0">
-                {activeTrack.themeVibe}
-              </span>
-            </div>
-            <p className="text-[10px] sm:text-[11px] text-vibe-ink-muted truncate mt-0.5">
-              {activeTrack.subtitle}
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Quick Toggle & Settings expander */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'Pause ambient sound' : 'Start ambient sound'}
-            className={`h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl font-medium text-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer ${
-              isPlaying
-                ? 'bg-vibe-accent text-white shadow-xs'
-                : 'bg-vibe-card-subtle text-vibe-ink hover:bg-vibe-card-hover border border-vibe-border'
-            }`}
-          >
-            {isPlaying ? (
-              <>
-                <Volume2 className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="hidden sm:inline">Playing</span>
-              </>
-            ) : (
-              <>
-                <VolumeX className="w-3.5 h-3.5 flex-shrink-0" />
-                <span className="hidden sm:inline">Ambient Off</span>
-              </>
+              getSoundIcon(activeTrack.id, 'w-4 h-4')
             )}
           </button>
 
           <button
             type="button"
             onClick={() => setIsPanelOpen(!isPanelOpen)}
-            aria-label={isPanelOpen ? 'Collapse ambient audio settings' : 'Expand ambient audio settings'}
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink transition-colors flex-shrink-0 cursor-pointer"
-            title="Audio mix & vibe pairing options"
+            className="min-w-0 flex-1 text-left cursor-pointer"
           >
-            {isPanelOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            <div className="flex items-center gap-2">
+              <span className="text-xs sm:text-sm font-medium truncate text-vibe-ink">
+                {activeTrack.name}
+              </span>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-vibe-card-subtle text-vibe-ink-muted flex-shrink-0">
+                {isPlaying ? 'Playing' : 'Paused'}
+              </span>
+            </div>
+            <p className="text-[11px] text-vibe-ink-muted truncate mt-0.5">
+              {activeTrack.subtitle}
+            </p>
           </button>
         </div>
+
+        {/* Right: Single clean mixer toggle */}
+        <button
+          type="button"
+          onClick={() => setIsPanelOpen(!isPanelOpen)}
+          aria-label={isPanelOpen ? 'Collapse soundscape options' : 'Choose soundscape'}
+          className="w-9 h-9 flex items-center justify-center rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
+          title="Soundscapes & volume"
+        >
+          {isPanelOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
       </div>
 
       {/* Expandable Soundscape Mixer Drawer */}

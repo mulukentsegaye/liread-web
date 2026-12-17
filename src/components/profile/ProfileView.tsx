@@ -430,80 +430,69 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </button>
         </div>
 
-        {/* Reader Profile Hero Banner Card */}
-        <div className="editorial-card rounded-[4px] overflow-hidden">
-          {/* Header Strip */}
-          <div className="h-20 sm:h-24 w-full bg-vibe-card-subtle relative p-4 flex items-center justify-between border-b border-vibe-border">
-            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-vibe-ink-muted font-medium">
-              ✦ {targetUser.rankTier || 'Reader'}
+        {/* Reader Profile Card (clean unclipped mobile-first layout) */}
+        <div className="rounded-2xl border border-vibe-border bg-vibe-card p-5 sm:p-7 space-y-5 shadow-soft">
+          {/* Subtle Top Meta Row */}
+          <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-vibe-border/60 text-[11px] text-vibe-ink-muted">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-vibe-accent-subtle text-vibe-accent">
+              {targetUser.rankTier || 'Reader'}
             </span>
-            <span className="text-[11px] font-mono text-vibe-ink-muted">
-              {targetUser.joinedDate || 'Member since 2026'}
-            </span>
+            <span>{targetUser.joinedDate || 'Member since 2026'}</span>
           </div>
 
-          <div className="p-5 sm:p-7 -mt-10 space-y-5">
-            {/* Avatar & Identification */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="flex items-end gap-4">
-                <img
-                  src={getUserAvatar(targetUser)}
-                  alt={targetUser.fullName}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-[4px] object-cover ring-4 ring-vibe-card flex-shrink-0 bg-vibe-card shadow-md"
-                />
+          {/* Avatar, Name & Follow Counts */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <img
+                src={getUserAvatar(targetUser)}
+                alt={targetUser.fullName}
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-1 ring-vibe-border flex-shrink-0 bg-vibe-card-subtle"
+              />
 
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink truncate">
-                      {targetUser.fullName}
-                    </h3>
-                    <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-vibe-accent-subtle text-vibe-accent flex-shrink-0">
-                      {targetUser.rankTier || 'Reader'}
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-vibe-ink-muted truncate mt-0.5">
-                    @{targetUser.username}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <h3 className="font-display text-2xl font-normal text-vibe-ink leading-snug truncate">
+                  {targetUser.fullName}
+                </h3>
+                <p className="text-xs sm:text-sm text-vibe-ink-muted truncate">
+                  @{targetUser.username}
+                </p>
+                {targetUser.location && (
+                  <p className="text-xs text-vibe-ink-secondary flex items-center gap-1 pt-0.5 truncate">
+                    <MapPin className="w-3.5 h-3.5 text-vibe-ink-muted shrink-0" />
+                    <span className="truncate">{targetUser.location}</span>
                   </p>
-                  {targetUser.location && (
-                    <p className="text-xs text-vibe-ink-secondary flex items-center gap-1.5 mt-1">
-                      <MapPin className="w-3.5 h-3.5 text-vibe-ink-muted" />
-                      <span>{targetUser.location}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Follower and Following Real Counts */}
-              <div className="flex items-center gap-4 bg-vibe-card-subtle px-4 py-2 rounded-[3px] border border-vibe-border text-xs self-start sm:self-auto">
-                <div className="text-center">
-                  <span className="font-mono font-semibold text-base text-vibe-ink block">
-                    {targetFollowersCount}
-                  </span>
-                  <span className="text-[10px] font-medium text-vibe-ink-muted uppercase tracking-wider">
-                    Followers
-                  </span>
-                </div>
-                <div className="w-px h-6 bg-vibe-border" />
-                <div className="text-center">
-                  <span className="font-mono font-semibold text-base text-vibe-ink block">
-                    {targetFollowingCount}
-                  </span>
-                  <span className="text-[10px] font-medium text-vibe-ink-muted uppercase tracking-wider">
-                    Following
-                  </span>
-                </div>
+                )}
               </div>
             </div>
 
-            {/* Bio Section */}
-            {targetUser.bio || targetUser.subtitle ? (
-              <div className="pt-3 border-t border-vibe-border/60">
-                <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
-                  “{targetUser.bio || targetUser.subtitle}”
-                </p>
+            {/* Follower & Following Counts */}
+            <div className="flex items-center gap-5 bg-vibe-card-subtle/70 px-4 py-2.5 rounded-xl border border-vibe-border/70 text-xs self-start sm:self-auto">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-sans font-semibold text-base text-vibe-ink tabular-nums">
+                  {targetFollowersCount}
+                </span>
+                <span className="text-[11px] text-vibe-ink-muted">
+                  {targetFollowersCount === 1 ? 'Follower' : 'Followers'}
+                </span>
               </div>
-            ) : null}
+              <div className="w-px h-4 bg-vibe-border" />
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-sans font-semibold text-base text-vibe-ink tabular-nums">
+                  {targetFollowingCount}
+                </span>
+                <span className="text-[11px] text-vibe-ink-muted">Following</span>
+              </div>
+            </div>
           </div>
+
+          {/* Bio Section */}
+          {(targetUser.bio || targetUser.subtitle) && (
+            <div className="pt-3 border-t border-vibe-border/60">
+              <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
+                “{targetUser.bio || targetUser.subtitle}”
+              </p>
+            </div>
+          )}
         </div>
 
         {/* CASE A: PROFILE IS PRIVATE */}
@@ -525,40 +514,55 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           /* CASE B: PROFILE IS PUBLIC (DEFAULT) */
           <div className="space-y-6">
 
-            {/* Reader Habit Progress Strip */}
-            <div className="grid grid-cols-3 gap-3.5 sm:gap-4">
-              <div className="editorial-card p-4 sm:p-5 rounded-[4px] text-center">
-                <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
-                  <BookOpen className="w-4 h-4" />
-                  <span className="text-[10.5px] font-mono uppercase font-semibold tracking-wider">Bookshelf</span>
-                </div>
-                <span className="font-mono text-2xl sm:text-3xl font-semibold text-vibe-ink">
-                  {targetUser.bookshelfCount ?? targetBooks.length}
-                </span>
-                <span className="block text-[11px] text-vibe-ink-muted mt-1">books</span>
-              </div>
+            {/* Reader Habit Progress Strip (Tabular Editorial Numbers + Grammatically Clean Units) */}
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              {(() => {
+                const shelfCount = targetUser.bookshelfCount ?? targetBooks.length;
+                const streakCount = targetUser.currentStreak ?? 0;
+                const minsCount = targetUser.totalMinutesRead ?? 0;
+                return (
+                  <>
+                    <div className="rounded-2xl border border-vibe-border bg-vibe-card p-3.5 sm:p-5 text-center shadow-soft">
+                      <div className="flex items-center justify-center gap-1 text-vibe-accent mb-1">
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Shelf</span>
+                      </div>
+                      <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                        {shelfCount}
+                      </span>
+                      <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
+                        {shelfCount === 1 ? 'book' : 'books'}
+                      </span>
+                    </div>
 
-              <div className="editorial-card p-4 sm:p-5 rounded-[4px] text-center">
-                <div className="flex items-center justify-center gap-1.5 text-amber-500 mb-1.5">
-                  <Flame className="w-4 h-4 fill-current" />
-                  <span className="text-[10.5px] font-mono uppercase font-semibold tracking-wider">Streak</span>
-                </div>
-                <span className="font-mono text-2xl sm:text-3xl font-semibold text-vibe-ink">
-                  {targetUser.currentStreak ?? 0}
-                </span>
-                <span className="block text-[11px] text-vibe-ink-muted mt-1">days</span>
-              </div>
+                    <div className="rounded-2xl border border-vibe-border bg-vibe-card p-3.5 sm:p-5 text-center shadow-soft">
+                      <div className="flex items-center justify-center gap-1 text-amber-500 mb-1">
+                        <Flame className="w-3.5 h-3.5 fill-current" />
+                        <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Streak</span>
+                      </div>
+                      <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                        {streakCount}
+                      </span>
+                      <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
+                        {streakCount === 1 ? 'day' : 'days'}
+                      </span>
+                    </div>
 
-              <div className="editorial-card p-4 sm:p-5 rounded-[4px] text-center">
-                <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
-                  <Clock className="w-4 h-4" />
-                  <span className="text-[10.5px] font-mono uppercase font-semibold tracking-wider">Focus Time</span>
-                </div>
-                <span className="font-mono text-2xl sm:text-3xl font-semibold text-vibe-ink">
-                  {targetUser.totalMinutesRead ?? 0}
-                </span>
-                <span className="block text-[11px] text-vibe-ink-muted mt-1">mins</span>
-              </div>
+                    <div className="rounded-2xl border border-vibe-border bg-vibe-card p-3.5 sm:p-5 text-center shadow-soft">
+                      <div className="flex items-center justify-center gap-1 text-vibe-accent mb-1">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Focus</span>
+                      </div>
+                      <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                        {minsCount}
+                      </span>
+                      <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
+                        {minsCount === 1 ? 'min' : 'mins'}
+                      </span>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
             {/* Currently Reading Book (If public & set) */}
@@ -731,45 +735,34 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
       
-      {/* Page Header with Back button and Sub-tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-vibe-border pb-4">
-        <div className="flex items-center gap-3">
+      {/* Clean Compact Page Header + Segmented View Switcher */}
+      <div className="flex items-center justify-between gap-3 border-b border-vibe-border/70 pb-3.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           {onBack && (
             <button
               onClick={onBack}
               type="button"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
+              className="w-8 h-8 sm:w-auto sm:px-3 sm:h-8 inline-flex items-center justify-center gap-1.5 rounded-full bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer shrink-0"
               aria-label="Back to feed"
             >
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-              <span>Back</span>
+              <span className="hidden sm:inline">Back</span>
             </button>
           )}
-
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center flex-shrink-0">
-              <User className="w-4 h-4" />
-            </div>
-            <div>
-              <h1 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink leading-tight truncate">
-                {isGuest ? 'Guest Explorer' : 'Reader Profile & Settings'}
-              </h1>
-              <p className="text-[11px] text-vibe-ink-muted">
-                {isGuest ? 'Browsing mode with local storage' : 'Manage your reading identity and preferences'}
-              </p>
-            </div>
-          </div>
+          <h1 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink leading-tight truncate">
+            {isGuest ? 'Guest Explorer' : accountView === 'settings' ? 'Account Settings' : 'Reader Profile'}
+          </h1>
         </div>
 
         {/* View Switcher: Profile vs Settings */}
         {isAuthenticated && !isGuest && (
-          <div className="flex items-center gap-1 p-1 rounded-[3px] bg-vibe-card-subtle border border-vibe-border text-xs self-start sm:self-auto">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-vibe-card-subtle border border-vibe-border text-xs shrink-0">
             <button
               type="button"
               onClick={() => setAccountView('profile')}
-              className={`px-4 py-1.5 rounded-[2px] font-medium transition-all cursor-pointer ${
+              className={`px-3.5 py-1 rounded-full font-medium transition-all cursor-pointer ${
                 accountView === 'profile'
-                  ? 'bg-vibe-accent text-white font-semibold'
+                  ? 'bg-vibe-accent text-white shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -778,9 +771,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => setAccountView('settings')}
-              className={`px-4 py-1.5 rounded-[2px] font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1 rounded-full font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 accountView === 'settings'
-                  ? 'bg-vibe-accent text-white font-semibold'
+                  ? 'bg-vibe-accent text-white shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -821,208 +814,232 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           {accountView === 'profile' && (
             <div className="space-y-6 animate-in fade-in duration-150">
               
-              {/* Visual Profile Hero Banner Card */}
-              <div className="editorial-card rounded-[4px] overflow-hidden">
-                {/* Warm Archival Header Strip */}
-                <div className="h-20 sm:h-24 w-full bg-vibe-card-subtle relative p-4 flex items-center justify-between border-b border-vibe-border">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-vibe-ink-muted font-medium">
-                    ✦ {user.rankTier || 'Reader'} Member
-                  </span>
-                  <span className="text-[11px] font-mono text-vibe-ink-muted">
-                    {user.joinedDate || 'Member since 2026'}
-                  </span>
+              {/* Unclipped Editorial Profile Identity Card */}
+              <div className="rounded-2xl border border-vibe-border bg-vibe-card p-5 sm:p-7 space-y-5 shadow-soft">
+                {/* Top Meta Row */}
+                <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-vibe-border/60 text-[11px] text-vibe-ink-muted">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-vibe-accent-subtle text-vibe-accent">
+                      {user.rankTier || 'Novice'}
+                    </span>
+                    {user.isPrivate && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-medium">
+                        <Lock className="w-2.5 h-2.5" />
+                        <span>Private</span>
+                      </span>
+                    )}
+                  </div>
+                  <span>{user.joinedDate || 'Member since 2026'}</span>
                 </div>
 
-                <div className="p-5 sm:p-7 -mt-10 space-y-5">
-                  {/* Avatar, Identity and Photo actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div className="flex items-end gap-4">
-                      <div className="relative group flex-shrink-0">
-                        <img
-                          src={getUserAvatar(user)}
-                          alt={user.fullName}
-                          className="w-20 h-20 sm:w-24 sm:h-24 rounded-[4px] object-cover ring-4 ring-vibe-card flex-shrink-0 bg-vibe-card shadow-md"
-                        />
-                        <label
-                          htmlFor="page-avatar-file-input"
-                          className="absolute inset-0 rounded-[4px] bg-black/45 text-white opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity"
-                          title="Upload profile photo"
-                        >
-                          <Camera className="w-5 h-5" />
-                          <span className="text-[9px] font-semibold mt-0.5">Edit</span>
-                        </label>
-                        <input
-                          id="page-avatar-file-input"
-                          type="file"
-                          accept="image/*"
-                          onChange={handleAvatarFileChange}
-                          className="hidden"
-                        />
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink truncate">
-                            {user.fullName}
-                          </h3>
-                          <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-vibe-accent-subtle text-vibe-accent flex-shrink-0">
-                            {user.rankTier || 'Novice'}
-                          </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-vibe-ink-muted truncate mt-0.5">
-                          @{user.username}
-                        </p>
-                        {user.location && (
-                          <p className="text-xs text-vibe-ink-secondary flex items-center gap-1.5 mt-1">
-                            <MapPin className="w-3.5 h-3.5 text-vibe-ink-muted" />
-                            <span>{user.location}</span>
-                          </p>
-                        )}
-                        
-                        {/* Real Followers & Following Counts for Own Profile */}
-                        <div className="flex items-center gap-3 text-xs font-medium text-vibe-ink pt-1.5">
-                          <div className="flex items-center gap-1">
-                            <span className="font-mono font-semibold text-sm text-vibe-ink">{user.followersCount ?? 0}</span>
-                            <span className="text-vibe-ink-muted text-[11px]">Followers</span>
-                          </div>
-                          <span className="text-vibe-border">·</span>
-                          <div className="flex items-center gap-1">
-                            <span className="font-mono font-semibold text-sm text-vibe-ink">{user.followingCount ?? 0}</span>
-                            <span className="text-vibe-ink-muted text-[11px]">Following</span>
-                          </div>
-                          {user.isPrivate && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-mono">
-                              <Lock className="w-2.5 h-2.5" />
-                              <span>Private</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Quick edit photo and profile buttons */}
-                    <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                {/* Avatar + Identity */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="relative group flex-shrink-0">
+                      <img
+                        src={getUserAvatar(user)}
+                        alt={user.fullName}
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-1 ring-vibe-border flex-shrink-0 bg-vibe-card-subtle"
+                      />
                       <label
                         htmlFor="page-avatar-file-input"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink transition-colors cursor-pointer"
+                        className="absolute inset-0 rounded-2xl bg-black/45 text-white opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity"
+                        title="Upload profile photo"
                       >
-                        <Camera className="w-3.5 h-3.5 text-vibe-accent" />
-                        <span>{isCustomAvatar(user.avatarUrl) ? 'Change Photo' : 'Upload Photo'}</span>
+                        <Camera className="w-4 h-4" />
+                        <span className="text-[9px] font-semibold mt-0.5">Edit</span>
                       </label>
+                      <input
+                        id="page-avatar-file-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarFileChange}
+                        className="hidden"
+                      />
+                    </div>
 
-                      {isCustomAvatar(user.avatarUrl) && (
-                        <button
-                          type="button"
-                          onClick={handleRemoveAvatar}
-                          className="p-1.5 rounded-[3px] border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                          title="Remove custom photo"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <h3 className="font-display text-2xl font-normal text-vibe-ink leading-snug truncate">
+                        {user.fullName}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-vibe-ink-muted truncate">
+                        @{user.username}
+                      </p>
+                      {user.location && (
+                        <p className="text-xs text-vibe-ink-secondary flex items-center gap-1 pt-0.5 truncate">
+                          <MapPin className="w-3.5 h-3.5 text-vibe-ink-muted shrink-0" />
+                          <span className="truncate">{user.location}</span>
+                        </p>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => setAccountView('settings')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink transition-colors cursor-pointer"
-                        title="Edit name, username, and reading preferences"
-                      >
-                        <Edit3 className="w-3.5 h-3.5 text-vibe-accent" />
-                        <span>Edit Profile</span>
-                      </button>
+                      {/* Clean Tabular Followers & Following Counts */}
+                      <div className="flex items-center gap-3 text-xs pt-1.5">
+                        <span className="text-vibe-ink-muted">
+                          <strong className="font-sans font-semibold text-vibe-ink tabular-nums">
+                            {user.followersCount ?? 0}
+                          </strong>{' '}
+                          {(user.followersCount ?? 0) === 1 ? 'Follower' : 'Followers'}
+                        </span>
+                        <span className="text-vibe-border">·</span>
+                        <span className="text-vibe-ink-muted">
+                          <strong className="font-sans font-semibold text-vibe-ink tabular-nums">
+                            {user.followingCount ?? 0}
+                          </strong>{' '}
+                          Following
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Bio Section */}
-                  <div className="pt-3 border-t border-vibe-border/60 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-medium text-vibe-ink">
-                      <span className="font-mono text-[10.5px] uppercase tracking-wider text-vibe-ink-muted">Reader Bio</span>
+                  {/* Clean Action Pills */}
+                  <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setAccountView('settings')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-vibe-card-subtle border border-vibe-border hover:bg-vibe-card-hover text-vibe-ink transition-colors cursor-pointer"
+                      title="Edit name, username, and reading preferences"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-vibe-accent" />
+                      <span>Edit Profile</span>
+                    </button>
+
+                    <label
+                      htmlFor="page-avatar-file-input"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5 text-vibe-ink-muted" />
+                      <span>{isCustomAvatar(user.avatarUrl) ? 'Change Photo' : 'Add Photo'}</span>
+                    </label>
+
+                    {isCustomAvatar(user.avatarUrl) && (
                       <button
                         type="button"
-                        onClick={() => setIsInlineEditingBio(!isInlineEditingBio)}
-                        className="text-xs font-sans font-medium text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer"
+                        onClick={handleRemoveAvatar}
+                        className="w-8 h-8 flex items-center justify-center rounded-full border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        title="Remove custom photo"
+                        aria-label="Remove custom photo"
                       >
-                        <Edit3 className="w-3 h-3" />
-                        <span>{isInlineEditingBio ? 'Cancel' : 'Edit Bio'}</span>
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
-                    </div>
-
-                    {isInlineEditingBio ? (
-                      <div className="space-y-2">
-                        <textarea
-                          value={editBio}
-                          onChange={(e) => setEditBio(e.target.value.slice(0, 240))}
-                          rows={3}
-                          className="w-full text-xs sm:text-sm p-3 rounded-[3px] bg-vibe-bg dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60 resize-none leading-relaxed"
-                          placeholder="Write a few lines about what you love to read, favorite authors, or your reading routine..."
-                        />
-                        <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
-                          <span>{editBio.length} / 240 characters</span>
-                          <button
-                            type="button"
-                            disabled={isSaving}
-                            onClick={handleSaveProfileChanges}
-                            className="px-4 py-1.5 rounded-[3px] bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
-                          >
-                            {isSaving && <Loader2 className="w-3 h-3 animate-spin" />}
-                            <span>{isSaving ? 'Saving...' : 'Save Bio'}</span>
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
-                        {user.bio || user.subtitle ? `“${user.bio || user.subtitle}”` : 'No bio added yet.'}
-                      </p>
                     )}
                   </div>
                 </div>
+
+                {/* Bio Section */}
+                <div className="pt-3.5 border-t border-vibe-border/60 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-medium text-vibe-ink">
+                    <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Bio</span>
+                    <button
+                      type="button"
+                      onClick={() => setIsInlineEditingBio(!isInlineEditingBio)}
+                      className="text-xs font-sans font-medium text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit3 className="w-3 h-3" />
+                      <span>{isInlineEditingBio ? 'Cancel' : 'Edit Bio'}</span>
+                    </button>
+                  </div>
+
+                  {isInlineEditingBio ? (
+                    <div className="space-y-2">
+                      <textarea
+                        value={editBio}
+                        onChange={(e) => setEditBio(e.target.value.slice(0, 240))}
+                        rows={3}
+                        className="w-full text-xs sm:text-sm p-3 rounded-xl bg-vibe-bg dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 resize-none leading-relaxed"
+                        placeholder="Write a few lines about what you love to read, favorite authors, or your reading routine..."
+                      />
+                      <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
+                        <span>{editBio.length} / 240 characters</span>
+                        <button
+                          type="button"
+                          disabled={isSaving}
+                          onClick={handleSaveProfileChanges}
+                          className="px-4 py-1.5 rounded-full bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                        >
+                          {isSaving && <Loader2 className="w-3 h-3 animate-spin" />}
+                          <span>{isSaving ? 'Saving...' : 'Save Bio'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
+                      {user.bio || user.subtitle ? `“${user.bio || user.subtitle}”` : 'No bio added yet.'}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              {/* Reader Activity & Habit Progress Metrics Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
-                <div className="editorial-card p-4 sm:p-5 rounded-[4px] text-center flex flex-col justify-between">
-                  <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-2">
-                    <Bookmark className="w-4 h-4" />
-                    <span className="text-[10.5px] font-mono uppercase font-semibold tracking-wider">Saved</span>
-                  </div>
-                  <span className="font-mono text-2xl sm:text-3xl font-semibold text-vibe-ink">
-                    {user.savedPassagesCount ?? 0}
-                  </span>
-                  <span className="block text-xs text-vibe-ink-muted mt-1">passages</span>
-                </div>
+              {/* Reader Activity & Habit Progress Metrics Strip (Clean Tabular Numerals + Grammar) */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                {(() => {
+                  const savedCount = user.savedPassagesCount ?? 0;
+                  const streakCount = user.currentStreak ?? 0;
+                  const shelfCount = user.bookshelfCount ?? 0;
+                  const minsCount = user.totalMinutesRead ?? 0;
+                  return (
+                    <>
+                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+                        <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
+                          <Bookmark className="w-3.5 h-3.5" />
+                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Saved</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                            {savedCount}
+                          </span>
+                          <span className="text-xs text-vibe-ink-muted">
+                            {savedCount === 1 ? 'passage' : 'passages'}
+                          </span>
+                        </div>
+                      </div>
 
-                <div className="editorial-card p-3 sm:p-5 rounded-[4px] text-center flex flex-col justify-between">
-                  <div className="flex items-center justify-center gap-1 text-amber-500 mb-1.5">
-                    <Flame className="w-3.5 h-3.5 fill-current" />
-                    <span className="text-[10px] xs:text-[10.5px] font-mono uppercase font-semibold tracking-wider">Streak</span>
-                  </div>
-                  <span className="font-mono text-xl sm:text-3xl font-semibold text-vibe-ink">
-                    {user.currentStreak ?? 0}
-                  </span>
-                  <span className="block text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 sm:mt-1">days</span>
-                </div>
+                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+                        <div className="flex items-center gap-1.5 text-amber-500 mb-2">
+                          <Flame className="w-3.5 h-3.5 fill-current" />
+                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Streak</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                            {streakCount}
+                          </span>
+                          <span className="text-xs text-vibe-ink-muted">
+                            {streakCount === 1 ? 'day' : 'days'}
+                          </span>
+                        </div>
+                      </div>
 
-                <div className="editorial-card p-3 sm:p-5 rounded-[4px] text-center flex flex-col justify-between">
-                  <div className="flex items-center justify-center gap-1 text-vibe-accent mb-1.5">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span className="text-[10px] xs:text-[10.5px] font-mono uppercase font-semibold tracking-wider">Shelf</span>
-                  </div>
-                  <span className="font-mono text-xl sm:text-3xl font-semibold text-vibe-ink">
-                    {user.bookshelfCount ?? 0}
-                  </span>
-                  <span className="block text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 sm:mt-1">books</span>
-                </div>
+                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+                        <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Shelf</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                            {shelfCount}
+                          </span>
+                          <span className="text-xs text-vibe-ink-muted">
+                            {shelfCount === 1 ? 'book' : 'books'}
+                          </span>
+                        </div>
+                      </div>
 
-                <div className="editorial-card p-3 sm:p-5 rounded-[4px] text-center flex flex-col justify-between">
-                  <div className="flex items-center justify-center gap-1 text-vibe-accent mb-1.5">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span className="text-[10px] xs:text-[10.5px] font-mono uppercase font-semibold tracking-wider">Time</span>
-                  </div>
-                  <span className="font-mono text-xl sm:text-3xl font-semibold text-vibe-ink">
-                    {user.totalMinutesRead ?? 0}
-                  </span>
-                  <span className="block text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 sm:mt-1">mins</span>
-                </div>
+                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+                        <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Time</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                            {minsCount}
+                          </span>
+                          <span className="text-xs text-vibe-ink-muted">
+                            {minsCount === 1 ? 'min' : 'mins'}
+                          </span>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Currently Reading Book Card */}
@@ -1067,7 +1084,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="editorial-card p-5 sm:p-6 rounded-[4px] flex items-center justify-between gap-4">
+                <div className="rounded-2xl border border-vibe-border bg-vibe-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-soft">
                   <div>
                     <h4 className="font-display text-base font-normal text-vibe-ink">No book currently selected</h4>
                     <p className="text-xs text-vibe-ink-muted mt-0.5">Add a book from search or bookshelf to track reading progress.</p>
@@ -1076,7 +1093,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartTimer({ title: 'Focus Session', author: '' })}
-                      className="px-4 py-1.5 rounded-[3px] text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors shrink-0 cursor-pointer"
+                      className="px-4 py-2 rounded-full text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
                     >
                       Start Reading
                     </button>

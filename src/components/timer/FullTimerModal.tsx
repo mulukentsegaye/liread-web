@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { X, Play, Pause, Square, RotateCcw, BookOpen, ArrowLeft } from 'lucide-react';
+import { ChevronDown, Play, Pause, Square, RotateCcw } from 'lucide-react';
 import { useTimerStore } from '../../stores/timerStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useCelebrationStore } from '../../stores/celebrationStore';
@@ -151,47 +151,33 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
         <div className="peaceful-top-beam" aria-hidden="true" />
       )}
 
-      {/* Top Header */}
-      <div className="flex items-center justify-between max-w-4xl w-full mx-auto relative z-10 timer-element-reveal-1 gap-2">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <button
-            onClick={() => handleClose()}
-            aria-label={`Back to ${backDestinationName}`}
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group flex-shrink-0 cursor-pointer"
-            title={`Back to ${backDestinationName}`}
-          >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-          </button>
+      {/* Minimal Top Bar */}
+      <div className="flex items-center justify-between max-w-4xl w-full mx-auto relative z-10 timer-element-reveal-1 gap-3">
+        <button
+          type="button"
+          onClick={() => handleClose()}
+          aria-label={`Return to ${backDestinationName}`}
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-vibe-border/80 bg-vibe-card/80 text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
+        >
+          <ChevronDown className="w-4 h-4 text-vibe-ink-muted group-hover:translate-y-0.5 transition-transform" />
+          <span>Minimize</span>
+        </button>
 
-          <div className="hidden xs:flex w-7 h-7 sm:w-8 sm:h-8 rounded-[3px] bg-vibe-accent text-white items-center justify-center flex-shrink-0">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="font-sans text-xs sm:text-sm font-medium uppercase tracking-[0.12em] text-vibe-ink-secondary truncate">
-              Distraction-Free Reading
-            </h2>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-          <AmbientAudioController compact />
-
-          <button
-            onClick={() => handleClose()}
-            aria-label="Close timer"
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
-            title="Close timer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+        <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-vibe-ink-muted">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              isRunning ? 'bg-vibe-accent animate-pulse' : 'bg-vibe-ink-muted/40'
+            }`}
+          />
+          <span>{isRunning ? 'In Session' : 'Focus Mode'}</span>
         </div>
       </div>
 
       {/* Center Focus Display */}
-      <div className="w-full max-w-lg mx-auto flex flex-col items-center justify-center text-center space-y-3 sm:space-y-6 my-auto py-3 sm:py-6 relative z-10 timer-element-reveal-2 px-1">
+      <div className="w-full max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-5 sm:space-y-6 my-auto py-4 sm:py-6 relative z-10 timer-element-reveal-2 px-2">
         
         {/* Book Jacket Art */}
-        <div className="relative w-24 sm:w-32 aspect-[2/3] rounded-[2px] editorial-book-shadow overflow-hidden flex-shrink-0">
+        <div className="relative w-24 sm:w-32 aspect-[2/3] rounded-[3px] editorial-book-shadow overflow-hidden flex-shrink-0">
           <SmartBookCover
             title={bookTitle}
             author={bookAuthor}
@@ -202,42 +188,46 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
         </div>
 
         {/* Current Book Info */}
-        <div className="space-y-0.5 max-w-full px-2">
-          <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-normal leading-tight text-vibe-ink break-words line-clamp-2">
+        <div className="space-y-1 max-w-full px-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-normal leading-tight text-vibe-ink break-words line-clamp-2">
             {bookTitle}
           </h1>
-          <p className="text-xs text-vibe-ink-muted truncate">
+          <p className="text-xs sm:text-sm text-vibe-ink-muted truncate">
             by {bookAuthor}
           </p>
         </div>
 
-        {/* Digital Clock */}
-        <div className="font-mono text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-semibold tracking-wider py-1 sm:py-2 select-none drop-shadow-sm text-vibe-ink tabular-nums">
-          <span>{formatHours}</span>:
-          <span>{formatMins}</span>:
+        {/* Tranquil Editorial Clock (zero slashed zeroes) */}
+        <div className="font-sans text-5xl sm:text-6xl md:text-7xl font-light tracking-tight py-1 select-none text-vibe-ink tabular-nums">
+          <span>{formatHours}</span>
+          <span className="opacity-45 mx-0.5">:</span>
+          <span>{formatMins}</span>
+          <span className="opacity-45 mx-0.5">:</span>
           <span>{formatSecs}</span>
         </div>
 
-        {/* Controls */}
-        <div className="flex items-center justify-center gap-2.5 sm:gap-4 pt-1 w-full max-w-full">
+        {/* Harmonious Pill Controls */}
+        <div className="flex items-center justify-center gap-3 sm:gap-4 w-full">
           <button
+            type="button"
             onClick={resetTimer}
             aria-label="Reset timer"
-            className="w-11 h-11 sm:w-12 sm:h-12 p-2.5 rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-vibe-border/80 bg-vibe-card/80 text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
             title="Reset timer"
           >
-            <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
+            <RotateCcw className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </button>
 
           <button
+            type="button"
             onClick={isRunning ? pauseTimer : resumeTimer}
             aria-label={isRunning ? 'Pause reading' : (seconds > 0 ? 'Resume reading' : 'Start reading')}
-            className="h-11 sm:h-12 flex items-center justify-center gap-2 px-6 sm:px-8 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs sm:text-base font-medium transition-colors flex-shrink-0 cursor-pointer"
+            className="h-12 sm:h-[52px] flex items-center justify-center gap-2.5 px-7 sm:px-9 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm sm:text-base font-medium shadow-sm transition-all active:scale-[0.98] flex-shrink-0 cursor-pointer"
           >
             {isRunning ? (
               <>
                 <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                <span>Pause Reading</span>
+                <span>Pause</span>
               </>
             ) : (
               <>
@@ -248,30 +238,28 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
           </button>
 
           <button
+            type="button"
             onClick={handleStopAndSave}
             aria-label="Finish and save reading session"
-            className="w-11 h-11 sm:w-12 sm:h-12 p-2.5 rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-vibe-border/80 bg-vibe-card/80 text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
             title="Finish & log session"
           >
-            <Square className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+            <Square className="w-4 h-4 fill-current" />
           </button>
         </div>
 
         {/* Ambient Background Audio paired with Active Vibe */}
-        <div className="w-full pt-1 sm:pt-3">
+        <div className="w-full pt-1">
           <AmbientAudioController />
         </div>
 
       </div>
 
-      {/* Bottom Quote & Tip */}
-      <div className="w-full text-center max-w-xl mx-auto pt-2 sm:pt-4 relative z-10 timer-element-reveal-3 px-2 break-words">
-        <p className="font-display italic text-xs sm:text-base text-vibe-ink-secondary leading-relaxed font-normal">
+      {/* Bottom Quote */}
+      <div className="w-full text-center max-w-lg mx-auto pt-2 relative z-10 timer-element-reveal-3 px-4">
+        <p className="font-display italic text-xs sm:text-sm text-vibe-ink-muted leading-relaxed font-normal">
           “The more that you read, the more things you will know. The more that you learn, the more places you'll go.”
         </p>
-        <span className="text-[10px] font-mono mt-1 block text-vibe-ink-muted">
-          Close to return to {backDestinationName} while timer keeps ticking
-        </span>
       </div>
 
     </div>

@@ -329,13 +329,13 @@ export const PostCard: React.FC<PostCardProps> = ({
   return (
     <article
       style={style}
-      className={`rounded-[16px] bg-[#F7F5EE] dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-5 sm:p-6 shadow-[0_2px_10px_-4px_rgba(30,32,34,0.06)] relative transition-shadow duration-200 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] ${
+      className={`rounded-2xl bg-[#F7F5EE] dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-4 sm:p-6 shadow-[0_2px_10px_-4px_rgba(30,32,34,0.06)] relative transition-shadow duration-200 hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.12)] ${
         isMenuOpen || isShelfMenuOpen ? 'z-40' : 'z-0'
       } ${className}`}
     >
-      {/* Row 1: Circular Avatar + Inline Action Header + Top-Right Coral Stars */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+      {/* Row 1: Uncrushed Author Header + Overflow Menu */}
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={(e) => {
@@ -344,7 +344,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 onViewUserProfile(post.userId);
               }
             }}
-            className={`shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent ${
+            className={`shrink-0 mt-0.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent ${
               onViewUserProfile && post.userId ? 'cursor-pointer' : 'cursor-default'
             }`}
             title={onViewUserProfile && post.userId ? `View ${post.authorName}'s profile` : undefined}
@@ -356,8 +356,9 @@ export const PostCard: React.FC<PostCardProps> = ({
             />
           </button>
 
-          <div className="min-w-0">
-            <p className="text-[13.5px] sm:text-[14px] text-vibe-ink leading-snug">
+          <div className="min-w-0 flex-1">
+            {/* Top line: Name + Time */}
+            <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 onClick={(e) => {
@@ -366,57 +367,66 @@ export const PostCard: React.FC<PostCardProps> = ({
                     onViewUserProfile(post.userId);
                   }
                 }}
-                className={`font-semibold text-vibe-ink hover:text-vibe-accent transition-colors ${
+                className={`text-[13.5px] sm:text-[14px] font-semibold text-vibe-ink hover:text-vibe-accent transition-colors truncate ${
                   onViewUserProfile && post.userId ? 'cursor-pointer' : 'cursor-default'
                 }`}
               >
                 {post.authorName}
-              </button>{' '}
-              <span className="text-vibe-ink-muted font-normal">{actionVerb}</span>{' '}
+              </button>
+              <span className="text-vibe-ink-muted/60 text-xs">·</span>
+              <span className="text-[11.5px] text-vibe-ink-muted whitespace-nowrap">
+                {post.timeAgo}
+              </span>
+            </div>
+
+            {/* Sub-line: Context & Metadata (uses full available width cleanly) */}
+            <p className="text-[12px] sm:text-[12.5px] text-vibe-ink-muted leading-snug mt-0.5">
+              <span>{actionVerb}</span>{' '}
               <button
                 type="button"
                 onClick={handleViewBookDetails}
-                className="font-semibold text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer text-left"
+                className="font-medium text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer text-left"
               >
                 {post.bookTitle}
               </button>
             </p>
 
-            <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-vibe-ink-muted">
-              <span>{post.timeAgo}</span>
-              <span>·</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-vibe-ink-muted">
               <span className="font-medium text-vibe-accent">{post.tag}</span>
               {post.pageNumber ? (
                 <>
-                  <span>·</span>
-                  <span className="font-mono">p. {post.pageNumber}</span>
+                  <span className="opacity-50">·</span>
+                  <span className="font-sans tabular-nums">p. {post.pageNumber}</span>
+                </>
+              ) : null}
+              {post.rating ? (
+                <>
+                  <span className="opacity-50">·</span>
+                  <span
+                    className="inline-flex items-center gap-0.5"
+                    aria-label={`Rated ${post.rating} out of 5 stars`}
+                    title={`${Number.isInteger(post.rating) ? `${post.rating}.0` : post.rating} / 5 stars`}
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-3 h-3 ${
+                          i < (post.rating || 0)
+                            ? 'fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400'
+                            : 'fill-black/[0.08] text-black/[0.08] dark:fill-white/10 dark:text-white/10'
+                        }`}
+                        strokeWidth={1.25}
+                      />
+                    ))}
+                  </span>
                 </>
               ) : null}
             </div>
           </div>
         </div>
 
-        {/* Right: Coral Star Rating + Subtle Overflow Menu */}
-        <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-          {post.rating ? (
-            <div
-              className="flex items-center gap-0.5"
-              aria-label={`Rated ${post.rating} out of 5 stars`}
-              title={`${Number.isInteger(post.rating) ? `${post.rating}.0` : post.rating} / 5 stars`}
-            >
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-                    i < (post.rating || 0)
-                      ? 'fill-[#E26A4B] text-[#E26A4B] dark:fill-amber-400 dark:text-amber-400'
-                      : 'fill-black/[0.08] text-black/[0.08] dark:fill-white/10 dark:text-white/10'
-                  }`}
-                  strokeWidth={1.25}
-                />
-              ))}
-            </div>
-          ) : null}
+        {/* Right: Clean Overflow Menu */}
+        <div className="flex items-center shrink-0">
 
           <div className={`relative ${isMenuOpen ? 'z-50' : ''}`}>
             <button
@@ -570,14 +580,14 @@ export const PostCard: React.FC<PostCardProps> = ({
         )}
       </div>
 
-      {/* Row 3: Nested Gray-Stone Book Showcase Box ("Want to Read v" pill) */}
-      <div className="mt-4 rounded-[12px] p-3.5 sm:p-4 bg-[#E6E5E1]/85 dark:bg-vibe-card-subtle border border-black/[0.04] dark:border-vibe-border/60 flex items-start gap-4">
+      {/* Row 3: Refined Book Reference Card */}
+      <div className="mt-4 rounded-xl p-3 sm:p-3.5 bg-vibe-card-subtle/75 border border-vibe-border/70 flex items-center sm:items-start gap-3.5">
         {/* Book Cover Thumbnail */}
         <button
           type="button"
           onClick={() => handleViewBookDetails()}
           title={`View "${post.bookTitle}" details`}
-          className="w-[78px] sm:w-[92px] aspect-[2/3] shrink-0 rounded-[3px] overflow-hidden shadow-[6px_10px_20px_-5px_rgba(15,23,42,0.28)] hover:-translate-y-0.5 transition-transform duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent"
+          className="w-14 sm:w-[76px] aspect-[2/3] shrink-0 rounded-[3px] overflow-hidden shadow-md hover:-translate-y-0.5 transition-transform duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent"
         >
           <SmartBookCover
             title={post.bookTitle}
@@ -588,23 +598,23 @@ export const PostCard: React.FC<PostCardProps> = ({
           />
         </button>
 
-        {/* Book Meta + Botanical Green Shelf Button + Concise Synopsis */}
+        {/* Book Meta + Shelf Action */}
         <div className="flex-1 min-w-0 space-y-1.5">
           <div>
             <button
               type="button"
               onClick={() => handleViewBookDetails()}
-              className="text-left font-sans text-[13.5px] sm:text-[14.5px] font-bold uppercase tracking-[0.03em] text-vibe-ink hover:text-vibe-accent transition-colors leading-snug line-clamp-2 cursor-pointer"
+              className="text-left font-display text-[15.5px] sm:text-[17px] font-medium text-vibe-ink hover:text-vibe-accent transition-colors leading-snug line-clamp-2 cursor-pointer"
             >
               {post.bookTitle}
             </button>
-            <p className="text-xs text-vibe-ink-secondary mt-0.5 truncate">
-              By {post.bookAuthor}
+            <p className="text-[11.5px] sm:text-xs text-vibe-ink-secondary mt-0.5 truncate">
+              by {post.bookAuthor}
             </p>
           </div>
 
-          {/* Forest Botanical Green "Want to Read v" Interactive Pill */}
-          <div className="relative pt-1 inline-block" ref={shelfRef}>
+          {/* Interactive Shelf Status Pill */}
+          <div className="relative pt-0.5 inline-block" ref={shelfRef}>
             <button
               type="button"
               disabled={isUpdatingShelf}
@@ -614,7 +624,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               }}
               aria-expanded={isShelfMenuOpen}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-1.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white px-3.5 py-1.5 text-xs font-medium shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white px-3 py-1 text-[11.5px] font-medium shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
             >
               {isUpdatingShelf ? (
                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -668,15 +678,97 @@ export const PostCard: React.FC<PostCardProps> = ({
             )}
           </div>
 
-          <p className="text-xs text-vibe-ink-muted leading-relaxed line-clamp-2 pt-1">
+          <p
+            className={`text-[11.5px] sm:text-xs text-vibe-ink-muted leading-relaxed pt-0.5 ${
+              post.quoteText || post.recommendationText ? 'hidden sm:line-clamp-2' : 'line-clamp-2'
+            }`}
+          >
             {nestedBookBlurb}
           </p>
         </div>
       </div>
 
-      {/* Expandable Inline Comments Thread (powered by post_comments) */}
+      {/* Row 4: Clean 4-Icon Action Bar (Heart · Comment · Share · Bookmark) */}
+      <div className="mt-3 pt-1 flex items-center justify-between px-1 sm:px-4 text-vibe-ink-muted">
+        {/* Heart / Like */}
+        <button
+          type="button"
+          onClick={handleUpvote}
+          aria-label={`${post.upvotesCount || 0} likes`}
+          className={`relative flex items-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs transition-colors active:scale-95 cursor-pointer hover:bg-vibe-card-subtle/70 ${
+            post.isUpvoted
+              ? 'text-rose-500 dark:text-rose-400 font-semibold'
+              : 'hover:text-vibe-ink'
+          }`}
+        >
+          <span className={`inline-flex items-center ${isBouncing ? 'animate-spring-bounce' : ''}`}>
+            <Heart
+              className={`w-4 h-4 ${post.isUpvoted ? 'fill-current' : ''}`}
+              strokeWidth={1.65}
+            />
+          </span>
+          <span className="font-sans text-xs font-medium tabular-nums">
+            <AnimatedCounter value={post.upvotesCount || 0} />
+          </span>
+          {showPlusOne && (
+            <span className="absolute -top-3 left-2 text-[10px] font-bold text-rose-500 pointer-events-none animate-float-badge select-none">
+              +1
+            </span>
+          )}
+        </button>
+
+        {/* Comment Toggle */}
+        <button
+          type="button"
+          onClick={() => handleToggleComments(!isCommentsOpen)}
+          aria-label={`${post.commentsCount || 0} comments`}
+          aria-expanded={isCommentsOpen}
+          className={`flex items-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs transition-colors cursor-pointer hover:bg-vibe-card-subtle/70 ${
+            isCommentsOpen ? 'text-vibe-accent font-semibold bg-vibe-accent-subtle/60' : 'hover:text-vibe-ink'
+          }`}
+        >
+          <MessageCircle className="w-4 h-4" strokeWidth={1.65} />
+          <span className="font-sans text-xs font-medium tabular-nums">{post.commentsCount || 0}</span>
+        </button>
+
+        {/* Share */}
+        <button
+          type="button"
+          onClick={handleShare}
+          aria-label="Share passage"
+          title="Share passage"
+          className="flex items-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs hover:text-vibe-ink hover:bg-vibe-card-subtle/70 transition-colors cursor-pointer"
+        >
+          <Share className="w-4 h-4" strokeWidth={1.65} />
+        </button>
+
+        {/* Bookmark */}
+        <button
+          type="button"
+          onClick={handleToggleBookmark}
+          aria-label={post.isSaved ? 'Remove from saved' : 'Save passage'}
+          title={
+            (post.bookmarksCount ?? 0) > 0
+              ? `Saved by ${post.bookmarksCount} reader${post.bookmarksCount === 1 ? '' : 's'}`
+              : 'Save passage'
+          }
+          className={`flex items-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs transition-colors cursor-pointer hover:bg-vibe-card-subtle/70 ${
+            post.isSaved ? 'text-vibe-accent font-semibold' : 'hover:text-vibe-ink'
+          }`}
+        >
+          <Bookmark
+            className={`w-4 h-4 ${post.isSaved ? 'fill-current' : ''}`}
+            strokeWidth={1.65}
+          />
+          {(post.bookmarksCount ?? 0) > 0 && (
+            <span className="font-sans text-xs font-medium tabular-nums">{post.bookmarksCount}</span>
+          )}
+        </button>
+      </div>
+
+      {/* Expandable Inline Comments Thread & Composer (shown on tap, keeps feed serene) */}
       {isCommentsOpen && (
-        <div className="mt-3.5 pt-3 border-t border-black/[0.06] dark:border-vibe-border-subtle space-y-2.5">
+        <div className="mt-3 pt-3 border-t border-vibe-border/60 space-y-3 animate-in fade-in duration-150">
           {isLoadingComments ? (
             <div className="flex items-center gap-2 text-xs text-vibe-ink-muted py-1">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-vibe-accent" />
@@ -697,7 +789,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                       alt={comment.authorName}
                       className="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5 ring-1 ring-black/10 dark:ring-white/10"
                     />
-                    <div className="flex-1 min-w-0 rounded-[10px] bg-white/75 dark:bg-vibe-card-subtle px-3 py-2 border border-black/[0.04] dark:border-vibe-border/50">
+                    <div className="flex-1 min-w-0 rounded-xl bg-vibe-card-subtle/80 px-3 py-2 border border-vibe-border/50">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-vibe-ink truncate">
                           {comment.authorName}
@@ -727,115 +819,38 @@ export const PostCard: React.FC<PostCardProps> = ({
               })}
             </div>
           )}
+
+          {/* Pill Comment Input */}
+          <form onSubmit={handleSubmitComment}>
+            <div className="flex items-center rounded-full border border-vibe-border bg-vibe-bg dark:bg-vibe-card-subtle px-3.5 py-1.5 focus-within:border-vibe-ink-muted/50 transition-colors">
+              <input
+                ref={commentInputRef}
+                type="text"
+                value={commentInput}
+                onFocus={handleCommentFocus}
+                onChange={(e) => setCommentInput(e.target.value)}
+                placeholder="Write a reply…"
+                className="w-full bg-transparent text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none py-1"
+              />
+              {commentInput.trim().length > 0 && (
+                <button
+                  type="submit"
+                  disabled={isSubmittingComment}
+                  aria-label="Post comment"
+                  className="ml-2 shrink-0 inline-flex items-center gap-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {isSubmittingComment ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <Send className="w-3 h-3" />
+                  )}
+                  <span>Post</span>
+                </button>
+              )}
+            </div>
+          </form>
         </div>
       )}
-
-      {/* Row 4: Pill Comment Input ("Write your comment") */}
-      <form onSubmit={handleSubmitComment} className="mt-4">
-        <div className="flex items-center rounded-full border border-black/15 dark:border-vibe-border bg-white/85 dark:bg-vibe-card-subtle px-4 py-1.5 focus-within:border-vibe-accent transition-colors">
-          <input
-            ref={commentInputRef}
-            type="text"
-            value={commentInput}
-            onFocus={handleCommentFocus}
-            onChange={(e) => setCommentInput(e.target.value)}
-            placeholder="Write your comment"
-            className="w-full bg-transparent text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none py-1"
-          />
-          {commentInput.trim().length > 0 && (
-            <button
-              type="submit"
-              disabled={isSubmittingComment}
-              aria-label="Post comment"
-              className="ml-2 shrink-0 inline-flex items-center gap-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-60"
-            >
-              {isSubmittingComment ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
-              ) : (
-                <Send className="w-3 h-3" />
-              )}
-              <span>Post</span>
-            </button>
-          )}
-        </div>
-      </form>
-
-      {/* Row 5: Minimalist 4-Icon Action Bar (Heart Count · Comment Count · Share · Bookmark) */}
-      <div className="mt-3.5 pt-1 flex items-center justify-between px-2 sm:px-6 text-vibe-ink-muted">
-        {/* Heart / Like */}
-        <button
-          type="button"
-          onClick={handleUpvote}
-          aria-label={`${post.upvotesCount || 0} likes`}
-          className={`relative flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-colors active:scale-95 cursor-pointer ${
-            post.isUpvoted
-              ? 'text-rose-500 dark:text-rose-400 font-semibold'
-              : 'hover:text-vibe-ink'
-          }`}
-        >
-          <span className={`inline-flex items-center ${isBouncing ? 'animate-spring-bounce' : ''}`}>
-            <Heart
-              className={`w-4 h-4 ${post.isUpvoted ? 'fill-current' : ''}`}
-              strokeWidth={1.65}
-            />
-          </span>
-          <span className="font-mono text-xs tabular-nums">
-            <AnimatedCounter value={post.upvotesCount || 0} />
-          </span>
-          {showPlusOne && (
-            <span className="absolute -top-3 left-2 text-[10px] font-bold text-rose-500 pointer-events-none animate-float-badge select-none">
-              +1
-            </span>
-          )}
-        </button>
-
-        {/* Comment Toggle */}
-        <button
-          type="button"
-          onClick={() => handleToggleComments(true)}
-          aria-label={`${post.commentsCount || 0} comments`}
-          className={`flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-colors cursor-pointer ${
-            isCommentsOpen ? 'text-vibe-accent font-semibold' : 'hover:text-vibe-ink'
-          }`}
-        >
-          <MessageCircle className="w-4 h-4" strokeWidth={1.65} />
-          <span className="font-mono text-xs tabular-nums">{post.commentsCount || 0}</span>
-        </button>
-
-        {/* Share */}
-        <button
-          type="button"
-          onClick={handleShare}
-          aria-label="Share passage"
-          title="Share passage"
-          className="flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs hover:text-vibe-ink transition-colors cursor-pointer"
-        >
-          <Share className="w-4 h-4" strokeWidth={1.65} />
-        </button>
-
-        {/* Bookmark */}
-        <button
-          type="button"
-          onClick={handleToggleBookmark}
-          aria-label={post.isSaved ? 'Remove from saved' : 'Save passage'}
-          title={
-            (post.bookmarksCount ?? 0) > 0
-              ? `Saved by ${post.bookmarksCount} reader${post.bookmarksCount === 1 ? '' : 's'}`
-              : 'Save passage'
-          }
-          className={`flex items-center gap-1.5 py-1.5 px-2 rounded-full text-xs transition-colors cursor-pointer ${
-            post.isSaved ? 'text-vibe-accent font-semibold' : 'hover:text-vibe-ink'
-          }`}
-        >
-          <Bookmark
-            className={`w-4 h-4 ${post.isSaved ? 'fill-current' : ''}`}
-            strokeWidth={1.65}
-          />
-          {(post.bookmarksCount ?? 0) > 0 && (
-            <span className="font-mono text-xs tabular-nums">{post.bookmarksCount}</span>
-          )}
-        </button>
-      </div>
     </article>
   );
 };

@@ -75,20 +75,20 @@ export const VibeTriggerButton: React.FC<VibeTriggerButtonProps> = ({
     );
   }
 
-  // Header Variant (default)
+  // Header Variant (unified circular icon on mobile, clean pill on sm+)
   return (
     <button
       type="button"
       onClick={toggleTheme}
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      className={`min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-full flex items-center gap-2 border border-vibe-border bg-vibe-card hover:bg-vibe-card-subtle text-xs font-semibold text-vibe-ink shadow-xs transition-all active:scale-95 ${className}`}
+      className={`w-9 h-9 sm:w-auto sm:h-9 sm:px-3 rounded-full flex items-center justify-center gap-1.5 border border-transparent sm:border-vibe-border bg-transparent sm:bg-vibe-card hover:bg-vibe-card-subtle text-xs font-medium text-vibe-ink-secondary sm:text-vibe-ink transition-all active:scale-95 cursor-pointer ${className}`}
     >
       <div className="relative flex items-center justify-center">
         {isDark ? (
-          <Sun className="w-4 h-4 text-amber-400 animate-in spin-in-180 duration-300" />
+          <Sun className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-amber-400 transition-transform duration-300" strokeWidth={1.75} />
         ) : (
-          <Moon className="w-4 h-4 text-vibe-accent animate-in spin-in-180 duration-300" />
+          <Moon className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-vibe-ink-secondary sm:text-vibe-accent transition-transform duration-300" strokeWidth={1.75} />
         )}
       </div>
 

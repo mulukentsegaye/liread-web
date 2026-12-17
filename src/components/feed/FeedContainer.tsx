@@ -59,21 +59,21 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
   const userFirstName = isRealUser ? user.fullName.trim().split(' ')[0] : null;
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-5 sm:space-y-6">
+    <div className="w-full max-w-2xl mx-auto space-y-4 sm:space-y-6">
 
       {/* Page header */}
-      <div className="pt-2 sm:pt-4 pb-1 sm:pb-2">
+      <div className="pt-1 sm:pt-4 pb-0.5 sm:pb-2">
         <p className="font-sans text-[10.5px] font-medium tracking-wider uppercase text-vibe-ink-muted/80 mb-1">
           Today's Reading Feed
         </p>
-        <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-vibe-ink leading-tight">
+        <h1 className="font-display text-[26px] sm:text-3xl font-normal tracking-tight text-vibe-ink leading-tight">
           A good day for a good book.
         </h1>
       </div>
 
       {/* Share bar / write prompt harmonized with warm card geometry */}
       <div
-        className="rounded-[16px] bg-[#F7F5EE] dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-4 sm:p-5 flex items-center gap-3.5 hover:border-vibe-accent/35 transition-all group cursor-pointer shadow-[0_2px_10px_-4px_rgba(30,32,34,0.05)]"
+        className="rounded-2xl bg-[#F7F5EE] dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-3.5 sm:p-5 flex items-center gap-3 hover:border-vibe-accent/35 transition-all group cursor-pointer shadow-[0_2px_10px_-4px_rgba(30,32,34,0.05)]"
         onClick={onOpenCreateModal}
       >
         <img
@@ -91,11 +91,11 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
               'What are you reading today?'
             )}
           </p>
-          <p className="text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 truncate">Share a passage, a rating, or a reflection...</p>
+          <p className="text-[11px] sm:text-xs text-vibe-ink-muted mt-0.5 truncate">Share a passage, rating, or reflection</p>
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onOpenCreateModal(); }}
-          className="flex-shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium tracking-wide transition-colors cursor-pointer"
+          className="flex-shrink-0 flex items-center gap-1 px-3.5 py-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" strokeWidth={2} />
           <span>Share</span>

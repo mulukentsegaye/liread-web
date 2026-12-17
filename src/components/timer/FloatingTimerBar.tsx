@@ -67,7 +67,7 @@ export const FloatingTimerBar: React.FC = () => {
       className={`fixed ${
         isIdle
           ? 'hidden md:flex md:bottom-5 md:right-6 md:left-auto md:translate-x-0 md:max-w-[390px] md:rounded-full md:px-4'
-          : 'flex bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] md:bottom-6 left-1/2 -translate-x-1/2 w-[94%] sm:w-[88%] md:max-w-xl rounded-[4px] p-2 sm:p-2.5 px-3.5 sm:px-4'
+          : 'flex bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] md:bottom-6 left-1/2 -translate-x-1/2 w-[94%] sm:w-[88%] md:max-w-xl rounded-2xl p-2.5 sm:p-3 px-3.5 sm:px-4'
       } z-40 py-2 bg-vibe-card/95 backdrop-blur-md border border-vibe-border shadow-vibe-elevated items-center justify-between gap-2 sm:gap-3 cursor-pointer transition-all duration-300 group hover:border-vibe-accent/40 ${
         isFullScreenOpen ? 'opacity-0 pointer-events-none translate-y-4' : 'opacity-100 translate-y-0'
       }`}
@@ -108,7 +108,7 @@ export const FloatingTimerBar: React.FC = () => {
         <AmbientAudioController compact />
 
         <div className="text-right">
-          <div className="font-mono text-sm sm:text-base font-semibold tracking-tight leading-none text-vibe-ink tabular-nums">
+          <div className="font-sans text-sm sm:text-base font-semibold tracking-tight leading-none text-vibe-ink tabular-nums">
             {formatTime(seconds)}
           </div>
           <span className="hidden sm:inline-block text-[10px] font-medium text-vibe-ink-muted">
@@ -121,7 +121,7 @@ export const FloatingTimerBar: React.FC = () => {
           type="button"
           onClick={handleTogglePlay}
           aria-label={isRunning ? 'Pause timer' : (seconds > 0 ? 'Resume timer' : 'Start timer')}
-          className="h-9 px-3 sm:px-3.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           {isRunning ? (
             <>
@@ -141,7 +141,7 @@ export const FloatingTimerBar: React.FC = () => {
           type="button"
           onClick={handleStop}
           aria-label="Stop and log reading session"
-          className="w-9 h-9 flex items-center justify-center rounded-[3px] bg-vibe-card-subtle border border-vibe-border text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
+          className="w-9 h-9 flex items-center justify-center rounded-full bg-vibe-card-subtle border border-vibe-border text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
           title="Stop & save session"
         >
           <Square className="w-3.5 h-3.5 fill-current" />

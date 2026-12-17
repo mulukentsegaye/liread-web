@@ -1049,30 +1049,116 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           onViewBookDetails={onViewBookDetails}
         />
       ) : (
-        /* Editorial Two-Tone Split Showcase & Global Shelves */
+        /* Editorial Showcase & Mobile-First Discovery Flow */
         <>
-          <section className="relative -mx-3.5 sm:-mx-6 -mt-5 sm:-mt-6 border-b border-vibe-border/60 overflow-hidden">
+          <section className="relative -mx-3.5 sm:-mx-6 -mt-3.5 sm:-mt-6 border-b border-vibe-border/60 overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-12 relative">
-              {/* LEFT WARM-CREAM CANVAS: Greeting, Start Reading, Popular Now & Curated Collections */}
-              <div className="lg:col-span-7 bg-[#F5F3EC] dark:bg-[#141922] px-5 sm:px-8 lg:px-10 pt-8 sm:pt-10 pb-9 space-y-9 min-w-0">
+              {/* LEFT WARM-CREAM CANVAS: Greeting, Book of the Week, Popular Now & Curated Collections */}
+              <div className="lg:col-span-7 bg-[#F5F3EC] dark:bg-[#141922] px-4 sm:px-8 lg:px-10 pt-6 sm:pt-10 pb-8 sm:pb-9 space-y-8 min-w-0">
                 {/* Top Hero Area */}
                 <div className="space-y-4 lg:pr-32 xl:pr-40">
-                  <div className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-[#7A7D82] dark:text-slate-400">
+                  <div className="inline-flex items-center gap-2 text-[10.5px] font-sans uppercase tracking-[0.14em] text-[#7A7D82] dark:text-slate-400">
                     <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
                     <span>Book of the Week · {daysRemainingInWeek}d left</span>
                   </div>
 
-                  <h1 className="font-display text-3xl sm:text-[40px] font-normal tracking-[-0.015em] text-[#1E2022] dark:text-slate-100 leading-[1.12]">
+                  <h1 className="font-display text-[28px] sm:text-[40px] font-normal tracking-[-0.015em] text-[#1E2022] dark:text-slate-100 leading-[1.12]">
                     Happy reading,
                     <br />
                     {firstName}
                   </h1>
 
-                  <p className="text-xs sm:text-[13.5px] text-[#6E7175] dark:text-slate-400 leading-[1.68] max-w-[320px]">
+                  <p className="hidden lg:block text-[13.5px] text-[#6E7175] dark:text-slate-400 leading-[1.68] max-w-[320px]">
                     {bookOfTheWeek.tagline}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                  {/* Unified Mobile Book-of-the-Week Feature Card */}
+                  <div className="lg:hidden rounded-2xl bg-white/85 dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-4 space-y-4 shadow-sm">
+                    <div className="flex justify-center pt-1">
+                      <OpenBookSpreadShowcase
+                        title={bookOfTheWeek.title}
+                        author={bookOfTheWeek.author}
+                        coverSrc={bookOfTheWeek.coverImageUrl}
+                        excerpt={bookOfTheWeek.description || bookOfTheWeek.tagline}
+                        onClick={() =>
+                          onViewBookDetails({
+                            title: bookOfTheWeek.title,
+                            author: bookOfTheWeek.author,
+                            coverImageUrl: bookOfTheWeek.coverImageUrl,
+                            firstPublishYear: bookOfTheWeek.firstPublishYear,
+                            workKey: bookOfTheWeek.workKey,
+                            description: bookOfTheWeek.description || bookOfTheWeek.tagline,
+                          })
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 pt-1 border-t border-vibe-border/50">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
+                        <span className="text-vibe-accent font-semibold">
+                          {bookOfTheWeek.readTimeMinutes}m summary
+                        </span>
+                        <span className="text-vibe-ink-muted">
+                          {bookOfTheWeek.categoryLabel}
+                        </span>
+                      </div>
+
+                      <h2
+                        onClick={() =>
+                          onViewBookDetails({
+                            title: bookOfTheWeek.title,
+                            author: bookOfTheWeek.author,
+                            coverImageUrl: bookOfTheWeek.coverImageUrl,
+                            firstPublishYear: bookOfTheWeek.firstPublishYear,
+                            workKey: bookOfTheWeek.workKey,
+                            description: bookOfTheWeek.description,
+                          })
+                        }
+                        className="font-display text-xl font-medium text-vibe-ink leading-snug cursor-pointer"
+                      >
+                        {bookOfTheWeek.title}
+                      </h2>
+
+                      <p className="text-xs text-vibe-ink-muted">by {bookOfTheWeek.author}</p>
+
+                      <p className="text-xs text-vibe-ink-secondary leading-relaxed line-clamp-3 pt-0.5">
+                        {bookOfTheWeek.description || bookOfTheWeek.tagline}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 pt-0.5">
+                      <StartReadingButton
+                        label="Start reading"
+                        variant="charcoal"
+                        onClick={() =>
+                          onStartTimer(
+                            bookOfTheWeek.title,
+                            bookOfTheWeek.author,
+                            bookOfTheWeek.coverImageUrl
+                          )
+                        }
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onViewBookDetails({
+                            title: bookOfTheWeek.title,
+                            author: bookOfTheWeek.author,
+                            coverImageUrl: bookOfTheWeek.coverImageUrl,
+                            firstPublishYear: bookOfTheWeek.firstPublishYear,
+                            workKey: bookOfTheWeek.workKey,
+                            description: bookOfTheWeek.description || bookOfTheWeek.tagline,
+                          })
+                        }
+                        className="text-xs font-medium text-vibe-ink-secondary hover:text-vibe-accent underline underline-offset-4 cursor-pointer transition-colors"
+                      >
+                        View details
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Desktop CTAs */}
+                  <div className="hidden lg:flex flex-wrap items-center gap-3 pt-1">
                     <StartReadingButton
                       label="Start reading"
                       variant="charcoal"
@@ -1101,51 +1187,45 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       View details
                     </button>
                   </div>
-
-                  {/* Mobile / Tablet Inline Open Book Spread Showcase */}
-                  <div className="lg:hidden pt-4 flex justify-center">
-                    <OpenBookSpreadShowcase
-                      title={bookOfTheWeek.title}
-                      author={bookOfTheWeek.author}
-                      coverSrc={bookOfTheWeek.coverImageUrl}
-                      excerpt={bookOfTheWeek.description || bookOfTheWeek.tagline}
-                      onClick={() =>
-                        onViewBookDetails({
-                          title: bookOfTheWeek.title,
-                          author: bookOfTheWeek.author,
-                          coverImageUrl: bookOfTheWeek.coverImageUrl,
-                          firstPublishYear: bookOfTheWeek.firstPublishYear,
-                          workKey: bookOfTheWeek.workKey,
-                          description: bookOfTheWeek.description || bookOfTheWeek.tagline,
-                        })
-                      }
-                    />
-                  </div>
                 </div>
 
                 {/* Popular Now — 4 Crisp Borderless Volumes */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <h2 className="font-display text-lg sm:text-[21px] font-normal text-[#1E2022] dark:text-slate-100 shrink-0">
                         Popular Now
                       </h2>
-                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 overflow-x-auto scrollbar-none">
-                        {POPULAR_SHELF_OPTIONS.map((opt, idx) => (
-                          <button
-                            key={opt.slug}
-                            type="button"
-                            onClick={() => setPopularShelfIdx(idx)}
-                            className={`px-2 py-0.5 rounded-full text-[10.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                              popularShelfIdx === idx
-                                ? 'bg-[#1E2022] dark:bg-vibe-accent text-white'
-                                : 'text-[#767980] dark:text-slate-400 hover:text-vibe-ink'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedCategory(
+                            (POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).category
+                          )
+                        }
+                        aria-label="Browse all popular titles in this category"
+                        title="See full shelf"
+                        className="sm:hidden text-xs font-medium text-vibe-accent cursor-pointer"
+                      >
+                        See all →
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 sm:pb-0">
+                      {POPULAR_SHELF_OPTIONS.map((opt, idx) => (
+                        <button
+                          key={opt.slug}
+                          type="button"
+                          onClick={() => setPopularShelfIdx(idx)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                            popularShelfIdx === idx
+                              ? 'bg-[#1E2022] dark:bg-vibe-accent text-white'
+                              : 'text-[#767980] dark:text-slate-400 hover:text-vibe-ink bg-black/[0.04] dark:bg-white/[0.05] sm:bg-transparent'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
                     </div>
 
                     <button
@@ -1157,7 +1237,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       }
                       aria-label="Browse all popular titles in this category"
                       title="See full shelf"
-                      className="p-1 rounded-full text-[#6E7175] hover:text-vibe-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                      className="hidden sm:flex p-1 rounded-full text-[#6E7175] hover:text-vibe-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
@@ -1196,7 +1276,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   )}
                 </div>
 
-                {/* Curated Collections Strip (paired miniature books matching New Series Collection) */}
+                {/* Curated Collections Card (readable full title & tagline on mobile) */}
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between">
                     <h2 className="font-display text-lg sm:text-[20px] font-normal text-[#1E2022] dark:text-slate-100">
@@ -1205,10 +1285,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setCollectionIdx((prev) => (prev + 1) % CATEGORY_CONFIGS.length)}
-                      title="Cycle collection"
-                      className="p-1 rounded-full text-[#6E7175] hover:text-vibe-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                      title="Next collection"
+                      className="text-xs font-medium text-vibe-accent hover:underline cursor-pointer"
                     >
-                      <MoreHorizontal className="w-4 h-4" />
+                      Next →
                     </button>
                   </div>
 
@@ -1222,12 +1302,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         setSelectedCategory(activeCollection.name);
                       }
                     }}
-                    className="group flex items-center justify-between gap-4 py-2 rounded-[4px] hover:bg-black/[0.03] dark:hover:bg-white/[0.03] px-2 -mx-2 transition-colors cursor-pointer"
+                    className="group rounded-2xl bg-white/80 dark:bg-vibe-card border border-black/[0.06] dark:border-vibe-border p-3.5 sm:p-4 hover:border-vibe-accent/40 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="flex items-center gap-4 min-w-0">
+                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                       {/* Paired Overlapping Miniature Books */}
-                      <div className="relative w-16 h-12 shrink-0 flex items-center">
-                        <div className="w-8 h-12 rounded-[1px] overflow-hidden shadow-md -rotate-6 border border-black/10 bg-vibe-card z-10">
+                      <div className="relative w-14 h-12 shrink-0 flex items-center mt-0.5 sm:mt-0">
+                        <div className="w-8 h-12 rounded-[2px] overflow-hidden shadow-md -rotate-6 border border-black/10 bg-vibe-card z-10">
                           <SmartBookCover
                             title={popularBooks[0]?.title || activeCollection.shelfTitle}
                             author={popularBooks[0]?.author || 'Liread'}
@@ -1236,7 +1316,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                             className="w-full h-full"
                           />
                         </div>
-                        <div className="w-8 h-12 rounded-[1px] overflow-hidden shadow-md rotate-3 -ml-2 border border-black/10 bg-vibe-card">
+                        <div className="w-8 h-12 rounded-[2px] overflow-hidden shadow-md rotate-3 -ml-2 border border-black/10 bg-vibe-card">
                           <SmartBookCover
                             title={popularBooks[1]?.title || activeCollection.badgeLabel}
                             author={popularBooks[1]?.author || 'Open Library'}
@@ -1247,19 +1327,24 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="min-w-0">
-                        <h3 className="text-[13px] font-semibold text-[#1E2022] dark:text-slate-100 truncate group-hover:text-vibe-accent transition-colors">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <h3 className="text-[14px] font-semibold text-[#1E2022] dark:text-slate-100 leading-snug group-hover:text-vibe-accent transition-colors">
                           {activeCollection.shelfTitle}
                         </h3>
-                        <p className="text-[11px] italic text-[#7D8087] dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-[11.5px] text-[#7D8087] dark:text-slate-400 leading-relaxed line-clamp-2">
                           {activeCollection.tagline}
                         </p>
                       </div>
                     </div>
 
-                    <span className="text-xs font-mono text-[#6E7175] dark:text-slate-400 shrink-0 group-hover:text-vibe-accent transition-colors">
-                      {activeCollection.badgeLabel} →
-                    </span>
+                    <div className="flex items-center justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-vibe-border/40 shrink-0">
+                      <span className="sm:hidden text-[11px] font-medium text-vibe-ink-muted">
+                        {activeCollection.badgeLabel}
+                      </span>
+                      <span className="text-xs font-medium text-vibe-accent group-hover:translate-x-0.5 transition-transform">
+                        Explore shelf →
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1285,8 +1370,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 />
               </div>
 
-              {/* RIGHT CRISP-WHITE PANEL: Active Book Monograph, Schedule Reading, Reader Friends */}
-              <div className="lg:col-span-5 bg-white dark:bg-[#0F141D] lg:border-l border-vibe-border/60 px-5 sm:px-8 pt-8 sm:pt-10 pb-9 space-y-8 min-w-0">
+              {/* RIGHT CRISP PANEL ON DESKTOP (Active Monograph, Schedule Reading, Reader Friends) */}
+              <div className="hidden lg:block lg:col-span-5 bg-white dark:bg-[#0F141D] lg:border-l border-vibe-border/60 px-5 sm:px-8 pt-8 sm:pt-10 pb-9 space-y-8 min-w-0">
                 {/* Active Book Monograph */}
                 <div className="space-y-3 lg:pl-32 xl:pl-40">
                   <h2
@@ -1352,27 +1437,36 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   <div className="grid grid-cols-7 gap-1 text-center">
                     {scheduleWeekDays.map((day) => {
                       const isSelected = day.iso === selectedDateIso;
+                      const isHighlighted = isSelected || day.isToday;
                       return (
                         <button
                           key={day.iso}
                           type="button"
                           onClick={() => setSelectedDateIso(day.iso)}
-                          className={`py-2.5 px-1 rounded-full flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
-                            isSelected || day.isToday
-                              ? 'bg-[#F4F1EA] dark:bg-vibe-accent-subtle ring-1 ring-vibe-accent/20'
+                          className={`py-2 px-1 rounded-xl flex flex-col items-center gap-1 transition-colors cursor-pointer ${
+                            isHighlighted
+                              ? 'bg-[#F4F1EA] dark:bg-vibe-accent-subtle/60'
                               : 'hover:bg-vibe-card-subtle'
                           }`}
                         >
                           <span
                             className={`text-[10.5px] font-medium ${
-                              isSelected || day.isToday
-                                ? 'text-[#C86D51] dark:text-[#52A882]'
+                              isHighlighted
+                                ? 'text-vibe-accent font-semibold'
                                 : 'text-vibe-ink-muted'
                             }`}
                           >
                             {day.label}
                           </span>
-                          <span className="text-xs font-semibold text-vibe-ink font-mono">
+                          <span
+                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-sans font-semibold tabular-nums transition-colors ${
+                              isSelected
+                                ? 'bg-vibe-accent text-white'
+                                : day.isToday
+                                ? 'border border-vibe-accent/40 text-vibe-ink'
+                                : 'text-vibe-ink'
+                            }`}
+                          >
                             {day.dayNum}
                           </span>
                           <span
@@ -1666,6 +1760,97 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 />
               );
             })}
+          </div>
+
+          {/* Mobile-Friendly Weekly Reading Calendar (placed neatly below shelves on phone/tablet) */}
+          <div className="lg:hidden rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-normal text-vibe-ink">
+                Reading Schedule
+              </h3>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setWeekOffset((w) => w - 1)}
+                  aria-label="Previous week"
+                  className="p-1.5 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWeekOffset((w) => w + 1)}
+                  aria-label="Next week"
+                  className="p-1.5 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {scheduleWeekDays.map((day) => {
+                const isSelected = day.iso === selectedDateIso;
+                const isHighlighted = isSelected || day.isToday;
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    onClick={() => setSelectedDateIso(day.iso)}
+                    className={`py-2 px-0.5 rounded-xl flex flex-col items-center gap-1 transition-colors cursor-pointer ${
+                      isHighlighted
+                        ? 'bg-vibe-accent-subtle/60'
+                        : 'hover:bg-vibe-card-subtle'
+                    }`}
+                  >
+                    <span
+                      className={`text-[10px] font-medium ${
+                        isHighlighted ? 'text-vibe-accent font-semibold' : 'text-vibe-ink-muted'
+                      }`}
+                    >
+                      {day.label}
+                    </span>
+                    <span
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-sans font-semibold tabular-nums transition-colors ${
+                        isSelected
+                          ? 'bg-vibe-accent text-white'
+                          : day.isToday
+                          ? 'border border-vibe-accent/40 text-vibe-ink'
+                          : 'text-vibe-ink'
+                      }`}
+                    >
+                      {day.dayNum}
+                    </span>
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        day.minutes > 0 ? 'bg-vibe-accent' : 'bg-transparent'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-vibe-ink-muted pt-1 border-t border-vibe-border/50">
+              <span>
+                {selectedDayMinutes > 0
+                  ? `${selectedDayMinutes}m quiet reading logged`
+                  : 'No session logged on selected day'}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onStartTimer(
+                    bookOfTheWeek.title,
+                    bookOfTheWeek.author,
+                    bookOfTheWeek.coverImageUrl
+                  )
+                }
+                className="text-vibe-accent font-medium hover:underline cursor-pointer"
+              >
+                Log session
+              </button>
+            </div>
           </div>
         </>
       )}

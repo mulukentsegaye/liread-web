@@ -25,7 +25,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
   return (
     <nav 
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-vibe-card/90 backdrop-blur-xl border-t border-vibe-border/70 px-2 pt-1 pb-[max(0.4rem,calc(env(safe-area-inset-bottom)+0.25rem))] flex items-center justify-around shadow-vibe-elevated transition-colors duration-300 select-none"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-vibe-card/95 backdrop-blur-xl border-t border-vibe-border/70 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] flex items-center justify-around transition-colors duration-300 select-none"
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -38,29 +38,28 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
             onClick={() => onTabChange(item.id)}
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
-            className="flex-1 min-w-0 h-12 flex flex-col items-center justify-center relative transition-transform duration-150 active:scale-90 cursor-pointer outline-none"
+            className="flex-1 min-w-0 h-12 flex flex-col items-center justify-center relative transition-transform duration-150 active:scale-92 cursor-pointer outline-none"
           >
-            <div className="relative flex items-center justify-center">
-              <Icon 
-                className={`w-5 h-5 transition-all duration-200 ${
-                  active 
-                    ? 'text-vibe-accent stroke-[2.2] scale-105' 
-                    : 'text-vibe-ink-muted/80 stroke-[1.6] hover:text-vibe-ink'
-                }`} 
+            <div
+              className={`flex items-center justify-center px-3.5 py-1 rounded-full transition-colors duration-200 ${
+                active ? 'bg-vibe-accent-subtle text-vibe-accent' : 'text-vibe-ink-muted/80'
+              }`}
+            >
+              <Icon
+                className={`w-[18px] h-[18px] transition-all duration-200 ${
+                  active ? 'stroke-[2.15]' : 'stroke-[1.6]'
+                }`}
               />
             </div>
-            <span 
-              className={`text-[10px] leading-tight tracking-tight mt-0.5 truncate max-w-[62px] transition-colors duration-200 ${
-                active 
-                  ? 'text-vibe-accent font-semibold' 
-                  : 'text-vibe-ink-muted/80 font-normal hover:text-vibe-ink'
+            <span
+              className={`text-[10.5px] leading-tight tracking-tight mt-0.5 truncate max-w-[68px] transition-colors duration-200 ${
+                active
+                  ? 'text-vibe-ink font-semibold'
+                  : 'text-vibe-ink-muted/80 font-normal'
               }`}
             >
               {item.label}
             </span>
-            {active && (
-              <span className="absolute bottom-0.5 w-6 h-[2px] bg-vibe-accent animate-in fade-in duration-200" />
-            )}
           </button>
         );
       })}
