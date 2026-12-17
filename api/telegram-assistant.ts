@@ -82,6 +82,7 @@ interface BookDraft {
   author?: string;
   description?: string;
   genre?: string;
+  genres?: string[];
   rating?: string;
   coverPhotoFileId?: string;
   coverUrl?: string;
@@ -119,14 +120,24 @@ const GENRE_PRESETS = [
   'Philosophy',
   'Business',
   'Productivity',
+  'Finance',
   'Fiction',
-  'Science',
+  'Classic',
+  'Mystery',
+  'Thriller',
+  'Fantasy',
+  'Sci-Fi',
+  'Romance',
   'History',
   'Biography',
+  'Science',
+  'Spirituality',
   'Mindfulness',
+  'Health',
+  'Memoir',
 ];
 
-const RATING_PRESETS = ['5.0', '4.9', '4.8', '4.7', '4.5', '4.3'];
+const RATING_PRESETS = ['5.0', '4.8', '4.5', '4.2', '4.0', '3.5'];
 
 const MAX_DESCRIPTION_CHARS = 195;
 const MAX_DESCRIPTION_LINES = 2;
@@ -272,12 +283,55 @@ function smartTruncateDescription(text: string, maxLen = 180): string {
 }
 
 function parseRatingInput(raw: string): string | null {
-  const match = raw.replace(',', '.').match(/(\d(?:\.\d{1,2})?)/);
+  const cleaned = raw.replace(',', '.').trim();
+  const match =
+    cleaned.match(/^(\d+(?:\.\d{1,2})?)(?:\s*\/\s*5)?$/i) ||
+    cleaned.match(/(\d+(?:\.\d{1,2})?)/);
   if (!match) return null;
   const num = Number(match[1]);
-  if (!Number.isFinite(num) || num <= 0 || num > 5) return null;
-  const formatted = Number.isInteger(num) ? `${num}.0` : String(Math.round(num * 10) / 10);
+  if (!Number.isFinite(num) || num < 0 || num > 5) return null;
+  const formatted = Number.isInteger(num)
+    ? `${num}.0`
+    : String(Number(num.toFixed(2)));
   return `${formatted}/5`;
+}
+
+function getSelectedGenres(draft: BookDraft): string[] {
+  if (Array.isArray(draft.genres) && draft.genres.length > 0) {
+    return draft.genres;
+  }
+  if (!draft.genre) return [];
+  return draft.genre
+    .split(/[,·]+/)
+    .map((g) => g.trim())
+    .filter(Boolean);
+}
+
+function applySelectedGenres(draft: BookDraft, list: string[]): BookDraft {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const item of list) {
+    const clean = item.trim().slice(0, 35);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(clean);
+    }
+  }
+  return {
+    ...draft,
+    genres: unique,
+    genre: unique.length > 0 ? unique.join(', ') : undefined,
+  };
+}
+
+function mergeCustomGenres(existing: string[], rawInput: string): string[] {
+  const incoming = rawInput
+    .split(/[,;\n·]+/)
+    .map((g) => g.trim())
+    .filter(Boolean);
+  return [...existing, ...incoming];
 }
 
 function buildDownloadCtaUrl(deliveryBotUsername: string, vaultMessageId: number | string): string {
@@ -695,6 +749,24 @@ async function sendText(
   return resp;
 }
 
+async function editText(
+  token: string,
+  chatId: number | string,
+  messageId: number,
+  text: string,
+  replyMarkup?: Record<string, any>
+): Promise<boolean> {
+  const resp = await tgCall(token, 'editMessageText', {
+    chat_id: chatId,
+    message_id: messageId,
+    text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+  return Boolean(resp.ok);
+}
+
 async function answerCallback(
   token: string,
   callbackQueryId: string,
@@ -777,6 +849,72 @@ async function findOpenLibraryCover(title: string, author?: string): Promise<str
 // ============================================================================
 
 const CANCEL_ROW = [{ text: '❌ Cancel', callback_data: 'wiz:cancel' }];
+
+function buildGenrePickerScreen(draft: BookDraft): {
+  text: string;
+  replyMarkup: Record<string, any>;
+} {
+  const selected = getSelectedGenres(draft);
+  const selectedLower = new Set(selected.map((g) => g.toLowerCase()));
+  const presetLower = new Set(GENRE_PRESETS.map((g) => g.toLowerCase()));
+
+  const rows: Array<Array<{ text: string; callback_data: string }>> = [];
+  for (let i = 0; i < GENRE_PRESETS.length; i += 2) {
+    const pair = GENRE_PRESETS.slice(i, i + 2).map((genre, offset) => {
+      const idx = i + offset;
+      const isSelected = selectedLower.has(genre.toLowerCase());
+      return {
+        text: isSelected ? `✅ ${genre}` : genre,
+        callback_data: `wiz:gt:${idx}`,
+      };
+    });
+    rows.push(pair);
+  }
+
+  // Render any custom user-added genres so they can also be toggled off with 1 tap
+  const customButtons: Array<{ text: string; callback_data: string }> = [];
+  selected.forEach((genre, idx) => {
+    if (!presetLower.has(genre.toLowerCase())) {
+      customButtons.push({
+        text: `✅ ${genre}`,
+        callback_data: `wiz:gr:${idx}`,
+      });
+    }
+  });
+  for (let i = 0; i < customButtons.length; i += 2) {
+    rows.push(customButtons.slice(i, i + 2));
+  }
+
+  if (selected.length > 0) {
+    rows.push([
+      {
+        text: `✅ Done Choosing (${selected.length})`,
+        callback_data: 'wiz:genre_done',
+      },
+      { text: '🧹 Clear All', callback_data: 'wiz:genre_clear' },
+    ]);
+  }
+
+  rows.push([{ text: '➕ Add Your Own Genre', callback_data: 'wiz:genre_custom' }]);
+  rows.push([
+    { text: '⏭️ Skip Genres', callback_data: 'wiz:skip:genre' },
+    { text: '❌ Cancel', callback_data: 'wiz:cancel' },
+  ]);
+
+  const selectedLine =
+    selected.length > 0
+      ? `Selected (${selected.length}): <b>${escapeHtml(selected.join(', '))}</b>`
+      : `Selected: <i>None yet</i>`;
+
+  const text =
+    `🏷️ <b>Step 4 of 7 — Genres / Categories</b>\n\n` +
+    `${selectedLine}\n\n` +
+    `• Tap categories below to select or remove multiple genres\n` +
+    `• Or tap <b>➕ Add Your Own Genre</b> (or type comma-separated genres like <code>Stoicism, Leadership</code>)\n` +
+    `• Tap <b>✅ Done Choosing</b> when finished`;
+
+  return { text, replyMarkup: { inline_keyboard: rows } };
+}
 
 async function sendHomeMenu(
   token: string,
@@ -861,25 +999,8 @@ async function promptForStep(
   }
 
   if (step === 'genre') {
-    const rows: Array<Array<{ text: string; callback_data: string }>> = [];
-    for (let i = 0; i < GENRE_PRESETS.length; i += 2) {
-      const pair = GENRE_PRESETS.slice(i, i + 2).map((g) => ({
-        text: g,
-        callback_data: `wiz:genre:${g}`,
-      }));
-      rows.push(pair);
-    }
-    rows.push([
-      { text: '⏭️ Skip Genre', callback_data: 'wiz:skip:genre' },
-      { text: '❌ Cancel', callback_data: 'wiz:cancel' },
-    ]);
-
-    await sendText(
-      token,
-      chatId,
-      `🏷️ <b>Step 4 of 7 — Genre / Category</b>\n\nTap a category below or type any custom genre (e.g. <code>Stoicism</code>).`,
-      { inline_keyboard: rows }
-    );
+    const screen = buildGenrePickerScreen(draft);
+    await sendText(token, chatId, screen.text, screen.replyMarkup);
     return draft;
   }
 
@@ -887,11 +1008,14 @@ async function promptForStep(
     await sendText(
       token,
       chatId,
-      `⭐ <b>Step 5 of 7 — Rating</b>\n\nPick a rating or type a score between <code>0.1</code> and <code>5.0</code> (e.g. <code>4.8</code>).`,
+      `⭐ <b>Step 5 of 7 — Book Rating</b>\n\n` +
+        `Type <b>any number between <code>0</code> and <code>5</code></b> directly in chat (e.g. <code>4.65</code>, <code>3.9</code>, <code>0.5</code>, or <code>5</code>),\n` +
+        `or tap a quick preset below:`,
       {
         inline_keyboard: [
           RATING_PRESETS.slice(0, 3).map((r) => ({ text: `⭐ ${r}`, callback_data: `wiz:rating:${r}` })),
           RATING_PRESETS.slice(3, 6).map((r) => ({ text: `⭐ ${r}`, callback_data: `wiz:rating:${r}` })),
+          [{ text: '✍️ Type Custom Rating (0–5)', callback_data: 'wiz:rating_custom' }],
           [
             { text: '⏭️ Skip Rating', callback_data: 'wiz:skip:rating' },
             { text: '❌ Cancel', callback_data: 'wiz:cancel' },
@@ -1331,27 +1455,37 @@ async function handleAuthorizedMessage(
     return;
   }
 
-  // Step 4: Genre (allows custom typed text too)
+  // Step 4: Genres (multi-select toggle + custom genres)
   if (currentStep === 'genre') {
     if (!text) {
-      await sendText(token, chatId, 'Please type a genre name or tap one of the genre buttons above.');
+      await sendText(
+        token,
+        chatId,
+        'Please type custom genre name(s) (e.g. <code>Stoicism, Leadership</code>) or use the buttons above.'
+      );
       return;
     }
-    draft.genre = text.slice(0, 40);
-    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'rating';
-    draft.editingSingleField = false;
-    await advanceToStep(token, chatId, userId, nextStep, draft);
+
+    const updatedDraft = applySelectedGenres(
+      draft,
+      mergeCustomGenres(getSelectedGenres(draft), text)
+    );
+    const saved = await persistWizardState(token, chatId, userId, 'genre', updatedDraft);
+    if (!saved) return;
+
+    const screen = buildGenrePickerScreen(updatedDraft);
+    await sendText(token, chatId, screen.text, screen.replyMarkup);
     return;
   }
 
-  // Step 5: Rating (allows custom typed number too)
+  // Step 5: Rating (any number 0 to 5 accepted)
   if (currentStep === 'rating') {
     const parsed = text ? parseRatingInput(text) : null;
     if (!parsed) {
       await sendText(
         token,
         chatId,
-        '⚠️ Please send a rating between <code>0.1</code> and <code>5.0</code> (e.g. <code>4.8</code>), or tap one of the preset buttons.'
+        '⚠️ Please send any number between <code>0</code> and <code>5</code> (e.g. <code>4.65</code>, <code>3.8</code>, <code>0.5</code>, or <code>5</code>), or tap a preset button.'
       );
       return;
     }
@@ -1511,14 +1645,145 @@ async function handleAuthorizedCallback(
     return;
   }
 
+  if (data.startsWith('wiz:gt:')) {
+    const idx = Number(data.slice('wiz:gt:'.length));
+    const genreName = Number.isInteger(idx) ? GENRE_PRESETS[idx] : undefined;
+    if (!genreName) {
+      await answerCallback(token, cb.id);
+      return;
+    }
+
+    const current = getSelectedGenres(draft);
+    const exists = current.some((g) => g.toLowerCase() === genreName.toLowerCase());
+    const nextList = exists
+      ? current.filter((g) => g.toLowerCase() !== genreName.toLowerCase())
+      : [...current, genreName];
+
+    const updatedDraft = applySelectedGenres(draft, nextList);
+    const saved = await persistWizardState(token, chatId, userId, 'genre', updatedDraft);
+    if (!saved) {
+      await answerCallback(token, cb.id);
+      return;
+    }
+
+    await answerCallback(token, cb.id, exists ? `Removed ${genreName}` : `Added ${genreName}`);
+    const screen = buildGenrePickerScreen(updatedDraft);
+    if (cb.message?.message_id) {
+      const edited = await editText(
+        token,
+        chatId,
+        cb.message.message_id,
+        screen.text,
+        screen.replyMarkup
+      );
+      if (!edited) {
+        await sendText(token, chatId, screen.text, screen.replyMarkup);
+      }
+    } else {
+      await sendText(token, chatId, screen.text, screen.replyMarkup);
+    }
+    return;
+  }
+
+  if (data.startsWith('wiz:gr:')) {
+    const idx = Number(data.slice('wiz:gr:'.length));
+    const current = getSelectedGenres(draft);
+    const removedName = Number.isInteger(idx) ? current[idx] : undefined;
+    if (!removedName) {
+      await answerCallback(token, cb.id);
+      return;
+    }
+
+    const nextList = current.filter((_, i) => i !== idx);
+    const updatedDraft = applySelectedGenres(draft, nextList);
+    const saved = await persistWizardState(token, chatId, userId, 'genre', updatedDraft);
+    if (!saved) {
+      await answerCallback(token, cb.id);
+      return;
+    }
+
+    await answerCallback(token, cb.id, `Removed ${removedName}`);
+    const screen = buildGenrePickerScreen(updatedDraft);
+    if (cb.message?.message_id) {
+      await editText(token, chatId, cb.message.message_id, screen.text, screen.replyMarkup);
+    }
+    return;
+  }
+
+  if (data === 'wiz:genre_clear') {
+    const updatedDraft = applySelectedGenres(draft, []);
+    const saved = await persistWizardState(token, chatId, userId, 'genre', updatedDraft);
+    await answerCallback(token, cb.id, 'Cleared all genres');
+    if (!saved) return;
+
+    const screen = buildGenrePickerScreen(updatedDraft);
+    if (cb.message?.message_id) {
+      await editText(token, chatId, cb.message.message_id, screen.text, screen.replyMarkup);
+    }
+    return;
+  }
+
+  if (data === 'wiz:genre_custom') {
+    await answerCallback(token, cb.id);
+    await sendText(
+      token,
+      chatId,
+      `✍️ <b>Add Custom Genre(s)</b>\n\n` +
+        `Type one genre or several separated by commas (e.g. <code>Stoicism</code> or <code>Neuroscience, Habits</code>).\n` +
+        `They will be added right to your selected list.`,
+      {
+        force_reply: true,
+        input_field_placeholder: 'e.g. Stoicism, Leadership',
+      }
+    );
+    return;
+  }
+
+  if (data === 'wiz:genre_done') {
+    const selected = getSelectedGenres(draft);
+    if (selected.length === 0) {
+      await answerCallback(
+        token,
+        cb.id,
+        'Pick or type at least one genre first, or tap Skip Genres.',
+        true
+      );
+      return;
+    }
+
+    await answerCallback(token, cb.id, `Saved ${selected.length} genre${selected.length > 1 ? 's' : ''}!`);
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    const updatedDraft = applySelectedGenres(draft, selected);
+    const nextStep: WizardStep = updatedDraft.editingSingleField ? 'preview' : 'rating';
+    updatedDraft.editingSingleField = false;
+    await advanceToStep(token, chatId, userId, nextStep, updatedDraft);
+    return;
+  }
+
   if (data.startsWith('wiz:genre:')) {
     const genre = data.slice('wiz:genre:'.length);
-    await answerCallback(token, cb.id, `Genre: ${genre}`);
-    await clearInlineButtons(token, chatId, cb.message?.message_id);
-    draft.genre = genre;
-    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'rating';
-    draft.editingSingleField = false;
-    await advanceToStep(token, chatId, userId, nextStep, draft);
+    const updatedDraft = applySelectedGenres(draft, [...getSelectedGenres(draft), genre]);
+    const saved = await persistWizardState(token, chatId, userId, 'genre', updatedDraft);
+    await answerCallback(token, cb.id, `Added ${genre}`);
+    if (saved && cb.message?.message_id) {
+      const screen = buildGenrePickerScreen(updatedDraft);
+      await editText(token, chatId, cb.message.message_id, screen.text, screen.replyMarkup);
+    }
+    return;
+  }
+
+  if (data === 'wiz:rating_custom') {
+    await answerCallback(token, cb.id);
+    await sendText(
+      token,
+      chatId,
+      `✍️ <b>Enter Custom Rating</b>\n\n` +
+        `Type any score between <code>0</code> and <code>5</code> (for example: <code>4.65</code>, <code>3.8</code>, <code>0.5</code>, or <code>5</code>).`,
+      {
+        force_reply: true,
+        input_field_placeholder: 'Enter number 0 to 5 (e.g. 4.65)',
+      }
+    );
     return;
   }
 
@@ -1571,6 +1836,7 @@ async function handleAuthorizedCallback(
       nextStep = draft.editingSingleField ? 'preview' : 'description';
     } else if (field === 'genre') {
       draft.genre = undefined;
+      draft.genres = [];
       nextStep = draft.editingSingleField ? 'preview' : 'rating';
     } else if (field === 'rating') {
       draft.rating = undefined;
