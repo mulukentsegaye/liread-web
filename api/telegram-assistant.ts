@@ -167,11 +167,16 @@ function getDeliveryBotUsername(): string {
   return raw.replace(/^@/, '') || 'lireadbooksbot';
 }
 
+function cleanEnvValue(raw?: string): string {
+  return (raw || '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
 function getSupabaseConfig(): { url: string; serviceKey: string } {
-  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
-    .trim()
-    .replace(/\/+$/, '');
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const url = cleanEnvValue(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL).replace(
+    /\/+$/,
+    ''
+  );
+  const serviceKey = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
   return { url, serviceKey };
 }
 
@@ -320,6 +325,74 @@ function buildChannelCaption(draft: BookDraft, maxLength = 1024): string {
 // SUPABASE REST STORAGE (SERVICE ROLE ONLY)
 // ============================================================================
 
+type SupabaseKeyDiagnostic =
+  | 'missing'
+  | 'legacy_service_role'
+  | 'secret_key'
+  | 'anon_wrong_key'
+  | 'publishable_wrong_key'
+  | 'unknown_jwt'
+  | 'unknown';
+
+function inspectSupabaseKey(key: string): SupabaseKeyDiagnostic {
+  if (!key) return 'missing';
+  if (key.startsWith('sb_secret_')) return 'secret_key';
+  if (key.startsWith('sb_publishable_')) return 'publishable_wrong_key';
+  if (key.startsWith('eyJ')) {
+    try {
+      const parts = key.split('.');
+      if (parts.length >= 2) {
+        const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const padded = b64 + '==='.slice((b64.length + 3) % 4);
+        const decoded =
+          typeof atob === 'function'
+            ? atob(padded)
+            : Buffer.from(padded, 'base64').toString('utf8');
+        const payload = JSON.parse(decoded) as { role?: string };
+        if (payload.role === 'service_role') return 'legacy_service_role';
+        if (payload.role === 'anon') return 'anon_wrong_key';
+        return 'unknown_jwt';
+      }
+    } catch {
+      return 'unknown_jwt';
+    }
+  }
+  return 'unknown';
+}
+
+function describeKeyDiagnostic(diag: SupabaseKeyDiagnostic): string {
+  switch (diag) {
+    case 'missing':
+      return 'SUPABASE_SERVICE_ROLE_KEY is missing.';
+    case 'anon_wrong_key':
+      return 'SUPABASE_SERVICE_ROLE_KEY is an "anon" public key — must be your "service_role" or "sb_secret_" key.';
+    case 'publishable_wrong_key':
+      return 'SUPABASE_SERVICE_ROLE_KEY is an "sb_publishable_" key — must be your "service_role" or "sb_secret_" key.';
+    case 'legacy_service_role':
+      return 'Legacy service_role JWT key detected.';
+    case 'secret_key':
+      return 'Supabase Secret key (sb_secret_) detected.';
+    case 'unknown_jwt':
+      return 'JWT key does not have role "service_role".';
+    default:
+      return 'Unrecognized key format in SUPABASE_SERVICE_ROLE_KEY.';
+  }
+}
+
+function buildSupabaseHeaders(serviceKey: string, prefer?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store, no-cache',
+    ...(prefer ? { Prefer: prefer } : {}),
+  };
+  // New sb_secret_ keys must use the apikey header only (no Bearer JWT header)
+  if (!serviceKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 async function supabaseRequest<T = any>(
   path: string,
   options: {
@@ -340,12 +413,7 @@ async function supabaseRequest<T = any>(
   try {
     const res = await fetch(`${url}/rest/v1/${path}`, {
       method: options.method || 'GET',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-        ...(options.prefer ? { Prefer: options.prefer } : {}),
-      },
+      headers: buildSupabaseHeaders(serviceKey, options.prefer),
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
     });
 
@@ -380,6 +448,12 @@ async function getSession(userId: number | string): Promise<{
   session: BotSessionRow | null;
   dbError?: string;
 }> {
+  const { serviceKey } = getSupabaseConfig();
+  const keyDiag = inspectSupabaseKey(serviceKey);
+  if (keyDiag === 'anon_wrong_key' || keyDiag === 'publishable_wrong_key') {
+    return { session: null, dbError: describeKeyDiagnostic(keyDiag) };
+  }
+
   const key = encodeURIComponent(sessionKey(userId));
   const res = await supabaseRequest<BotSessionRow[]>(
     `telegram_bot_sessions?id=eq.${key}&select=*&limit=1`
@@ -396,22 +470,100 @@ async function saveSession(
   step: WizardStep,
   draft: BookDraft
 ): Promise<{ ok: boolean; error?: string }> {
+  const payload = {
+    id: sessionKey(userId),
+    bot_kind: 'assistant',
+    admin_user_id: String(userId),
+    step,
+    draft,
+    updated_at: new Date().toISOString(),
+  };
+
   const res = await supabaseRequest<BotSessionRow[]>(
     'telegram_bot_sessions?on_conflict=id',
     {
       method: 'POST',
       prefer: 'resolution=merge-duplicates,return=representation',
-      body: {
-        id: sessionKey(userId),
-        bot_kind: 'assistant',
-        admin_user_id: String(userId),
-        step,
-        draft,
-        updated_at: new Date().toISOString(),
-      },
+      body: payload,
     }
   );
-  return { ok: res.ok, error: res.error };
+  if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+    return { ok: true };
+  }
+
+  if (res.ok) {
+    // Verify row read-back in case PostgREST omitted representation
+    const key = encodeURIComponent(sessionKey(userId));
+    const check = await supabaseRequest<BotSessionRow[]>(
+      `telegram_bot_sessions?id=eq.${key}&select=id,step&limit=1`
+    );
+    if (check.ok && Array.isArray(check.data) && check.data.length > 0 && check.data[0].step === step) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      error: 'Row did not persist in telegram_bot_sessions (check RLS / SUPABASE_SERVICE_ROLE_KEY).',
+    };
+  }
+
+  return { ok: false, error: res.error };
+}
+
+async function persistWizardState(
+  token: string,
+  chatId: number | string,
+  userId: string,
+  step: WizardStep,
+  draft: BookDraft
+): Promise<boolean> {
+  const { serviceKey } = getSupabaseConfig();
+  const keyDiag = inspectSupabaseKey(serviceKey);
+  if (keyDiag === 'anon_wrong_key' || keyDiag === 'publishable_wrong_key' || keyDiag === 'missing') {
+    await sendText(
+      token,
+      chatId,
+      `❌ <b>Could Not Save Session</b>\n\n` +
+        `<code>${escapeHtml(describeKeyDiagnostic(keyDiag))}</code>\n\n` +
+        `Update <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel Environment Variables and <b>Redeploy</b>.`
+    );
+    return false;
+  }
+
+  const saved = await saveSession(userId, step, draft);
+  if (!saved.ok) {
+    await sendText(
+      token,
+      chatId,
+      `❌ <b>Could Not Save Progress to Supabase</b>\n\n` +
+        `Reason: <code>${escapeHtml(saved.error || 'Unknown database error')}</code>\n` +
+        `Key check: <code>${escapeHtml(describeKeyDiagnostic(keyDiag))}</code>\n\n` +
+        `Fix <code>SUPABASE_SERVICE_ROLE_KEY</code> on Vercel, ensure <code>supabase/create_telegram_vault_tables.sql</code> ran, and <b>Redeploy</b>.`
+    );
+    return false;
+  }
+
+  return true;
+}
+
+async function advanceToStep(
+  token: string,
+  chatId: number | string,
+  userId: string,
+  nextStep: WizardStep,
+  draft: BookDraft
+): Promise<boolean> {
+  const ok = await persistWizardState(token, chatId, userId, nextStep, draft);
+  if (!ok) return false;
+
+  const updatedDraft = await promptForStep(token, chatId, nextStep, draft);
+  if (
+    nextStep === 'preview' &&
+    updatedDraft.coverPhotoFileId &&
+    updatedDraft.coverPhotoFileId !== draft.coverPhotoFileId
+  ) {
+    await saveSession(userId, nextStep, updatedDraft);
+  }
+  return true;
 }
 
 async function clearSession(userId: number | string): Promise<void> {
@@ -1071,8 +1223,7 @@ async function handleAuthorizedMessage(
   }
 
   if (/^\/(new|publish)(?:@\w+)?$/i.test(text)) {
-    await saveSession(userId, 'title', {});
-    await promptForStep(token, chatId, 'title', {});
+    await advanceToStep(token, chatId, userId, 'title', {});
     return;
   }
 
@@ -1122,8 +1273,7 @@ async function handleAuthorizedMessage(
 
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'author';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1138,8 +1288,7 @@ async function handleAuthorizedMessage(
     draft.author = text.slice(0, 100);
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'description';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1154,7 +1303,8 @@ async function handleAuthorizedMessage(
     if (!isDescriptionShortEnough(normalized)) {
       const trimmedPreview = smartTruncateDescription(normalized, 180);
       draft.pendingLongDescription = trimmedPreview;
-      await saveSession(userId, 'description', draft);
+      const saved = await persistWizardState(token, chatId, userId, 'description', draft);
+      if (!saved) return;
 
       await sendText(
         token,
@@ -1177,8 +1327,7 @@ async function handleAuthorizedMessage(
     draft.pendingLongDescription = undefined;
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'genre';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1191,8 +1340,7 @@ async function handleAuthorizedMessage(
     draft.genre = text.slice(0, 40);
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'rating';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1210,8 +1358,7 @@ async function handleAuthorizedMessage(
     draft.rating = parsed;
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'cover';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1255,8 +1402,7 @@ async function handleAuthorizedMessage(
 
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'file';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1277,8 +1423,7 @@ async function handleAuthorizedMessage(
     draft.bookFileSize = message.document.file_size;
     draft.editingSingleField = false;
 
-    const finalDraft = await promptForStep(token, chatId, 'preview', draft);
-    await saveSession(userId, 'preview', finalDraft);
+    await advanceToStep(token, chatId, userId, 'preview', draft);
     return;
   }
 
@@ -1315,8 +1460,7 @@ async function handleAuthorizedCallback(
   if (data === 'wiz:new') {
     await answerCallback(token, cb.id);
     await clearInlineButtons(token, chatId, cb.message?.message_id);
-    await saveSession(userId, 'title', {});
-    await promptForStep(token, chatId, 'title', {});
+    await advanceToStep(token, chatId, userId, 'title', {});
     return;
   }
 
@@ -1324,8 +1468,7 @@ async function handleAuthorizedCallback(
     await answerCallback(token, cb.id);
     const step = session?.step && session.step !== 'idle' ? session.step : 'title';
     const draft = session?.draft || {};
-    const finalDraft = await promptForStep(token, chatId, step, draft);
-    await saveSession(userId, step, finalDraft);
+    await advanceToStep(token, chatId, userId, step, draft);
     return;
   }
 
@@ -1364,8 +1507,7 @@ async function handleAuthorizedCallback(
     draft.pendingLongDescription = undefined;
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'genre';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1376,8 +1518,7 @@ async function handleAuthorizedCallback(
     draft.genre = genre;
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'rating';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1388,8 +1529,7 @@ async function handleAuthorizedCallback(
     draft.rating = `${score}/5`;
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'cover';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1416,8 +1556,7 @@ async function handleAuthorizedCallback(
     await sendText(token, chatId, '✅ Found a matching book cover on Open Library!');
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'file';
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1443,8 +1582,7 @@ async function handleAuthorizedCallback(
     }
 
     draft.editingSingleField = false;
-    const finalDraft = await promptForStep(token, chatId, nextStep, draft);
-    await saveSession(userId, nextStep, finalDraft);
+    await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
@@ -1466,8 +1604,7 @@ async function handleAuthorizedCallback(
 
     await answerCallback(token, cb.id);
     draft.editingSingleField = true;
-    await saveSession(userId, targetStep, draft);
-    await promptForStep(token, chatId, targetStep, draft);
+    await advanceToStep(token, chatId, userId, targetStep, draft);
     return;
   }
 
@@ -1654,10 +1791,20 @@ export default async function handler(req: any, res?: any) {
         }
       }
 
-      // Probe Supabase tables
-      const dbProbe = await supabaseRequest('telegram_bot_sessions?select=id&limit=1');
+      // Probe Supabase with a genuine write + read-back + cleanup round-trip
+      const keyDiagnostic = inspectSupabaseKey(serviceKey);
+      const writeProbe = await saveSession('setup_probe', 'idle', {});
+      const readProbe = writeProbe.ok ? await getSession('setup_probe') : { session: null };
+      if (writeProbe.ok) {
+        await supabaseRequest(
+          `telegram_bot_sessions?id=eq.${encodeURIComponent(sessionKey('setup_probe'))}`,
+          { method: 'DELETE' }
+        );
+      }
       const vaultTableProbe = await supabaseRequest('telegram_vault_books?select=id&limit=1');
-      const supabaseReady = Boolean(dbProbe.ok && vaultTableProbe.ok);
+      const supabaseReady = Boolean(
+        writeProbe.ok && readProbe.session?.id === sessionKey('setup_probe') && vaultTableProbe.ok
+      );
 
       return respondJson({
         ok: Boolean(tgData?.ok || tgData?.error_code === 429),
@@ -1674,9 +1821,12 @@ export default async function handler(req: any, res?: any) {
           publish_channel_ready: channelReady,
           publish_channel_note: channelNote,
           supabase_ready: supabaseReady,
+          supabase_key_type: keyDiagnostic,
           supabase_note: supabaseReady
-            ? 'telegram_bot_sessions and telegram_vault_books are reachable.'
-            : dbProbe.error || vaultTableProbe.error || `Configured URL=${Boolean(supabaseUrl)} ServiceKey=${Boolean(serviceKey)}`,
+            ? 'telegram_bot_sessions write/read round-trip and telegram_vault_books succeeded.'
+            : writeProbe.error ||
+              vaultTableProbe.error ||
+              describeKeyDiagnostic(keyDiagnostic),
         },
         telegram_response: tgData,
       });

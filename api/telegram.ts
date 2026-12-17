@@ -211,11 +211,16 @@ function resolveWebhookOrigin(req: any): string {
   return `https://${cleanHost}`;
 }
 
+function cleanEnvValue(raw?: string): string {
+  return (raw || '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
 function getSupabaseConfig(): { url: string; serviceKey: string } {
-  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '')
-    .trim()
-    .replace(/\/+$/, '');
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const url = cleanEnvValue(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL).replace(
+    /\/+$/,
+    ''
+  );
+  const serviceKey = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
   return { url, serviceKey };
 }
 
@@ -246,6 +251,20 @@ function inferBookFormat(fileName?: string, mimeType?: string): string {
   return 'FILE';
 }
 
+function buildSupabaseHeaders(serviceKey: string, prefer?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store, no-cache',
+    ...(prefer ? { Prefer: prefer } : {}),
+  };
+  // New sb_secret_ keys must use the apikey header only (no Bearer JWT header)
+  if (!serviceKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 async function supabaseRest<T = any>(
   path: string,
   options: { method?: 'GET' | 'POST'; body?: any; prefer?: string } = {}
@@ -257,12 +276,7 @@ async function supabaseRest<T = any>(
   try {
     const res = await fetch(`${url}/rest/v1/${path}`, {
       method: options.method || 'GET',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-        ...(options.prefer ? { Prefer: options.prefer } : {}),
-      },
+      headers: buildSupabaseHeaders(serviceKey, options.prefer),
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
     });
     const text = await res.text();
