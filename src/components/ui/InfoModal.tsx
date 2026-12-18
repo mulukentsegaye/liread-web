@@ -64,14 +64,14 @@ export const InfoModal: React.FC = () => {
                 id="info-modal-title"
                 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink tracking-tight"
               >
-                {isHelp && 'Help & Community Guide'}
+                {isHelp && 'Help & Reading Guide'}
                 {isTerms && 'Terms of Service'}
                 {isPrivacy && 'Privacy Policy'}
               </h3>
               <p className="text-xs text-vibe-ink-muted">
-                {isHelp && 'Everything you need to know to cultivate your reading habit'}
-                {isTerms && 'Our simple, respectful community standards'}
-                {isPrivacy && 'How your reading notes and data remain yours'}
+                {isHelp && 'Everything you need to explore books, organize shelves, and focus'}
+                {isTerms && 'Simple, respectful guidelines for using Liread'}
+                {isPrivacy && 'How your bookshelves and reading sessions remain yours'}
               </p>
             </div>
           </div>
@@ -108,9 +108,9 @@ export const InfoModal: React.FC = () => {
                   <BookOpen className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="font-display text-base font-normal text-vibe-ink">Passages & Quotes Feed</h4>
+                  <h4 className="font-display text-base font-normal text-vibe-ink">Explore & Personal Bookshelves</h4>
                   <p className="text-xs text-vibe-ink-secondary mt-1">
-                    Share captivating book excerpts, personal reflections, and recommendations. Upvote quotes that inspire you and save gems to your personal shelf.
+                    Search millions of titles, inspect real Open Library ratings and summaries, organize your shelves, and request PDF or EPUB files via our Telegram bot.
                   </p>
                 </div>
               </div>
@@ -120,9 +120,9 @@ export const InfoModal: React.FC = () => {
                   <Users className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="font-display text-base font-normal text-vibe-ink">Reading Community & Consistency</h4>
+                  <h4 className="font-display text-base font-normal text-vibe-ink">Live Co-Reading & Consistency</h4>
                   <p className="text-xs text-vibe-ink-secondary mt-1">
-                    Calm, pressure-free community accountability. Meet your personal daily reading commitment and join the Reading Community.
+                    Calm, pressure-free silent company while you read. Track your personal daily reading commitment alongside live co-readers.
                   </p>
                 </div>
               </div>
@@ -147,10 +147,10 @@ export const InfoModal: React.FC = () => {
               <div className="space-y-2">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <Heart className="w-4 h-4 text-vibe-accent" />
-                  1. Respectful & Thoughtful Community
+                  1. Respectful & Personal Sanctuary
                 </h4>
                 <p className="text-xs text-vibe-ink-secondary">
-                  Liread is a peaceful sanctuary for book lovers. We expect all members to treat fellow readers with kindness, constructive engagement, and open-minded appreciation for diverse perspectives.
+                  Liread is a peaceful reading workspace. We aim to keep discovery, shelf tracking, and daily reading focus calm and distraction-free.
                 </p>
               </div>
 
@@ -160,7 +160,7 @@ export const InfoModal: React.FC = () => {
                   2. Honest Reading Logs
                 </h4>
                 <p className="text-xs text-vibe-ink-secondary">
-                  Reading sessions and daily commitment minutes should reflect genuine reading time. The community spirit thrives when everyone logs time sincerely.
+                  Reading sessions and daily commitment minutes reflect your personal focus time so your streaks and analytics remain meaningful.
                 </p>
               </div>
 
@@ -205,7 +205,7 @@ export const InfoModal: React.FC = () => {
                   3. Guest Browsing
                 </h4>
                 <p className="text-xs text-vibe-ink-secondary">
-                  Guest mode allows you to freely explore the public catalog and community feed with zero tracking cookies or forced registration.
+                  Guest mode allows you to freely explore the public book catalog with zero tracking cookies or forced registration.
                 </p>
               </div>
             </div>

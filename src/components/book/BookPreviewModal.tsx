@@ -13,6 +13,7 @@ import {
 import { BookDetailsData, BookSummaryData } from '../../types';
 import { useTheme } from '../../context/ThemeContext';
 import { requireSignedInForBookAction } from '../../utils/downloadGate';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 type PaperTone = 'white' | 'sepia' | 'night';
 
@@ -460,22 +461,24 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                           <blockquote className={`font-display italic text-base leading-relaxed ${t.ink}`}>
                             {quote}
                           </blockquote>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onShareBook({
-                                title: book.title,
-                                author: book.author,
-                                coverImageUrl: book.coverImageUrl,
-                                quoteText: quote,
-                              });
-                            }}
-                            className={`inline-flex items-center gap-1 text-[11px] font-medium ${t.muted} hover:text-vibe-accent transition-colors cursor-pointer`}
-                          >
-                            <Share2 className="w-3 h-3" />
-                            <span>Share passage</span>
-                          </button>
+                          {FEATURE_FLAGS.ENABLE_FEED_UI && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onShareBook({
+                                  title: book.title,
+                                  author: book.author,
+                                  coverImageUrl: book.coverImageUrl,
+                                  quoteText: quote,
+                                });
+                              }}
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium ${t.muted} hover:text-vibe-accent transition-colors cursor-pointer`}
+                            >
+                              <Share2 className="w-3 h-3" />
+                              <span>Share passage</span>
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -484,20 +487,22 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                       <p className={`font-display italic text-base ${t.prose}`}>
                         No excerpts recorded yet.
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onClose();
-                          onShareBook({
-                            title: book.title,
-                            author: book.author,
-                            coverImageUrl: book.coverImageUrl,
-                          });
-                        }}
-                        className="text-xs font-semibold text-vibe-accent hover:underline cursor-pointer"
-                      >
-                        Share the first quote from this book →
-                      </button>
+                      {FEATURE_FLAGS.ENABLE_FEED_UI && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onShareBook({
+                              title: book.title,
+                              author: book.author,
+                              coverImageUrl: book.coverImageUrl,
+                            });
+                          }}
+                          className="text-xs font-semibold text-vibe-accent hover:underline cursor-pointer"
+                        >
+                          Share the first quote from this book →
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

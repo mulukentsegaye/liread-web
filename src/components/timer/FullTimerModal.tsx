@@ -7,6 +7,7 @@ import { useReflectionStore } from '../../stores/reflectionStore';
 import { AmbientAudioController } from './AmbientAudioController';
 import { NavigationTab } from '../layout/SidebarLeft';
 import { SmartBookCover } from '../landing/SmartBookCover';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface FullTimerModalProps {
   previousTab?: NavigationTab;
@@ -15,17 +16,17 @@ interface FullTimerModalProps {
 const TAB_NAME_MAP: Record<NavigationTab, string> = {
   feed: 'Community Feed',
   explore: 'Explore Books',
-  timer: 'reading feed',
+  timer: 'Explore Books',
   analytics: 'My Progress',
-  leaderboard: 'Community',
-  sanctuary: 'Community',
+  leaderboard: 'Explore Books',
+  sanctuary: 'Explore Books',
   bookshelf: 'My Bookshelf',
-  saved: 'Saved Passages',
+  saved: 'My Bookshelf',
   book_details: 'Book Info',
   profile: 'Reader Profile',
 };
 
-export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'feed' }) => {
+export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'explore' }) => {
   const {
     isFullScreenOpen,
     setFullScreenOpen,
@@ -126,12 +127,16 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'f
       const mins = stopTimer();
       if (mins > 0) {
         logSessionMinutes(mins, bookTitle);
-        useReflectionStore.getState().openReflection(mins, bookTitle, bookAuthor);
+        if (FEATURE_FLAGS.ENABLE_FEED_UI) {
+          useReflectionStore.getState().openReflection(mins, bookTitle, bookAuthor);
+        } else {
+          showCelebration(mins, bookTitle || 'Reading Session');
+        }
       }
     });
   };
 
-  const backDestinationName = TAB_NAME_MAP[previousTab] || 'reading feed';
+  const backDestinationName = TAB_NAME_MAP[previousTab] || 'Explore Books';
   const transitionClass =
     transitionStage === 'exiting'
       ? 'timer-page-exit'

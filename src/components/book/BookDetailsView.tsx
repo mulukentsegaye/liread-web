@@ -37,9 +37,10 @@ import {
   requireSignedInForBookAction,
 } from '../../utils/downloadGate';
 import { StartReadingButton } from '../ui/EditorialElements';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 /** Toggle to re-enable instant public-domain downloads when ready. */
-const ENABLE_INSTANT_DOWNLOADS = false;
+const ENABLE_INSTANT_DOWNLOADS = FEATURE_FLAGS.ENABLE_INSTANT_DOWNLOADS;
 
 interface BookAvailability {
   available: boolean;
@@ -1003,9 +1004,9 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Reviewed By / Featured Reflection (Matches reference author-quote block) */}
+                {/* Reviewed By / Featured Excerpt */}
                 <div className="pt-5 border-t border-vibe-border/60">
-                  {featuredReviewPost ? (
+                  {FEATURE_FLAGS.ENABLE_FEED_UI && featuredReviewPost ? (
                     <div className="space-y-2.5">
                       <div
                         onClick={() => featuredReviewPost.userId && onViewUserProfile?.(featuredReviewPost.userId)}
@@ -1041,19 +1042,21 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                             <p className="text-vibe-ink-secondary">{detailedBook.author}</p>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onShareBook({
-                              title: detailedBook.title,
-                              author: detailedBook.author,
-                              coverImageUrl: detailedBook.coverImageUrl,
-                            })
-                          }
-                          className="text-[11px] font-medium text-vibe-accent hover:underline cursor-pointer"
-                        >
-                          + Write Review
-                        </button>
+                        {FEATURE_FLAGS.ENABLE_FEED_UI && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onShareBook({
+                                title: detailedBook.title,
+                                author: detailedBook.author,
+                                coverImageUrl: detailedBook.coverImageUrl,
+                              })
+                            }
+                            className="text-[11px] font-medium text-vibe-accent hover:underline cursor-pointer"
+                          >
+                            + Write Review
+                          </button>
+                        )}
                       </div>
                       <p className="font-display italic text-sm sm:text-[15px] text-vibe-ink/90 leading-relaxed">
                         {featuredNotableQuote}
@@ -1286,22 +1289,24 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                       )}
                     </div>
 
-                    {/* Share Book / Passage */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onShareBook({
-                          title: detailedBook.title,
-                          author: detailedBook.author,
-                          coverImageUrl: detailedBook.coverImageUrl,
-                        })
-                      }
-                      className="h-10 px-3 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-subtle transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                      title={`Share a passage or reflection from "${detailedBook.title}"`}
-                    >
-                      <Share2 className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
-                      <span>Share</span>
-                    </button>
+                    {/* Share Book / Passage (only when Feed UI is active) */}
+                    {FEATURE_FLAGS.ENABLE_FEED_UI && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onShareBook({
+                            title: detailedBook.title,
+                            author: detailedBook.author,
+                            coverImageUrl: detailedBook.coverImageUrl,
+                          })
+                        }
+                        className="h-10 px-3 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-subtle transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        title={`Share a passage or reflection from "${detailedBook.title}"`}
+                      >
+                        <Share2 className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
+                        <span>Share</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1435,18 +1440,20 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               <span>Overview & Insights</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('quotes')}
-              className={`flex items-center gap-2 pb-3 -mb-px text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer ${
-                activeTab === 'quotes'
-                  ? 'border-vibe-accent text-vibe-ink'
-                  : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
-              }`}
-            >
-              <Quote className="w-3.5 h-3.5" />
-              <span>Community ({bookRelatedPosts.length})</span>
-            </button>
+            {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && FEATURE_FLAGS.ENABLE_FEED_UI && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('quotes')}
+                className={`flex items-center gap-2 pb-3 -mb-px text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+                  activeTab === 'quotes'
+                    ? 'border-vibe-accent text-vibe-ink'
+                    : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
+                }`}
+              >
+                <Quote className="w-3.5 h-3.5" />
+                <span>Community ({bookRelatedPosts.length})</span>
+              </button>
+            )}
           </div>
 
           {isLoadingSummary && (
@@ -1559,21 +1566,23 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                       <blockquote className="font-display italic text-base sm:text-lg text-vibe-ink leading-relaxed font-normal">
                         {quote}
                       </blockquote>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onShareBook({
-                            title: detailedBook.title,
-                            author: detailedBook.author,
-                            coverImageUrl: detailedBook.coverImageUrl,
-                            quoteText: quote,
-                          })
-                        }
-                        className="px-3 py-1 rounded-[3px] text-[11px] font-medium border border-vibe-border bg-vibe-card text-vibe-ink hover:border-vibe-accent hover:text-vibe-accent transition-colors flex-shrink-0 cursor-pointer"
-                        title="Share this quote to community"
-                      >
-                        Share Quote
-                      </button>
+                      {FEATURE_FLAGS.ENABLE_FEED_UI && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onShareBook({
+                              title: detailedBook.title,
+                              author: detailedBook.author,
+                              coverImageUrl: detailedBook.coverImageUrl,
+                              quoteText: quote,
+                            })
+                          }
+                          className="px-3 py-1 rounded-[3px] text-[11px] font-medium border border-vibe-border bg-vibe-card text-vibe-ink hover:border-vibe-accent hover:text-vibe-accent transition-colors flex-shrink-0 cursor-pointer"
+                          title="Share this quote to community"
+                        >
+                          Share Quote
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1608,7 +1617,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
         {/* =====================================================================
             TAB 2: COMMUNITY ACTIVITY & QUOTES
             ===================================================================== */}
-        {activeTab === 'quotes' && (
+        {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && FEATURE_FLAGS.ENABLE_FEED_UI && activeTab === 'quotes' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg sm:text-xl font-normal text-vibe-ink">

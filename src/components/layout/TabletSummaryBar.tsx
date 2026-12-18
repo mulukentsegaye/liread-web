@@ -4,6 +4,8 @@ import { useAuthStore } from '../../stores/authStore';
 import { leaderboardService } from '../../services/leaderboardService';
 import { sessionsService } from '../../services/sessionsService';
 import { LeaderboardEntry } from '../../types';
+import { LiveCoReadingCard } from '../coReading/LiveCoReadingCard';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface TabletSummaryBarProps {
   onViewLeaderboard?: () => void;
@@ -20,6 +22,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
   const [streakDays, setStreakDays] = useState<{ day: string; completed: boolean; isToday?: boolean }[]>([]);
 
   useEffect(() => {
+    if (!FEATURE_FLAGS.ENABLE_COMMUNITY_UI) return;
     let mounted = true;
     leaderboardService.getLeaderboard('weekly', user?.id, 5)
       .then((data) => { if (mounted) setLeaders(data || []); })
@@ -90,7 +93,11 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
             </div>
             <div>
               <p className="font-sans text-xs font-medium leading-tight text-vibe-ink">
-                {progressPercent >= 100 ? 'Circle Complete' : 'In Progress'}
+                {progressPercent >= 100
+                  ? FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                    ? 'Circle Complete'
+                    : 'Daily Goal Met'
+                  : 'In Progress'}
               </p>
               <p className="text-[11px] font-mono text-vibe-ink-muted">
                 {progressPercent}% of {goal}m goal
@@ -129,31 +136,35 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
             </div>
           </div>
 
-          {/* Right: Top Weekly Readers */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-display text-sm font-semibold text-vibe-ink">Reading Community</span>
-              <button onClick={onViewLeaderboard} className="text-xs font-semibold text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer">
-                <span>Join Community</span><ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
-            <div className="space-y-1.5 pt-0.5">
-              {leaders.length === 0 ? (
-                <p className="text-[11px] text-vibe-ink-muted py-2">No readers on the board yet.</p>
-              ) : (
-                leaders.slice(0, 3).map((entry) => (
-                  <div key={entry.userId} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-vibe-card-subtle transition-colors">
-                    <div className="flex items-center gap-2 truncate">
-                      <span className={`font-mono text-[11px] w-3 font-bold ${entry.rank === 1 ? 'text-amber-500' : entry.rank === 2 ? 'text-slate-400' : 'text-amber-700'}`}>{entry.rank}</span>
-                      <div className="w-5 h-5 rounded-full bg-vibe-card-subtle text-vibe-ink border border-vibe-border text-[9px] font-bold flex items-center justify-center flex-shrink-0">{entry.initials}</div>
-                      <span className="font-medium truncate text-vibe-ink">{entry.fullName}</span>
+          {/* Right: Live Co-Reading (or Reading Community when enabled) */}
+          {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-sm font-semibold text-vibe-ink">Reading Community</span>
+                <button onClick={onViewLeaderboard} className="text-xs font-semibold text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer">
+                  <span>Join Community</span><ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+              <div className="space-y-1.5 pt-0.5">
+                {leaders.length === 0 ? (
+                  <p className="text-[11px] text-vibe-ink-muted py-2">No readers on the board yet.</p>
+                ) : (
+                  leaders.slice(0, 3).map((entry) => (
+                    <div key={entry.userId} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-vibe-card-subtle transition-colors">
+                      <div className="flex items-center gap-2 truncate">
+                        <span className={`font-mono text-[11px] w-3 font-bold ${entry.rank === 1 ? 'text-amber-500' : entry.rank === 2 ? 'text-slate-400' : 'text-amber-700'}`}>{entry.rank}</span>
+                        <div className="w-5 h-5 rounded-full bg-vibe-card-subtle text-vibe-ink border border-vibe-border text-[9px] font-bold flex items-center justify-center flex-shrink-0">{entry.initials}</div>
+                        <span className="font-medium truncate text-vibe-ink">{entry.fullName}</span>
+                      </div>
+                      <span className="font-mono text-[11px] tabular-nums flex-shrink-0 text-vibe-ink-muted">{entry.formattedTime}</span>
                     </div>
-                    <span className="font-mono text-[11px] tabular-nums flex-shrink-0 text-vibe-ink-muted">{entry.formattedTime}</span>
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <LiveCoReadingCard variant="compact" />
+          )}
         </div>
       )}
     </div>

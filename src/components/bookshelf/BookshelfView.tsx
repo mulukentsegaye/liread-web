@@ -18,6 +18,7 @@ import { bookshelfService, BookshelfItem } from '../../services/bookshelfService
 import { sanitizeOpenLibraryCover } from '../../services/bookSearchService';
 import { toast } from '../../stores/noticeStore';
 import { GalleryBookCard } from '../ui/EditorialElements';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface BookshelfViewProps {
   initialTab?: 'bookshelf' | 'saved';
@@ -33,6 +34,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
   onExploreClick 
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'bookshelf' | 'saved'>(initialTab);
+  const effectiveSubTab: 'bookshelf' | 'saved' = FEATURE_FLAGS.ENABLE_FEED_UI ? activeSubTab : 'bookshelf';
   const [shelfFilter, setShelfFilter] = useState<'all' | 'want_to_read' | 'currently_reading' | 'finished'>('all');
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
@@ -159,10 +161,10 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
             type="button" 
             onClick={onBack} 
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer" 
-            aria-label="Back to feed"
+            aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back to Feed</span>
+            <span>{FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to Feed' : 'Back to Explore'}</span>
           </button>
         )}
 
@@ -175,44 +177,46 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
               </span>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-vibe-ink leading-tight">
-              {activeSubTab === 'bookshelf' ? 'My Bookshelf' : 'Saved Passages'}
+              {effectiveSubTab === 'bookshelf' ? 'My Bookshelf' : 'Saved Passages'}
             </h1>
           </div>
 
-          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-full border border-vibe-border bg-vibe-card-subtle">
-            <button 
-              onClick={() => setActiveSubTab('bookshelf')} 
-              className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
-                activeSubTab === 'bookshelf' 
-                  ? 'bg-vibe-card text-vibe-ink font-semibold shadow-xs border border-vibe-border/70' 
-                  : 'text-vibe-ink-muted hover:text-vibe-ink'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5 text-vibe-accent" />
-              <span>Bookshelf ({mappedBooks.length})</span>
-            </button>
-            <button 
-              onClick={() => setActiveSubTab('saved')} 
-              className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
-                activeSubTab === 'saved' 
-                  ? 'bg-vibe-card text-vibe-ink font-semibold shadow-xs border border-vibe-border/70' 
-                  : 'text-vibe-ink-muted hover:text-vibe-ink'
-              }`}
-            >
-              <Bookmark className="w-3.5 h-3.5 text-vibe-accent" />
-              <span>Saved ({savedPosts.length})</span>
-            </button>
-          </div>
+          {FEATURE_FLAGS.ENABLE_FEED_UI && (
+            <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-full border border-vibe-border bg-vibe-card-subtle">
+              <button 
+                onClick={() => setActiveSubTab('bookshelf')} 
+                className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
+                  activeSubTab === 'bookshelf' 
+                    ? 'bg-vibe-card text-vibe-ink font-semibold shadow-xs border border-vibe-border/70' 
+                    : 'text-vibe-ink-muted hover:text-vibe-ink'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5 text-vibe-accent" />
+                <span>Bookshelf ({mappedBooks.length})</span>
+              </button>
+              <button 
+                onClick={() => setActiveSubTab('saved')} 
+                className={`flex items-center justify-center gap-2 px-4 py-2 sm:py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
+                  activeSubTab === 'saved' 
+                    ? 'bg-vibe-card text-vibe-ink font-semibold shadow-xs border border-vibe-border/70' 
+                    : 'text-vibe-ink-muted hover:text-vibe-ink'
+                }`}
+              >
+                <Bookmark className="w-3.5 h-3.5 text-vibe-accent" />
+                <span>Saved ({savedPosts.length})</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {isGuest && activeSubTab === 'bookshelf' && (
+      {isGuest && effectiveSubTab === 'bookshelf' && (
         <div className="p-3.5 rounded-[4px] bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
           <span>Guest mode active. Books added will be saved permanently once you sign in.</span>
         </div>
       )}
 
-      {activeSubTab === 'bookshelf' ? (
+      {effectiveSubTab === 'bookshelf' ? (
         <div className="space-y-6">
           {/* Bookshelf Category Filter Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1.5 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none">

@@ -523,7 +523,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="w-full min-h-[42px] mt-2 inline-flex items-center justify-center gap-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                <span>Join Liread Community</span>
+                <span>Create Free Account</span>
               </button>
 
               <div className="pt-2 text-center text-xs text-vibe-ink-muted">

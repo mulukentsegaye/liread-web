@@ -6,6 +6,7 @@ import { VibeTriggerButton } from '../theme/VibeTriggerButton';
 import { LireadLogo } from '../ui/LireadLogo';
 import { bookSearchService, SuggestedBook, isOfflineOrNetworkError } from '../../services/bookSearchService';
 import { SmartBookCover } from '../landing/SmartBookCover';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -14,6 +15,7 @@ interface HeaderProps {
   onGoToLogin?: () => void;
   onViewProfile?: () => void;
   onViewSanctuary?: () => void;
+  onViewAnalytics?: () => void;
   onSelectBookForTimer?: (title: string, author: string, cover?: string) => void;
   onShareBook?: (book: { title: string; author: string; coverImageUrl?: string }) => void;
   onViewBookDetails?: (book: SuggestedBook) => void;
@@ -28,6 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
   onGoToLogin,
   onViewProfile,
   onViewSanctuary,
+  onViewAnalytics,
   onSelectBookForTimer,
   onShareBook,
   onViewBookDetails,
@@ -550,10 +553,18 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Streak badge (mobile - unified pill) */}
           <button
             type="button"
-            onClick={onViewSanctuary || onViewProfile}
+            onClick={
+              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                ? onViewSanctuary || onViewProfile
+                : onViewAnalytics || onViewProfile
+            }
             aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
             className="flex sm:hidden items-center gap-1 h-7 px-2 rounded-full bg-vibe-accent-subtle text-vibe-accent active:scale-95 transition-transform cursor-pointer"
-            title="View reading streak in Community"
+            title={
+              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                ? 'View reading streak in Community'
+                : 'View reading streak & analytics'
+            }
           >
             <Flame className="w-3.5 h-3.5 fill-current" />
             <span className="font-sans text-xs font-semibold tabular-nums leading-none">{user?.currentStreak ?? 0}</span>
@@ -562,10 +573,18 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Streak badge (desktop) */}
           <button
             type="button"
-            onClick={onViewSanctuary || onViewProfile}
+            onClick={
+              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                ? onViewSanctuary || onViewProfile
+                : onViewAnalytics || onViewProfile
+            }
             aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
             className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-full bg-vibe-accent-subtle border border-vibe-accent/20 text-vibe-accent hover:border-vibe-accent/40 active:scale-95 transition-all cursor-pointer"
-            title="View reading streak in Community"
+            title={
+              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                ? 'View reading streak in Community'
+                : 'View reading streak & analytics'
+            }
           >
             <Flame className="w-3.5 h-3.5 fill-current" />
             <span className="font-sans text-xs font-semibold tabular-nums">{user?.currentStreak ?? 0}d</span>
@@ -598,7 +617,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <div className="p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border/60">
                       <p className="font-medium text-vibe-ink">Welcome to Liread</p>
                       <p className="text-vibe-ink-muted text-[11px] mt-0.5 leading-relaxed">
-                        Start your reading timer today to log your first streak session and join the Consistent Circle.
+                        {FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                          ? 'Start your reading timer today to log your first streak session and join the Consistent Circle.'
+                          : 'Start your focus timer or explore any book to add it to your reading shelf.'}
                       </p>
                     </div>
                   </div>

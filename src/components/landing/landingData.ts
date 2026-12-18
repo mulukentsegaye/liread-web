@@ -394,21 +394,21 @@ export const READER_EXPERIENCE_CARDS: LandingExperienceCard[] = [
     tag: 'Habit Rhythm',
   },
   {
-    id: 'exp-commonplace',
+    id: 'exp-bookshelves',
     ratingStars: 5,
     quote:
-      'Save memorable sentences to your private notebook or share book reflections with fellow human readers—strictly honest interactions with zero inflated numbers.',
-    title: 'Commonplace Notes',
-    subtitle: 'Personal Quote Archive',
-    tag: 'Authentic Feed',
+      'Organize books across Want to Read, Currently Reading, and Finished shelves with real Open Library ratings and effortless progress syncing across devices.',
+    title: 'Personal Bookshelves',
+    subtitle: 'Organized Reading Library',
+    tag: 'Bookshelf',
   },
   {
     id: 'exp-sanctuary',
     ratingStars: 5,
     quote:
-      'See readers quietly focused on classics across the world at the same hour—calm digital company that encourages consistency without video calls or chat noise.',
-    title: 'Live Reading Room',
+      'See readers quietly focused on books across the world at the same hour—calm digital company that encourages consistency without chat noise.',
+    title: 'Live Co-Reading',
     subtitle: 'Quiet Co-Reading Presence',
-    tag: 'Community',
+    tag: 'Co-Reading',
   },
 ];

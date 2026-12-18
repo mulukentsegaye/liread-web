@@ -4,9 +4,10 @@ import { ElongatedArrowSvg } from '../ui/EditorialElements';
 import { useAuthStore } from '../../stores/authStore';
 import { useTimerStore } from '../../stores/timerStore';
 import { sanctuaryService } from '../../services/sanctuaryService';
-import { coReadingService } from '../../services/coReadingService';
 import { sessionsService } from '../../services/sessionsService';
-import { LiveCoReader, WeeklyCuratorInsight } from '../../types';
+import { WeeklyCuratorInsight } from '../../types';
+import { LiveCoReadingCard } from '../coReading/LiveCoReadingCard';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface SidebarRightProps {
   onViewLeaderboard?: () => void;
@@ -20,30 +21,21 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
   onViewUserProfile 
 }) => {
   const { user, todayMinutesRead, isGuest } = useAuthStore();
-  const { isRunning, bookTitle: activeTimerBook } = useTimerStore();
 
-  const [liveCoReaders, setLiveCoReaders] = useState<LiveCoReader[]>([]);
   const [weeklyCurators, setWeeklyCurators] = useState<WeeklyCuratorInsight[]>([]);
   const [streakDays, setStreakDays] = useState<{ day: string; completed: boolean; isToday?: boolean }[]>([]);
 
   useEffect(() => {
+    if (!FEATURE_FLAGS.ENABLE_COMMUNITY_UI) return;
     let mounted = true;
 
-    // Fetch initial weekly curators
+    // Fetch initial weekly curators when community UI is active
     sanctuaryService.getWeeklyCurators().then((curators) => {
       if (mounted) setWeeklyCurators(curators || []);
     }).catch(() => {});
 
-    // Subscribe to real-time live co-reading presence across all devices
-    const unsubscribe = coReadingService.subscribe((readers) => {
-      if (mounted) {
-        setLiveCoReaders(readers);
-      }
-    });
-
     return () => {
       mounted = false;
-      unsubscribe();
     };
   }, []);
 
@@ -78,25 +70,6 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (circumference * (progressPercent / 100));
-
-  // Merge current user if timer is active on this device and not already in presence state
-  const isLocalUserInList = liveCoReaders.some((r) => r.isCurrentUser || (user?.id && r.userId === user.id));
-
-  const effectiveCoReaders = isRunning && activeTimerBook && !isLocalUserInList
-    ? [
-        {
-          userId: user?.id || 'you',
-          username: user?.username || 'you',
-          fullName: user?.fullName || 'You',
-          initials: 'YOU',
-          avatarUrl: user?.avatarUrl,
-          bookTitle: activeTimerBook,
-          sessionStartedMinutesAgo: 1,
-          isCurrentUser: true,
-        },
-        ...liveCoReaders,
-      ]
-    : liveCoReaders;
 
   return (
     <aside className="hidden xl:block w-72 xl:w-80 2xl:w-88 flex-shrink-0 space-y-5 py-6 pb-32 pl-4 pr-1 h-full overflow-y-auto overscroll-contain select-none transition-colors duration-500">
@@ -137,7 +110,11 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
               {progressPercent >= 100 ? 'Daily plan completed! 🎉' : `${minutesLeft} min remaining today`}
             </p>
             <p className="text-[11px] text-vibe-ink-muted mt-0.5 font-mono tabular-nums">
-              {progressPercent >= 100 ? 'In the Consistent Circle' : `${progressPercent}% of personal target`}
+              {progressPercent >= 100
+                ? FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                  ? 'In the Consistent Circle'
+                  : 'Daily reading goal reached'
+                : `${progressPercent}% of personal target`}
             </p>
           </div>
         </div>
@@ -180,114 +157,64 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
         </div>
       </div>
 
-      {/* 2. Live Co-Reading Sanctuary Widget */}
-      <div className="editorial-card p-5 transition-colors duration-150 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <h2 className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink">
-              Live Co-Reading
-            </h2>
-          </div>
-          <span className="font-mono text-[10px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
-            {effectiveCoReaders.length} active
-          </span>
-        </div>
-        <p className="text-[11px] text-vibe-ink-muted">Readers currently in quiet focus sessions</p>
+      {/* 2. Live Co-Reading Presence Widget */}
+      <LiveCoReadingCard variant="card" onViewUserProfile={onViewUserProfile} />
 
-        {/* Readers List with subtle editorial timeline */}
-        <div className="relative pl-4 space-y-2.5 pt-1 before:content-[''] before:absolute before:left-[11px] before:top-2.5 before:bottom-2.5 before:border-l before:border-dashed before:border-vibe-border">
-          {effectiveCoReaders.length === 0 ? (
-            <p className="text-xs text-vibe-ink-muted py-2 italic">No readers co-reading right now.</p>
-          ) : (
-            effectiveCoReaders.slice(0, 4).map((reader) => (
-              <div
-                key={reader.userId}
-                onClick={() => reader.userId && onViewUserProfile?.(reader.userId)}
-                className={`relative flex items-center gap-2.5 p-1.5 -ml-4 rounded-full hover:bg-vibe-card-subtle transition-colors group ${onViewUserProfile && reader.userId ? 'cursor-pointer' : ''}`}
-                title={onViewUserProfile && reader.userId ? `View ${reader.fullName}'s profile` : undefined}
-              >
-                {reader.avatarUrl ? (
-                  <img
-                    src={reader.avatarUrl}
-                    alt={reader.fullName}
-                    className="w-6 h-6 rounded-full object-cover ring-2 ring-vibe-card border border-vibe-border flex-shrink-0"
-                  />
-                ) : (
-                  <div className="w-6 h-6 rounded-full ring-2 ring-vibe-card bg-vibe-accent text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                    {reader.initials}
+      {/* 3. Top Wisdom Shared (Weekly Curators) — Hidden when community UI is off */}
+      {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && (
+        <div className="editorial-card p-5 transition-colors duration-150 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Bookmark className="w-3.5 h-3.5 text-amber-500" />
+              <h2 className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink">
+                Top Community Notes
+              </h2>
+            </div>
+            <span className="text-[10px] font-mono text-vibe-ink-muted">Most Saved</span>
+          </div>
+          <p className="text-[11px] text-vibe-ink-muted">Insights & takeaways bookmarked by the community</p>
+
+          <div className="space-y-2.5 pt-1">
+            {weeklyCurators.length === 0 ? (
+              <p className="text-xs text-vibe-ink-muted py-2 italic">No curated insights yet this week.</p>
+            ) : (
+              weeklyCurators.slice(0, 2).map((curator) => (
+                <div
+                  key={curator.id}
+                  onClick={() => curator.userId && onViewUserProfile?.(curator.userId)}
+                  className={`p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border-subtle space-y-1.5 transition-colors ${onViewUserProfile && curator.userId ? 'cursor-pointer hover:border-vibe-accent/40' : ''}`}
+                  title={onViewUserProfile && curator.userId ? `View ${curator.authorName}'s profile` : undefined}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-vibe-ink truncate">{curator.authorName}</span>
+                    <span className="font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                      <Bookmark className="w-3 h-3 fill-current" />
+                      {curator.savedCount}
+                    </span>
                   </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
-                    {reader.fullName}
+                  <p className="font-serif italic text-xs text-vibe-ink-secondary line-clamp-2 leading-relaxed">
+                    "{curator.quoteOrInsight}"
                   </p>
                   <p className="text-[10px] text-vibe-ink-muted truncate">
-                    reading <span className="font-medium text-vibe-ink">{reader.bookTitle}</span>
+                    — {curator.bookTitle}
                   </p>
                 </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      {/* 3. Top Wisdom Shared (Weekly Curators) */}
-      <div className="editorial-card p-5 transition-colors duration-150 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Bookmark className="w-3.5 h-3.5 text-amber-500" />
-            <h2 className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink">
-              Top Community Notes
-            </h2>
+              ))
+            )}
           </div>
-          <span className="text-[10px] font-mono text-vibe-ink-muted">Most Saved</span>
-        </div>
-        <p className="text-[11px] text-vibe-ink-muted">Insights & takeaways bookmarked by the community</p>
 
-        <div className="space-y-2.5 pt-1">
-          {weeklyCurators.length === 0 ? (
-            <p className="text-xs text-vibe-ink-muted py-2 italic">No curated insights yet this week.</p>
-          ) : (
-            weeklyCurators.slice(0, 2).map((curator) => (
-              <div
-                key={curator.id}
-                onClick={() => curator.userId && onViewUserProfile?.(curator.userId)}
-                className={`p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border-subtle space-y-1.5 transition-colors ${onViewUserProfile && curator.userId ? 'cursor-pointer hover:border-vibe-accent/40' : ''}`}
-                title={onViewUserProfile && curator.userId ? `View ${curator.authorName}'s profile` : undefined}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-vibe-ink truncate">{curator.authorName}</span>
-                  <span className="font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <Bookmark className="w-3 h-3 fill-current" />
-                    {curator.savedCount}
-                  </span>
-                </div>
-                <p className="font-serif italic text-xs text-vibe-ink-secondary line-clamp-2 leading-relaxed">
-                  "{curator.quoteOrInsight}"
-                </p>
-                <p className="text-[10px] text-vibe-ink-muted truncate">
-                  — {curator.bookTitle}
-                </p>
-              </div>
-            ))
-          )}
+          <div className="pt-2 border-t border-vibe-border-subtle">
+            <button
+              type="button"
+              onClick={onViewLeaderboard}
+              className="w-full py-2 px-3 inline-flex items-center justify-between text-xs font-semibold text-vibe-accent hover:text-vibe-accent-hover transition-all group cursor-pointer"
+            >
+              <span>Join Community</span>
+              <ElongatedArrowSvg className="w-10 h-3 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+          </div>
         </div>
-
-        <div className="pt-2 border-t border-vibe-border-subtle">
-          <button
-            type="button"
-            onClick={onViewLeaderboard}
-            className="w-full py-2 px-3 inline-flex items-center justify-between text-xs font-semibold text-vibe-accent hover:text-vibe-accent-hover transition-all group cursor-pointer"
-          >
-            <span>Join Community</span>
-            <ElongatedArrowSvg className="w-10 h-3 transition-transform duration-300 group-hover:translate-x-1" />
-          </button>
-        </div>
-      </div>
+      )}
 
     </aside>
   );

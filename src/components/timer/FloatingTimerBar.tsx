@@ -5,6 +5,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useCelebrationStore } from '../../stores/celebrationStore';
 import { useReflectionStore } from '../../stores/reflectionStore';
 import { AmbientAudioController } from './AmbientAudioController';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 export const FloatingTimerBar: React.FC = () => {
   const {
@@ -45,7 +46,11 @@ export const FloatingTimerBar: React.FC = () => {
     const minutesRead = stopTimer();
     if (minutesRead > 0) {
       logSessionMinutes(minutesRead, bookTitle);
-      useReflectionStore.getState().openReflection(minutesRead, bookTitle, bookAuthor);
+      if (FEATURE_FLAGS.ENABLE_FEED_UI) {
+        useReflectionStore.getState().openReflection(minutesRead, bookTitle, bookAuthor);
+      } else {
+        showCelebration(minutesRead, bookTitle || 'Reading Session');
+      }
     }
   };
 

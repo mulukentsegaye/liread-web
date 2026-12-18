@@ -36,6 +36,7 @@ import { bookshelfService, BookshelfItem } from '../../services/bookshelfService
 import { postsService } from '../../services/postsService';
 import { PostCard } from '../feed/PostCard';
 import { GalleryBookCard } from '../ui/EditorialElements';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface ProfileViewProps {
   viewingUserId?: string | null;
@@ -88,7 +89,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const { isDark, toggleTheme } = useTheme();
 
   // Determine whether we are viewing someone else or our own profile
-  const isViewingOther = Boolean(viewingUserId && viewingUserId !== user?.id);
+  const isViewingOther =
+    FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI &&
+    Boolean(viewingUserId && viewingUserId !== user?.id);
 
   // States for viewing another user's profile
   const [targetUser, setTargetUser] = useState<UserProfile | null>(null);
@@ -743,7 +746,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               onClick={onBack}
               type="button"
               className="w-8 h-8 sm:w-auto sm:px-3 sm:h-8 inline-flex items-center justify-center gap-1.5 rounded-full bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer shrink-0"
-              aria-label="Back to feed"
+              aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
             >
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
               <span className="hidden sm:inline">Back</span>
@@ -820,9 +823,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-vibe-border/60 text-[11px] text-vibe-ink-muted">
                   <div className="flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-vibe-accent-subtle text-vibe-accent">
-                      {user.rankTier || 'Novice'}
+                      {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
+                        ? user.rankTier || 'Novice'
+                        : `Goal: ${user.dailyGoalMinutes || 30}m / day`}
                     </span>
-                    {user.isPrivate && (
+                    {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && user.isPrivate && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-medium">
                         <Lock className="w-2.5 h-2.5" />
                         <span>Private</span>
@@ -863,31 +868,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         {user.fullName}
                       </h3>
                       <p className="text-xs sm:text-sm text-vibe-ink-muted truncate">
-                        @{user.username}
+                        {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
+                          ? `@${user.username}`
+                          : user.subtitle || 'Personal Reading Account'}
                       </p>
-                      {user.location && (
+                      {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && user.location && (
                         <p className="text-xs text-vibe-ink-secondary flex items-center gap-1 pt-0.5 truncate">
                           <MapPin className="w-3.5 h-3.5 text-vibe-ink-muted shrink-0" />
                           <span className="truncate">{user.location}</span>
                         </p>
                       )}
 
-                      {/* Clean Tabular Followers & Following Counts */}
-                      <div className="flex items-center gap-3 text-xs pt-1.5">
-                        <span className="text-vibe-ink-muted">
-                          <strong className="font-sans font-semibold text-vibe-ink tabular-nums">
-                            {user.followersCount ?? 0}
-                          </strong>{' '}
-                          {(user.followersCount ?? 0) === 1 ? 'Follower' : 'Followers'}
-                        </span>
-                        <span className="text-vibe-border">·</span>
-                        <span className="text-vibe-ink-muted">
-                          <strong className="font-sans font-semibold text-vibe-ink tabular-nums">
-                            {user.followingCount ?? 0}
-                          </strong>{' '}
-                          Following
-                        </span>
-                      </div>
+                      {/* Clean Tabular Followers & Following Counts (Social Mode Only) */}
+                      {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
+                        <div className="flex items-center gap-3 text-xs pt-1.5">
+                          <span className="text-vibe-ink-muted">
+                            <strong className="font-sans font-semibold text-vibe-ink tabular-nums">
+                              {user.followersCount ?? 0}
+                            </strong>{' '}
+                            {(user.followersCount ?? 0) === 1 ? 'Follower' : 'Followers'}
+                          </span>
+                          <span className="text-vibe-border">·</span>
+                          <span className="text-vibe-ink-muted">
+                            <strong className="font-sans font-semibold text-vibe-ink tabular-nums">
+                              {user.followingCount ?? 0}
+                            </strong>{' '}
+                            Following
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -925,52 +934,58 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
                 </div>
 
-                {/* Bio Section */}
-                <div className="pt-3.5 border-t border-vibe-border/60 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-medium text-vibe-ink">
-                    <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Bio</span>
-                    <button
-                      type="button"
-                      onClick={() => setIsInlineEditingBio(!isInlineEditingBio)}
-                      className="text-xs font-sans font-medium text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span>{isInlineEditingBio ? 'Cancel' : 'Edit Bio'}</span>
-                    </button>
-                  </div>
-
-                  {isInlineEditingBio ? (
-                    <div className="space-y-2">
-                      <textarea
-                        value={editBio}
-                        onChange={(e) => setEditBio(e.target.value.slice(0, 240))}
-                        rows={3}
-                        className="w-full text-xs sm:text-sm p-3 rounded-xl bg-vibe-bg dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 resize-none leading-relaxed"
-                        placeholder="Write a few lines about what you love to read, favorite authors, or your reading routine..."
-                      />
-                      <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
-                        <span>{editBio.length} / 240 characters</span>
-                        <button
-                          type="button"
-                          disabled={isSaving}
-                          onClick={handleSaveProfileChanges}
-                          className="px-4 py-1.5 rounded-full bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
-                        >
-                          {isSaving && <Loader2 className="w-3 h-3 animate-spin" />}
-                          <span>{isSaving ? 'Saving...' : 'Save Bio'}</span>
-                        </button>
-                      </div>
+                {/* Bio Section (Social Mode Only) */}
+                {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
+                  <div className="pt-3.5 border-t border-vibe-border/60 space-y-2">
+                    <div className="flex items-center justify-between text-xs font-medium text-vibe-ink">
+                      <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink-muted">Bio</span>
+                      <button
+                        type="button"
+                        onClick={() => setIsInlineEditingBio(!isInlineEditingBio)}
+                        className="text-xs font-sans font-medium text-vibe-accent hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>{isInlineEditingBio ? 'Cancel' : 'Edit Bio'}</span>
+                      </button>
                     </div>
-                  ) : (
-                    <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
-                      {user.bio || user.subtitle ? `“${user.bio || user.subtitle}”` : 'No bio added yet.'}
-                    </p>
-                  )}
-                </div>
+
+                    {isInlineEditingBio ? (
+                      <div className="space-y-2">
+                        <textarea
+                          value={editBio}
+                          onChange={(e) => setEditBio(e.target.value.slice(0, 240))}
+                          rows={3}
+                          className="w-full text-xs sm:text-sm p-3 rounded-xl bg-vibe-bg dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 resize-none leading-relaxed"
+                          placeholder="Write a few lines about what you love to read, favorite authors, or your reading routine..."
+                        />
+                        <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
+                          <span>{editBio.length} / 240 characters</span>
+                          <button
+                            type="button"
+                            disabled={isSaving}
+                            onClick={handleSaveProfileChanges}
+                            className="px-4 py-1.5 rounded-full bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                          >
+                            {isSaving && <Loader2 className="w-3 h-3 animate-spin" />}
+                            <span>{isSaving ? 'Saving...' : 'Save Bio'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
+                        {user.bio || user.subtitle ? `“${user.bio || user.subtitle}”` : 'No bio added yet.'}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Reader Activity & Habit Progress Metrics Strip (Clean Tabular Numerals + Grammar) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div
+                className={`grid gap-3 sm:gap-4 ${
+                  FEATURE_FLAGS.ENABLE_FEED_UI ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'
+                }`}
+              >
                 {(() => {
                   const savedCount = user.savedPassagesCount ?? 0;
                   const streakCount = user.currentStreak ?? 0;
@@ -978,20 +993,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   const minsCount = user.totalMinutesRead ?? 0;
                   return (
                     <>
-                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
-                        <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
-                          <Bookmark className="w-3.5 h-3.5" />
-                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Saved</span>
+                      {FEATURE_FLAGS.ENABLE_FEED_UI && (
+                        <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
+                          <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
+                            <Bookmark className="w-3.5 h-3.5" />
+                            <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Saved</span>
+                          </div>
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                              {savedCount}
+                            </span>
+                            <span className="text-xs text-vibe-ink-muted">
+                              {savedCount === 1 ? 'passage' : 'passages'}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
-                            {savedCount}
-                          </span>
-                          <span className="text-xs text-vibe-ink-muted">
-                            {savedCount === 1 ? 'passage' : 'passages'}
-                          </span>
-                        </div>
-                      </div>
+                      )}
 
                       <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
                         <div className="flex items-center gap-1.5 text-amber-500 mb-2">
@@ -1175,10 +1192,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {/* Profile Metadata Inputs */}
               <div className="editorial-card space-y-4 p-5 sm:p-6 rounded-[4px]">
                 <h4 className="font-display text-lg font-normal text-vibe-ink">
-                  Public Identity Information
+                  {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
+                    ? 'Public Identity Information'
+                    : 'Account Details'}
                 </h4>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div
+                  className={`grid grid-cols-1 gap-4 ${
+                    FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI ? 'sm:grid-cols-2' : ''
+                  }`}
+                >
                   <div className="space-y-1">
                     <label className="text-[11px] font-mono text-vibe-ink-muted">Display Name</label>
                     <input
@@ -1190,28 +1213,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-vibe-ink-muted">Username Handle</label>
-                    <input
-                      type="text"
-                      value={editUsername}
-                      onChange={(e) => setEditUsername(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
-                      placeholder="@username"
-                    />
-                  </div>
+                  {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-mono text-vibe-ink-muted">Username Handle</label>
+                      <input
+                        type="text"
+                        value={editUsername}
+                        onChange={(e) => setEditUsername(e.target.value)}
+                        className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                        placeholder="@username"
+                      />
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-vibe-ink-muted">Reading Nook / Location</label>
-                  <input
-                    type="text"
-                    value={editLocation}
-                    onChange={(e) => setEditLocation(e.target.value)}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
-                    placeholder="e.g. Quiet Home Library, Kyoto"
-                  />
-                </div>
+                {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-mono text-vibe-ink-muted">Reading Nook / Location</label>
+                    <input
+                      type="text"
+                      value={editLocation}
+                      onChange={(e) => setEditLocation(e.target.value)}
+                      className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                      placeholder="e.g. Quiet Home Library, Kyoto"
+                    />
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
@@ -1251,7 +1278,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {/* Preferences & Privacy Settings */}
               <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-4">
                 <h4 className="font-display text-lg font-normal text-vibe-ink">
-                  Preferences & Privacy
+                  {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
+                    ? 'Preferences & Privacy'
+                    : 'Appearance Preferences'}
                 </h4>
 
                 {/* Quick Theme Switcher */}
@@ -1271,33 +1300,35 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </button>
                 </div>
 
-                {/* Profile Privacy Toggle (Public default vs Private) */}
-                <div className="flex items-center justify-between pt-3 border-t border-vibe-border/60">
-                  <div className="space-y-0.5 pr-4">
-                    <div className="flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-vibe-accent" />
-                      <p className="text-xs font-medium text-vibe-ink">Private Reading Profile</p>
+                {/* Profile Privacy Toggle (Social Mode Only) */}
+                {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
+                  <div className="flex items-center justify-between pt-3 border-t border-vibe-border/60">
+                    <div className="space-y-0.5 pr-4">
+                      <div className="flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 text-vibe-accent" />
+                        <p className="text-xs font-medium text-vibe-ink">Private Reading Profile</p>
+                      </div>
+                      <p className="text-[11px] text-vibe-ink-muted leading-relaxed">
+                        When enabled, your bookshelf, currently reading book, and reading stats are hidden from other visitors. Your bio remains public and readers can still follow you.
+                      </p>
                     </div>
-                    <p className="text-[11px] text-vibe-ink-muted leading-relaxed">
-                      When enabled, your bookshelf, currently reading book, and reading stats are hidden from other visitors. Your bio remains public and readers can still follow you.
-                    </p>
-                  </div>
 
-                  <input
-                    type="checkbox"
-                    checked={isPrivateProfile}
-                    onChange={(e) => {
-                      const val = e.target.checked;
-                      setIsPrivateProfile(val);
-                      updateUser({ isPrivate: val });
-                      toast.info(
-                        val ? 'Your reading shelf and stats are now private.' : 'Your reading shelf and stats are now public.',
-                        val ? 'Profile Made Private' : 'Profile Made Public'
-                      );
-                    }}
-                    className="w-4 h-4 accent-vibe-accent cursor-pointer flex-shrink-0"
-                  />
-                </div>
+                    <input
+                      type="checkbox"
+                      checked={isPrivateProfile}
+                      onChange={(e) => {
+                        const val = e.target.checked;
+                        setIsPrivateProfile(val);
+                        updateUser({ isPrivate: val });
+                        toast.info(
+                          val ? 'Your reading shelf and stats are now private.' : 'Your reading shelf and stats are now public.',
+                          val ? 'Profile Made Private' : 'Profile Made Public'
+                        );
+                      }}
+                      className="w-4 h-4 accent-vibe-accent cursor-pointer flex-shrink-0"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Danger Zone: Sign Out Button */}
@@ -1341,7 +1372,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
 
             <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed">
-              Your reading timer history, custom ambience, and shelf items are stored locally in this browser. Create an account to permanently sync your reading progress and unlock community features.
+              Your reading timer history, custom ambience, and shelf items are stored locally in this browser. Create an account to permanently sync your reading progress, bookshelves, and analytics across devices.
             </p>
           </div>
 

@@ -13,6 +13,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useTheme } from '../../context/ThemeContext';
 import { sessionsService } from '../../services/sessionsService';
 import { useEffect } from 'react';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface AnalyticsViewProps {
   onBack?: () => void;
@@ -97,10 +98,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
             type="button"
             onClick={onBack}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
-            aria-label="Back to feed"
+            aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back to Feed</span>
+            <span>{FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to Feed' : 'Back to Explore'}</span>
           </button>
         )}
 

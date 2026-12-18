@@ -126,7 +126,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </h1>
 
             <p className="landing-hero-rise-2 text-sm sm:text-[15px] text-[#767980] leading-[1.7] max-w-[445px]">
-              From timeless philosophy and classic literature to modern science, explore millions of titles, save passages, and access EPUB or PDF editions.
+              From timeless philosophy and classic literature to modern science, explore millions of titles, organize your bookshelves, and access EPUB or PDF editions.
             </p>
 
             {/* Elevated White Search Bar + Botanical Green Button */}

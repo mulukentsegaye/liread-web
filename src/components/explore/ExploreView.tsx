@@ -53,6 +53,8 @@ import { SmartBookCover } from '../landing/SmartBookCover';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeedStore } from '../../stores/feedStore';
 import { sessionsService } from '../../services/sessionsService';
+import { LiveCoReadingCard } from '../coReading/LiveCoReadingCard';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface ExploreViewProps {
   onViewBookDetails: (book: {
@@ -610,8 +612,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     };
   }, [popularShelfIdx]);
 
-  // Ensure Reader Friends feed has recent community insights
+  // Ensure Reader Friends feed has recent community insights when Community UI is enabled
   useEffect(() => {
+    if (!FEATURE_FLAGS.ENABLE_FEED_UI && !FEATURE_FLAGS.ENABLE_COMMUNITY_UI) return;
     if (posts.length === 0) {
       fetchPosts(user?.id).catch(() => {});
     }
@@ -1511,96 +1514,105 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </p>
                 </div>
 
-                {/* Reader Friends Timeline */}
-                <div className="space-y-4 pt-2 border-t border-vibe-border/50">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-display text-lg sm:text-[20px] font-normal text-[#1E2022] dark:text-slate-100">
-                      Reader Friends
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => onViewCommunity?.()}
-                      aria-label="Open Sanctuary reader feed"
-                      title="Open Community Sanctuary"
-                      className="p-1 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
-                    >
-                      <MoreHorizontal className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {posts.length === 0 ? (
-                    <div className="py-5 text-center space-y-2 bg-vibe-card-subtle/60 rounded-[4px] px-4">
-                      <p className="text-xs text-vibe-ink-muted">
-                        Community passages and recent reader notes appear here live.
-                      </p>
+                {/* Live Co-Reading Presence (or Reader Friends when Community UI is enabled) */}
+                {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? (
+                  <div className="space-y-4 pt-2 border-t border-vibe-border/50">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-display text-lg sm:text-[20px] font-normal text-[#1E2022] dark:text-slate-100">
+                        Reader Friends
+                      </h3>
                       <button
                         type="button"
                         onClick={() => onViewCommunity?.()}
-                        className="text-xs font-medium text-vibe-accent hover:underline cursor-pointer"
+                        aria-label="Open Sanctuary reader feed"
+                        title="Open Community Sanctuary"
+                        className="p-1 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
                       >
-                        Visit Community Sanctuary →
+                        <MoreHorizontal className="w-4 h-4" />
                       </button>
                     </div>
-                  ) : (
-                    <div className="relative pl-5 space-y-5 before:content-[''] before:absolute before:left-[17px] before:top-3 before:bottom-3 before:border-l before:border-dashed before:border-vibe-border">
-                      {posts.slice(0, 3).map((post) => (
-                        <div key={post.id} className="relative pl-5 space-y-1">
-                          <button
-                            type="button"
-                            onClick={() => post.userId && onViewUserProfile?.(post.userId)}
-                            className="absolute -left-[20px] top-0.5 w-8 h-8 rounded-full overflow-hidden ring-2 ring-white dark:ring-[#0F141D] border border-vibe-border bg-vibe-card-subtle flex items-center justify-center cursor-pointer"
-                            title={`View ${post.authorName}'s profile`}
-                          >
-                            {post.authorAvatar ? (
-                              <img
-                                src={post.authorAvatar}
-                                alt={post.authorName}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span className="text-[11px] font-bold text-vibe-accent">
-                                {post.authorName?.slice(0, 1).toUpperCase() || 'R'}
-                              </span>
-                            )}
-                          </button>
 
-                          <button
-                            type="button"
-                            onClick={() => post.userId && onViewUserProfile?.(post.userId)}
-                            className="text-xs font-semibold text-[#1E2022] dark:text-slate-100 hover:text-vibe-accent transition-colors cursor-pointer block text-left"
-                          >
-                            {post.authorName}
-                          </button>
-
-                          <p className="text-[11.5px] italic text-[#6E7175] dark:text-slate-400 leading-relaxed line-clamp-2">
-                            {post.quoteText || post.recommendationText || post.actionText}
-                          </p>
-
-                          <div className="flex items-center justify-between gap-2 pt-0.5 text-[10.5px]">
+                    {posts.length === 0 ? (
+                      <div className="py-5 text-center space-y-2 bg-vibe-card-subtle/60 rounded-[4px] px-4">
+                        <p className="text-xs text-vibe-ink-muted">
+                          Community passages and recent reader notes appear here live.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onViewCommunity?.()}
+                          className="text-xs font-medium text-vibe-accent hover:underline cursor-pointer"
+                        >
+                          Visit Community Sanctuary →
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="relative pl-5 space-y-5 before:content-[''] before:absolute before:left-[17px] before:top-3 before:bottom-3 before:border-l before:border-dashed before:border-vibe-border">
+                        {posts.slice(0, 3).map((post) => (
+                          <div key={post.id} className="relative pl-5 space-y-1">
                             <button
                               type="button"
-                              onClick={() =>
-                                onViewBookDetails({
-                                  title: post.bookTitle,
-                                  author: post.bookAuthor,
-                                  coverImageUrl: post.coverImageUrl,
-                                })
-                              }
-                              className="inline-flex items-center gap-1 text-[#C86D51] dark:text-[#52A882] font-medium truncate hover:underline cursor-pointer"
+                              onClick={() => post.userId && onViewUserProfile?.(post.userId)}
+                              className="absolute -left-[20px] top-0.5 w-8 h-8 rounded-full overflow-hidden ring-2 ring-white dark:ring-[#0F141D] border border-vibe-border bg-vibe-card-subtle flex items-center justify-center cursor-pointer"
+                              title={`View ${post.authorName}'s profile`}
                             >
-                              <Check className="w-3 h-3 shrink-0" />
-                              <span className="truncate">{post.bookTitle}</span>
+                              {post.authorAvatar ? (
+                                <img
+                                  src={post.authorAvatar}
+                                  alt={post.authorName}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-[11px] font-bold text-vibe-accent">
+                                  {post.authorName?.slice(0, 1).toUpperCase() || 'R'}
+                                </span>
+                              )}
                             </button>
-                            <span className="text-vibe-ink-muted shrink-0">{post.timeAgo}</span>
+
+                            <button
+                              type="button"
+                              onClick={() => post.userId && onViewUserProfile?.(post.userId)}
+                              className="text-xs font-semibold text-[#1E2022] dark:text-slate-100 hover:text-vibe-accent transition-colors cursor-pointer block text-left"
+                            >
+                              {post.authorName}
+                            </button>
+
+                            <p className="text-[11.5px] italic text-[#6E7175] dark:text-slate-400 leading-relaxed line-clamp-2">
+                              {post.quoteText || post.recommendationText || post.actionText}
+                            </p>
+
+                            <div className="flex items-center justify-between gap-2 pt-0.5 text-[10.5px]">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onViewBookDetails({
+                                    title: post.bookTitle,
+                                    author: post.bookAuthor,
+                                    coverImageUrl: post.coverImageUrl,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 text-[#C86D51] dark:text-[#52A882] font-medium truncate hover:underline cursor-pointer"
+                              >
+                                <Check className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{post.bookTitle}</span>
+                              </button>
+                              <span className="text-vibe-ink-muted shrink-0">{post.timeAgo}</span>
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <LiveCoReadingCard variant="embedded" />
+                )}
               </div>
             </div>
           </section>
+
+          {/* Compact Live Co-Reading Presence Card on Mobile & Tablet Explore */}
+          <div className="lg:hidden">
+            <LiveCoReadingCard variant="card" />
+          </div>
 
           {/* Discovery Bar: Search Input + Category Filter Pills */}
           <div className="space-y-4 pt-2">

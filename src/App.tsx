@@ -35,6 +35,7 @@ import { useFeedStore } from './stores/feedStore';
 import { useTheme } from './context/ThemeContext';
 import { authService } from './services/authService';
 import { BookDetailsData } from './types';
+import { FEATURE_FLAGS } from './utils/featureFlags';
 
 export const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<'landing' | 'login' | 'app'>(() => {
@@ -64,8 +65,9 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const [activeTab, setActiveTab] = useState<NavigationTab>('feed');
-  const [previousTab, setPreviousTab] = useState<NavigationTab>('feed');
+  const defaultHomeTab: NavigationTab = FEATURE_FLAGS.ENABLE_FEED_UI ? 'feed' : 'explore';
+  const [activeTab, setActiveTab] = useState<NavigationTab>(defaultHomeTab);
+  const [previousTab, setPreviousTab] = useState<NavigationTab>(defaultHomeTab);
   const [selectedBookDetails, setSelectedBookDetails] = useState<BookDetailsData | null>(null);
   const [viewingProfileUserId, setViewingProfileUserId] = useState<string | null>(null);
   const [exploreSearchQuery, setExploreSearchQuery] = useState('');
@@ -248,8 +250,9 @@ export const App: React.FC = () => {
     return () => { cancelled = true; };
   }, []);
 
-  // Fetch posts when entering app, or when user changes (login/guest)
+  // Fetch posts only when Feed or Community UI is enabled
   useEffect(() => {
+    if (!FEATURE_FLAGS.ENABLE_FEED_UI && !FEATURE_FLAGS.ENABLE_COMMUNITY_UI) return;
     if (currentView === 'app' && user?.id) {
       useFeedStore.getState().setFeedTab('for_you');
       fetchPosts(user.id);
@@ -390,12 +393,22 @@ export const App: React.FC = () => {
       setFullScreenOpen(true);
       return;
     }
+    let resolvedTab = tab;
+    if (resolvedTab === 'feed' && !FEATURE_FLAGS.ENABLE_FEED_UI) {
+      resolvedTab = 'explore';
+    }
+    if ((resolvedTab === 'sanctuary' || resolvedTab === 'leaderboard') && !FEATURE_FLAGS.ENABLE_COMMUNITY_UI) {
+      resolvedTab = 'explore';
+    }
+    if (resolvedTab === 'saved' && !FEATURE_FLAGS.ENABLE_FEED_UI) {
+      resolvedTab = 'bookshelf';
+    }
     setPreviousTab(activeTab);
-    if (tab === 'profile') {
+    if (resolvedTab === 'profile') {
       // Direct navigation to profile tab defaults to own profile
       setViewingProfileUserId(null);
     }
-    setActiveTab(tab);
+    setActiveTab(resolvedTab);
     const mainEl = document.getElementById('main-viewport');
     if (mainEl) {
       mainEl.scrollTo({ top: 0, behavior: 'smooth' });
@@ -405,7 +418,7 @@ export const App: React.FC = () => {
 
 
   const handleViewUserProfile = (userId: string) => {
-    if (!userId) return;
+    if (!userId || !FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI) return;
     setPreviousTab(activeTab);
     setViewingProfileUserId(userId);
     setActiveTab('profile');
@@ -425,7 +438,9 @@ export const App: React.FC = () => {
       showAlertModal({
         type: 'guest',
         title: 'Guest Mode is Read-Only',
-        message: 'Create a free Liread account to set daily reading goals, protect your reading streaks, and join the Reading Community.',
+        message: FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+          ? 'Create a free Liread account to set daily reading goals, protect your reading streaks, and join the Reading Community.'
+          : 'Create a free Liread account to save books to your shelves, set daily reading goals, and protect your streaks.',
         confirmLabel: 'Create Account',
         cancelLabel: 'Keep Browsing',
         onConfirm: () => openAuthModal('signup'),
@@ -445,6 +460,7 @@ export const App: React.FC = () => {
     quoteText?: string;
     pageNumber?: number | string;
   }) => {
+    if (!FEATURE_FLAGS.ENABLE_FEED_UI) return;
     setPreSelectedBook(initialBook || null);
     setCreateModalOpen(true);
   };
@@ -460,7 +476,7 @@ export const App: React.FC = () => {
     ratingCount?: number;
     telegramMessageId?: number | string;
   }) => {
-    setPreviousTab(activeTab === 'book_details' ? 'feed' : activeTab);
+    setPreviousTab(activeTab === 'book_details' ? defaultHomeTab : activeTab);
     setSelectedBookDetails({
       title: book.title,
       author: book.author,
@@ -607,7 +623,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0 animate-pulse" />
             <span className="truncate">
-              You’re browsing as a guest. <span className="hidden sm:inline text-amber-800/80 dark:text-amber-300/80">Create a free account to save favorite passages, log reading timers, and protect streaks.</span>
+              You’re browsing as a guest. <span className="hidden sm:inline text-amber-800/80 dark:text-amber-300/80">Create a free account to save books to your shelf, log reading timers, and protect streaks.</span>
             </span>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -640,6 +656,7 @@ export const App: React.FC = () => {
         onGoToLogin={() => openAuthModal('signin')}
         onViewProfile={() => handleTabChange('profile')}
         onViewSanctuary={() => handleTabChange('sanctuary')}
+        onViewAnalytics={() => handleTabChange('analytics')}
         onSelectBookForTimer={handleSelectBookForTimer}
         onShareBook={(book) => handleOpenCreateModal(book)}
         onViewBookDetails={handleViewBookDetails}
@@ -678,7 +695,7 @@ export const App: React.FC = () => {
           )}
 
           <div key={activeTab} className="tab-content-enter">
-            {activeTab === 'feed' && (
+            {FEATURE_FLAGS.ENABLE_FEED_UI && activeTab === 'feed' && (
               <FeedContainer
                 onOpenCreateModal={handleOpenCreateModal}
                 onSelectBookForTimer={handleSelectBookForTimer}
@@ -705,7 +722,7 @@ export const App: React.FC = () => {
               <BookDetailsView
                 key={`${selectedBookDetails.title}-${selectedBookDetails.author}`}
                 book={selectedBookDetails}
-                onBack={() => handleTabChange(previousTab || 'feed')}
+                onBack={() => handleTabChange(previousTab || defaultHomeTab)}
                 onStartTimer={handleSelectBookForTimer}
                 onShareBook={handleOpenCreateModal}
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
@@ -717,12 +734,12 @@ export const App: React.FC = () => {
             )}
 
             {activeTab === 'analytics' && (
-              <AnalyticsView onBack={() => handleTabChange('feed')} />
+              <AnalyticsView onBack={() => handleTabChange(defaultHomeTab)} />
             )}
 
-            {(activeTab === 'sanctuary' || activeTab === 'leaderboard') && (
+            {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && (activeTab === 'sanctuary' || activeTab === 'leaderboard') && (
               <SanctuaryView
-                onBack={() => handleTabChange('feed')}
+                onBack={() => handleTabChange(defaultHomeTab)}
                 onStartTimer={handleSelectBookForTimer}
                 onAdjustGoal={handleAdjustGoal}
                 onViewUserProfile={handleViewUserProfile}
@@ -731,8 +748,8 @@ export const App: React.FC = () => {
 
             {(activeTab === 'bookshelf' || activeTab === 'saved') && (
               <BookshelfView 
-                initialTab={activeTab} 
-                onBack={() => handleTabChange('feed')} 
+                initialTab={FEATURE_FLAGS.ENABLE_FEED_UI ? activeTab : 'bookshelf'} 
+                onBack={() => handleTabChange(defaultHomeTab)} 
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
                   handleViewBookDetails({ title, author, coverImageUrl: cover })
                 }
@@ -742,11 +759,11 @@ export const App: React.FC = () => {
 
             {activeTab === 'profile' && (
               <ProfileView
-                viewingUserId={viewingProfileUserId}
+                viewingUserId={FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI ? viewingProfileUserId : null}
                 onViewUserProfile={handleViewUserProfile}
                 onBack={() => {
                   setViewingProfileUserId(null);
-                  handleTabChange(previousTab || 'feed');
+                  handleTabChange(previousTab || defaultHomeTab);
                 }}
                 onStartTimer={(book) => handleSelectBookForTimer(book.title, book.author, book.coverImageUrl)}
                 onAdjustGoal={handleAdjustGoal}
@@ -774,14 +791,16 @@ export const App: React.FC = () => {
       <FloatingTimerBar />
       <FullTimerModal previousTab={activeTab} />
 
-      <CreatePostModal
-        isOpen={isCreateModalOpen}
-        initialBook={preSelectedBook}
-        onClose={() => {
-          setCreateModalOpen(false);
-          setPreSelectedBook(null);
-        }}
-      />
+      {FEATURE_FLAGS.ENABLE_FEED_UI && (
+        <CreatePostModal
+          isOpen={isCreateModalOpen}
+          initialBook={preSelectedBook}
+          onClose={() => {
+            setCreateModalOpen(false);
+            setPreSelectedBook(null);
+          }}
+        />
+      )}
 
       <VibeSelector
         isOpen={isPopoverOpen}

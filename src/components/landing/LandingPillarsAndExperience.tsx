@@ -39,6 +39,8 @@ function getCardIcon(id: string) {
       return <Download className="w-4 h-4 text-vibe-accent" />;
     case 'exp-zen-timer':
       return <Clock className="w-4 h-4 text-vibe-accent" />;
+    case 'exp-bookshelves':
+      return <BookOpen className="w-4 h-4 text-vibe-accent" />;
     case 'exp-commonplace':
       return <Quote className="w-4 h-4 text-vibe-accent" />;
     case 'exp-sanctuary':

@@ -16,6 +16,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useNoticeStore } from '../../stores/noticeStore';
 import { getUserAvatar } from '../../utils/avatar';
 import { VibeTriggerButton } from '../theme/VibeTriggerButton';
+import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 export type NavigationTab = 'feed' | 'explore' | 'timer' | 'analytics' | 'sanctuary' | 'leaderboard' | 'bookshelf' | 'saved' | 'book_details' | 'profile';
 
@@ -47,23 +48,29 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
     {
       title: 'Discover',
       items: [
-        { id: 'feed',    label: 'Feed',    icon: MessageSquare },
+        ...(FEATURE_FLAGS.ENABLE_FEED_UI
+          ? [{ id: 'feed' as NavigationTab, label: 'Feed', icon: MessageSquare }]
+          : []),
         { id: 'explore', label: 'Explore', icon: Compass },
       ],
     },
     {
       title: 'Library',
       items: [
-        { id: 'bookshelf', label: 'Bookshelf', icon: Library,  badge: user?.bookshelfCount ?? 0 },
-        { id: 'saved',     label: 'Saved',     icon: Bookmark, badge: user?.savedPassagesCount ?? 0 },
+        { id: 'bookshelf', label: 'Bookshelf', icon: Library, badge: user?.bookshelfCount ?? 0 },
+        ...(FEATURE_FLAGS.ENABLE_FEED_UI
+          ? [{ id: 'saved' as NavigationTab, label: 'Saved', icon: Bookmark, badge: user?.savedPassagesCount ?? 0 }]
+          : []),
       ],
     },
     {
       title: 'Habits',
       items: [
-        { id: 'timer',     label: 'Timer',     icon: Clock },
+        { id: 'timer', label: 'Timer', icon: Clock },
         { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-        { id: 'sanctuary', label: 'Community', icon: Users },
+        ...(FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+          ? [{ id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users }]
+          : []),
       ],
     },
   ];
@@ -165,8 +172,8 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
         <button
           type="button"
           onClick={() => openInfoModal('help')}
-          title="Help & community"
-          aria-label="Help & community"
+          title={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+          aria-label={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
           className={`h-9 flex items-center text-[13px] font-normal text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle/70 rounded-[3px] transition-colors cursor-pointer ${
             collapsed ? 'w-10 mx-auto justify-center px-0' : 'w-full justify-start gap-2.5 px-3'
           }`}
@@ -174,7 +181,11 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           <div className="w-5 h-5 flex items-center justify-center shrink-0">
             <HelpCircle className="w-4 h-4" strokeWidth={1.6} />
           </div>
-          {!collapsed && <span className="truncate">Help & community</span>}
+          {!collapsed && (
+            <span className="truncate">
+              {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+            </span>
+          )}
         </button>
 
         {/* Theme Toggle */}
