@@ -340,20 +340,23 @@ function buildChannelCaption(draft: BookDraft, maxLength = 1024): string {
   const titleLine = `📖 <b>${escapeHtml(draft.title || 'Untitled Book')}</b>`;
   const authorLine = draft.author ? `\n<i>by ${escapeHtml(draft.author)}</i>` : '';
 
-  const specParts: string[] = [];
+  const specLines: string[] = [];
   if (draft.genre) {
-    specParts.push(`🏷️ ${escapeHtml(draft.genre)}`);
+    specLines.push(`🏷️ <b>Genre:</b> ${escapeHtml(draft.genre)}`);
   }
   if (draft.rating) {
-    specParts.push(`⭐ ${escapeHtml(draft.rating)}`);
+    specLines.push(`⭐ <b>Rating:</b> ${escapeHtml(draft.rating)}`);
   }
   const format = inferBookFormat(draft.bookFileName, draft.bookMimeType);
   const sizeLabel = formatFileSize(draft.bookFileSize);
-  specParts.push(sizeLabel ? `📄 ${format} · ${sizeLabel}` : `📄 ${format}`);
+  specLines.push(
+    sizeLabel
+      ? `📄 <b>Format:</b> ${escapeHtml(format)} · ${escapeHtml(sizeLabel)}`
+      : `📄 <b>Format:</b> ${escapeHtml(format)}`
+  );
 
-  const specsLine = specParts.join('  ·  ');
   const descBlock = draft.description ? `\n\n${escapeHtml(draft.description)}` : '';
-  const metaBlock = `\n\n${specsLine}`;
+  const metaBlock = `\n\n<blockquote>${specLines.join('\n')}</blockquote>`;
 
   const full = `${titleLine}${authorLine}${descBlock}${metaBlock}`;
   if (full.length <= maxLength) return full;
@@ -374,7 +377,11 @@ function buildChannelCaption(draft: BookDraft, maxLength = 1024): string {
 
   const withoutDesc = `${titleLine}${authorLine}${metaBlock}`;
   if (withoutDesc.length <= maxLength) return withoutDesc;
-  return `${titleLine}${metaBlock}`.slice(0, maxLength);
+
+  const plainMeta = `\n\n${specLines.map((line) => line.replace(/<\/?b>/g, '')).join('\n')}`;
+  const fallback = `${titleLine}${authorLine}${plainMeta}`;
+  if (fallback.length <= maxLength) return fallback;
+  return `📖 <b>${escapeHtml((draft.title || 'Untitled Book').slice(0, Math.max(20, maxLength - 20)))}</b>`;
 }
 
 // ============================================================================
@@ -1073,9 +1080,9 @@ async function sendPreviewCard(
 ): Promise<BookDraft> {
   const publishChannel = getPublishChannel();
   const previewFooter =
-    `\n\n━━━━━━━━━━\n` +
-    `👀 <b>PREVIEW ONLY</b> — File: <code>${escapeHtml(draft.bookFileName || 'Book document')}</code>\n` +
-    `Target: <b>${escapeHtml(publishChannel)}</b>`;
+    `\n\n👀 <b>Preview</b> · <code>${escapeHtml(draft.bookFileName || 'Book document')}</code> → <b>${escapeHtml(
+      publishChannel
+    )}</b>`;
 
   const hasCover = Boolean(draft.coverPhotoFileId || draft.coverUrl);
   const maxCaptionLen = hasCover ? 1024 : 4096;
@@ -1225,8 +1232,9 @@ async function executePublish(
 
   // 3. Publish editorial card + Download CTA button to @lireadofficial
   const ctaUrl = buildDownloadCtaUrl(deliveryBot, vaultMessageId);
+  const ctaLabel = format && format !== 'Book' ? `📥 Download ${format}` : '📥 Download Book';
   const channelReplyMarkup = {
-    inline_keyboard: [[{ text: '📥 Download Book Free', url: ctaUrl }]],
+    inline_keyboard: [[{ text: ctaLabel, url: ctaUrl }]],
   };
 
   let channelResp: TgResponse | null = null;
