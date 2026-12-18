@@ -122,11 +122,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {/* LEFT COLUMN: Serif Editorial Headline, Subcopy, White Search Bar */}
           <div className="lg:col-span-6 space-y-6 relative z-30">
             <h1 className="landing-hero-rise-1 font-display font-normal text-[#1E2022] text-[36px] sm:text-[48px] lg:text-[54px] leading-[1.13] tracking-[-0.015em] max-w-[520px]">
-              Discover and download any book via Telegram
+              Discover and download any book in seconds
             </h1>
 
             <p className="landing-hero-rise-2 text-sm sm:text-[15px] text-[#767980] leading-[1.7] max-w-[445px]">
-              From timeless philosophy and classic literature to modern science, explore millions of titles, save passages, and request EPUB or PDF editions on Telegram.
+              From timeless philosophy and classic literature to modern science, explore millions of titles, save passages, and access EPUB or PDF editions.
             </p>
 
             {/* Elevated White Search Bar + Botanical Green Button */}
@@ -198,7 +198,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                                 author: book.author,
                                 coverSrc: book.coverImageUrl || book.coverThumbnailUrl || '',
                                 badgeText: showInstantBadge ? 'EPUB • Instant' : 'PDF • EPUB',
-                                accentLabel: showInstantBadge ? 'Free EPUB' : 'Telegram Bot',
+                                accentLabel: showInstantBadge ? 'Free EPUB' : 'EPUB • PDF',
                                 category: 'Discovery',
                                 firstPublishYear: book.firstPublishYear,
                                 workKey: book.workKey,
@@ -242,7 +242,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   ) : (
                     <div className="p-5 text-center space-y-2.5">
                       <p className="text-xs text-[#6E7175]">
-                        No preview match yet — search the full catalog inside Liread or request it on Telegram.
+                        No preview match yet — search the full catalog inside Liread to explore or download.
                       </p>
                       <button
                         type="button"
