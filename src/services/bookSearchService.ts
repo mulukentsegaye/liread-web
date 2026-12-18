@@ -12,6 +12,8 @@ export interface SuggestedBook {
   workKey?: string;
   telegramMessageId?: number | string;
   description?: string;
+  ratingAverage?: number;
+  ratingCount?: number;
 }
 
 export interface SearchBooksResult {
@@ -78,9 +80,206 @@ export function sanitizeOpenLibraryCover(
   return url.replace(/^http:\/\//i, 'https://');
 }
 
-// In-memory cache for book search results (reduces latency & Open Library rate-limiting)
+// In-memory cache for book search results & Open Library ratings (reduces latency & rate-limiting)
 const searchMemoryCache = new Map<string, { result: SearchBooksResult; timestamp: number }>();
+const ratingMemoryCache = new Map<
+  string,
+  { ratingAverage?: number; ratingCount?: number; timestamp: number }
+>();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const RATING_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const OL_DETAIL_FIELDS =
+  'key,title,author_name,cover_i,cover_edition_key,first_publish_year,number_of_pages_median,subject,ratings_average,ratings_count';
+
+function normalizeLookupText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeWorkKeyPath(workKey?: string): string | undefined {
+  if (!workKey) return undefined;
+  const trimmed = workKey.trim().replace(/^https?:\/\/openlibrary\.org/i, '').replace(/\.json$/i, '');
+  if (trimmed.startsWith('/works/')) return trimmed;
+  if (/^works\//i.test(trimmed)) return `/${trimmed}`;
+  if (/^OL\d+W$/i.test(trimmed)) return `/works/${trimmed}`;
+  return undefined;
+}
+
+function normalizeOpenLibraryRating(
+  average: unknown,
+  count: unknown
+): { ratingAverage?: number; ratingCount?: number } {
+  const numericAvg = typeof average === 'number' ? average : Number(average);
+  if (!Number.isFinite(numericAvg) || numericAvg <= 0 || numericAvg > 5) {
+    return {};
+  }
+  const hasCount = count !== undefined && count !== null;
+  const numericCount = hasCount ? Number(count) : undefined;
+  if (numericCount !== undefined && (!Number.isFinite(numericCount) || numericCount <= 0)) {
+    return {};
+  }
+  return {
+    ratingAverage: Math.round(numericAvg * 10) / 10,
+    ...(numericCount !== undefined ? { ratingCount: Math.round(numericCount) } : {}),
+  };
+}
+
+function extractOpenLibraryCovers(
+  doc: any,
+  title: string,
+  author: string
+): { coverImageUrl?: string; coverThumbnailUrl?: string } {
+  let coverImageUrl: string | undefined;
+  let coverThumbnailUrl: string | undefined;
+
+  if (doc.cover_i) {
+    coverImageUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+    coverThumbnailUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`;
+  } else if (doc.cover_edition_key) {
+    coverImageUrl = `https://covers.openlibrary.org/b/olid/${doc.cover_edition_key}-L.jpg`;
+    coverThumbnailUrl = `https://covers.openlibrary.org/b/olid/${doc.cover_edition_key}-M.jpg`;
+  } else if (Array.isArray(doc.isbn) && doc.isbn.length > 0) {
+    coverImageUrl = `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-L.jpg`;
+    coverThumbnailUrl = `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-M.jpg`;
+  }
+
+  const cleanCover = sanitizeOpenLibraryCover(title, author, coverImageUrl);
+  const cleanThumb = sanitizeOpenLibraryCover(title, author, coverThumbnailUrl) || cleanCover;
+  return { coverImageUrl: cleanCover, coverThumbnailUrl: cleanThumb };
+}
+
+function mapOpenLibraryDocsToSuggestedBooks(docs: any[]): SuggestedBook[] {
+  return docs.map((doc: any): SuggestedBook => {
+    const title = (doc.title || 'Untitled Book').trim();
+    const author =
+      Array.isArray(doc.author_name) && doc.author_name.length > 0
+        ? doc.author_name[0]
+        : 'Unknown Author';
+
+    const { coverImageUrl, coverThumbnailUrl } = extractOpenLibraryCovers(doc, title, author);
+    const { ratingAverage, ratingCount } = normalizeOpenLibraryRating(
+      doc.ratings_average,
+      doc.ratings_count
+    );
+
+    return {
+      id: doc.key || `${title}-${author}-${doc.cover_i || Math.random()}`,
+      title,
+      author,
+      coverImageUrl,
+      coverThumbnailUrl,
+      firstPublishYear: doc.first_publish_year,
+      coverId: doc.cover_i,
+      workKey: doc.key,
+      ratingAverage,
+      ratingCount,
+    };
+  });
+}
+
+function selectBestMatchingDoc(docs: any[], rawTitle: string, rawAuthor?: string): any | undefined {
+  if (!Array.isArray(docs) || docs.length === 0) return undefined;
+  const cleanTitle = normalizeLookupText(rawTitle);
+  const shortTitle = normalizeLookupText(rawTitle.split(':')[0] || rawTitle);
+  const cleanAuthor =
+    rawAuthor && rawAuthor.toLowerCase() !== 'unknown author'
+      ? normalizeLookupText(rawAuthor)
+      : '';
+
+  const scored = docs
+    .map((doc) => {
+      const docTitle = normalizeLookupText(doc.title || '');
+      const titleExact =
+        docTitle === cleanTitle || (shortTitle.length >= 3 && docTitle === shortTitle);
+      const titleContains =
+        Boolean(docTitle) &&
+        (docTitle.includes(cleanTitle) ||
+          cleanTitle.includes(docTitle) ||
+          (shortTitle.length >= 3 &&
+            (docTitle.includes(shortTitle) || shortTitle.includes(docTitle))));
+
+      if (!titleContains) return null;
+
+      const docAuthors = Array.isArray(doc.author_name)
+        ? doc.author_name.map((a: string) => normalizeLookupText(a))
+        : [];
+      const authorMatch =
+        !cleanAuthor ||
+        docAuthors.some((a: string) => a.includes(cleanAuthor) || cleanAuthor.includes(a));
+
+      const ratingsCount =
+        typeof doc.ratings_count === 'number' && doc.ratings_count > 0 ? doc.ratings_count : 0;
+      const hasAvg =
+        typeof doc.ratings_average === 'number' && doc.ratings_average > 0 ? 1 : 0;
+
+      const score =
+        (titleExact ? 1_000_000 : 100_000) +
+        (authorMatch ? 500_000 : 0) +
+        (hasAvg ? 50_000 : 0) +
+        Math.min(ratingsCount, 40_000);
+
+      return { doc, score };
+    })
+    .filter(Boolean) as Array<{ doc: any; score: number }>;
+
+  if (scored.length === 0) return docs[0];
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0].doc;
+}
+
+async function fetchWorkRatingsJson(
+  workKey?: string,
+  signal?: AbortSignal
+): Promise<{ ratingAverage?: number; ratingCount?: number }> {
+  const workPath = normalizeWorkKeyPath(workKey);
+  if (!workPath) return {};
+
+  const res = await fetch(`https://openlibrary.org${workPath}/ratings.json`, { signal });
+  if (!res.ok) return {};
+  const data = await res.json();
+  return normalizeOpenLibraryRating(data?.summary?.average, data?.summary?.count);
+}
+
+async function searchOpenLibraryCandidateDoc(
+  title: string,
+  author?: string,
+  signal?: AbortSignal
+): Promise<any | undefined> {
+  const cleanTitle = title.trim();
+  const cleanAuthor = author && author.trim().toLowerCase() !== 'unknown author' ? author.trim() : '';
+  const candidateTitles = [cleanTitle];
+  if (cleanTitle.includes(':')) {
+    const base = cleanTitle.split(':')[0].trim();
+    if (base.length >= 2 && base !== cleanTitle) {
+      candidateTitles.push(base);
+    }
+  }
+
+  for (const queryTitle of candidateTitles) {
+    const queryParams = new URLSearchParams({
+      title: queryTitle,
+      ...(cleanAuthor ? { author: cleanAuthor } : {}),
+      fields: OL_DETAIL_FIELDS,
+      limit: '5',
+    });
+
+    const searchRes = await fetch(`https://openlibrary.org/search.json?${queryParams.toString()}`, {
+      signal,
+    });
+    if (!searchRes.ok) continue;
+    const searchData = await searchRes.json();
+    const docs: any[] = searchData.docs || [];
+    if (docs.length > 0) {
+      return selectBestMatchingDoc(docs, title, author);
+    }
+  }
+
+  return undefined;
+}
 
 export const bookSearchService = {
   /**
@@ -127,9 +326,8 @@ export const bookSearchService = {
     // 2. Build multi-stage search endpoints:
     // A) `title=` query: lightning fast, highly specific, immune to Solr 500 errors on stopwords ("in the", "the", "a")
     // B) `q=` query: fallback for author names, subjects, and broad queries
-    const fields = 'key,title,author_name,cover_i,cover_edition_key,first_publish_year,number_of_pages_median,subject';
-    const titleUrl = `https://openlibrary.org/search.json?title=${encodeURIComponent(trimmed)}&fields=${fields}&limit=${limit}&page=${page}`;
-    const broadUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(trimmed)}&fields=${fields}&limit=${limit}&page=${page}`;
+    const titleUrl = `https://openlibrary.org/search.json?title=${encodeURIComponent(trimmed)}&fields=${OL_DETAIL_FIELDS}&limit=${limit}&page=${page}`;
+    const broadUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(trimmed)}&fields=${OL_DETAIL_FIELDS}&limit=${limit}&page=${page}`;
 
     // 3. Patient 14-second timeout combined with caller abort signal
     const timeoutController = new AbortController();
@@ -191,40 +389,7 @@ export const bookSearchService = {
           ? data.num_found
           : docs.length;
 
-      const books = docs.map((doc: any): SuggestedBook => {
-        const title = (doc.title || 'Untitled Book').trim();
-        const author = Array.isArray(doc.author_name) && doc.author_name.length > 0
-          ? doc.author_name[0]
-          : 'Unknown Author';
-
-        let coverImageUrl: string | undefined;
-        let coverThumbnailUrl: string | undefined;
-
-        if (doc.cover_i) {
-          coverImageUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
-          coverThumbnailUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`;
-        } else if (doc.cover_edition_key) {
-          coverImageUrl = `https://covers.openlibrary.org/b/olid/${doc.cover_edition_key}-L.jpg`;
-          coverThumbnailUrl = `https://covers.openlibrary.org/b/olid/${doc.cover_edition_key}-M.jpg`;
-        } else if (Array.isArray(doc.isbn) && doc.isbn.length > 0) {
-          coverImageUrl = `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-L.jpg`;
-          coverThumbnailUrl = `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-M.jpg`;
-        }
-
-        const cleanCover = sanitizeOpenLibraryCover(title, author, coverImageUrl);
-        const cleanThumb = sanitizeOpenLibraryCover(title, author, coverThumbnailUrl) || cleanCover;
-
-        return {
-          id: doc.key || `${title}-${author}-${doc.cover_i || Math.random()}`,
-          title,
-          author,
-          coverImageUrl: cleanCover,
-          coverThumbnailUrl: cleanThumb,
-          firstPublishYear: doc.first_publish_year,
-          coverId: doc.cover_i,
-          workKey: doc.key,
-        };
-      });
+      const books = mapOpenLibraryDocsToSuggestedBooks(docs);
 
       const result: SearchBooksResult = {
         books,
@@ -290,40 +455,7 @@ export const bookSearchService = {
           ? data.num_found
           : docs.length;
 
-      const books = docs.map((doc: any): SuggestedBook => {
-        const title = (doc.title || 'Untitled Book').trim();
-        const author = Array.isArray(doc.author_name) && doc.author_name.length > 0
-          ? doc.author_name[0]
-          : 'Unknown Author';
-
-        let coverImageUrl: string | undefined;
-        let coverThumbnailUrl: string | undefined;
-
-        if (doc.cover_i) {
-          coverImageUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
-          coverThumbnailUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`;
-        } else if (doc.cover_edition_key) {
-          coverImageUrl = `https://covers.openlibrary.org/b/olid/${doc.cover_edition_key}-L.jpg`;
-          coverThumbnailUrl = `https://covers.openlibrary.org/b/olid/${doc.cover_edition_key}-M.jpg`;
-        } else if (Array.isArray(doc.isbn) && doc.isbn.length > 0) {
-          coverImageUrl = `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-L.jpg`;
-          coverThumbnailUrl = `https://covers.openlibrary.org/b/isbn/${doc.isbn[0]}-M.jpg`;
-        }
-
-        const cleanCover = sanitizeOpenLibraryCover(title, author, coverImageUrl);
-        const cleanThumb = sanitizeOpenLibraryCover(title, author, coverThumbnailUrl) || cleanCover;
-
-        return {
-          id: doc.key || `${title}-${author}-${doc.cover_i || Math.random()}`,
-          title,
-          author,
-          coverImageUrl: cleanCover,
-          coverThumbnailUrl: cleanThumb,
-          firstPublishYear: doc.first_publish_year,
-          coverId: doc.cover_i,
-          workKey: doc.key,
-        };
-      });
+      const books = mapOpenLibraryDocsToSuggestedBooks(docs);
 
       return {
         books,
@@ -387,89 +519,142 @@ export const bookSearchService = {
   },
 
   /**
-   * Fetch detailed book metadata including editorial description from Open Library Works API.
+   * Fetch authentic reader ratings (average score & rating count) from Open Library.
+   * Uses `/works/<id>/ratings.json` when available and falls back to Open Library search
+   * if the workKey is missing or maps to an unrated duplicate work entry.
+   */
+  async getBookRating(
+    title: string,
+    author: string,
+    workKey?: string,
+    signal?: AbortSignal
+  ): Promise<{ ratingAverage?: number; ratingCount?: number }> {
+    const workPath = normalizeWorkKeyPath(workKey);
+    const cacheKey = `${normalizeLookupText(title)}|${normalizeLookupText(author)}|${workPath || ''}`;
+    const cached = ratingMemoryCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < RATING_CACHE_TTL_MS) {
+      return { ratingAverage: cached.ratingAverage, ratingCount: cached.ratingCount };
+    }
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return {};
+    }
+
+    try {
+      if (workPath) {
+        const direct = await fetchWorkRatingsJson(workPath, signal);
+        if (direct.ratingAverage !== undefined) {
+          ratingMemoryCache.set(cacheKey, { ...direct, timestamp: Date.now() });
+          return direct;
+        }
+      }
+
+      if (title.trim()) {
+        const candidateDoc = await searchOpenLibraryCandidateDoc(title, author, signal);
+        if (candidateDoc) {
+          let resolved = normalizeOpenLibraryRating(
+            candidateDoc.ratings_average,
+            candidateDoc.ratings_count
+          );
+          const candidatePath = normalizeWorkKeyPath(candidateDoc.key);
+          if (resolved.ratingAverage === undefined && candidatePath && candidatePath !== workPath) {
+            resolved = await fetchWorkRatingsJson(candidatePath, signal);
+          }
+          ratingMemoryCache.set(cacheKey, { ...resolved, timestamp: Date.now() });
+          return resolved;
+        }
+      }
+
+      ratingMemoryCache.set(cacheKey, { timestamp: Date.now() });
+      return {};
+    } catch (err: any) {
+      if (err?.name === 'AbortError') throw err;
+      console.warn('Could not fetch Open Library rating:', err);
+      return {};
+    }
+  },
+
+  /**
+   * Fetch detailed book metadata including editorial description and authentic rating from Open Library.
    */
   async getBookDetails(
     title: string,
     author: string,
     workKey?: string,
-    coverImageUrl?: string
+    coverImageUrl?: string,
+    signal?: AbortSignal
   ): Promise<BookDetailsData> {
     let resolvedWorkKey = workKey;
     let resolvedCover = coverImageUrl;
     let publishYear: number | undefined;
     let description: string | undefined;
     let subjects: string[] = [];
-
-    const cleanT = title.trim().toLowerCase();
+    let ratingAverage: number | undefined;
+    let ratingCount: number | undefined;
 
     try {
-      // 1. If workKey is not known, query Open Library search to resolve it accurately
+      // 1. If workKey is not known, query Open Library search to resolve work & rating accurately
       if (!resolvedWorkKey) {
-        const queryParams = new URLSearchParams({
-          title: title.trim(),
-          ...(author.trim() ? { author: author.trim() } : {}),
-          limit: '3'
-        });
-
-        const searchRes = await fetch(`https://openlibrary.org/search.json?${queryParams.toString()}`);
-        if (searchRes.ok) {
-          const searchData = await searchRes.json();
-          const docs: any[] = searchData.docs || [];
-          
-          // Verify candidate matches the requested title
-          const matchingDoc = docs.find((d) => {
-            const dTitle = (d.title || '').toLowerCase();
-            return dTitle.includes(cleanT) || cleanT.includes(dTitle);
-          }) || docs[0];
-
-          if (matchingDoc) {
-            resolvedWorkKey = matchingDoc.key;
-            publishYear = matchingDoc.first_publish_year;
-            if (!resolvedCover) {
-              if (matchingDoc.cover_i) {
-                resolvedCover = `https://covers.openlibrary.org/b/id/${matchingDoc.cover_i}-L.jpg`;
-              } else if (matchingDoc.cover_edition_key) {
-                resolvedCover = `https://covers.openlibrary.org/b/olid/${matchingDoc.cover_edition_key}-L.jpg`;
-              } else if (Array.isArray(matchingDoc.isbn) && matchingDoc.isbn.length > 0) {
-                resolvedCover = `https://covers.openlibrary.org/b/isbn/${matchingDoc.isbn[0]}-L.jpg`;
-              }
-            }
-            if (Array.isArray(matchingDoc.subject)) {
-              subjects = matchingDoc.subject.slice(0, 5);
-            }
+        const matchingDoc = await searchOpenLibraryCandidateDoc(title, author, signal);
+        if (matchingDoc) {
+          resolvedWorkKey = matchingDoc.key;
+          publishYear = matchingDoc.first_publish_year;
+          if (!resolvedCover) {
+            resolvedCover = extractOpenLibraryCovers(matchingDoc, title, author).coverImageUrl;
           }
+          if (Array.isArray(matchingDoc.subject)) {
+            subjects = matchingDoc.subject.slice(0, 5);
+          }
+          const searchRating = normalizeOpenLibraryRating(
+            matchingDoc.ratings_average,
+            matchingDoc.ratings_count
+          );
+          ratingAverage = searchRating.ratingAverage;
+          ratingCount = searchRating.ratingCount;
         }
       }
 
-      // 2. Fetch work JSON if workKey available to get authentic description
-      if (resolvedWorkKey) {
-        const workUrl = resolvedWorkKey.startsWith('http')
-          ? `${resolvedWorkKey}.json`
-          : `https://openlibrary.org${resolvedWorkKey.startsWith('/') ? '' : '/'}${resolvedWorkKey}.json`;
+      // 2. Fetch work description/subjects JSON and live rating in parallel
+      const workPath = normalizeWorkKeyPath(resolvedWorkKey);
+      const workPromise = workPath
+        ? fetch(`https://openlibrary.org${workPath}.json`, { signal }).then(async (workRes) => {
+            if (!workRes.ok) return null;
+            return workRes.json();
+          })
+        : Promise.resolve(null);
 
-        const workRes = await fetch(workUrl);
-        if (workRes.ok) {
-          const workData = await workRes.json();
-          if (workData.description) {
-            if (typeof workData.description === 'string') {
-              description = workData.description;
-            } else if (typeof workData.description.value === 'string') {
-              description = workData.description.value;
-            }
-          }
-          if (!resolvedCover && Array.isArray(workData.covers) && workData.covers.length > 0) {
-            const validCoverId = workData.covers.find((id: any) => typeof id === 'number' && id > 0);
-            if (validCoverId) {
-              resolvedCover = `https://covers.openlibrary.org/b/id/${validCoverId}-L.jpg`;
-            }
-          }
-          if (Array.isArray(workData.subjects) && subjects.length === 0) {
-            subjects = workData.subjects.slice(0, 5);
+      const ratingPromise =
+        ratingAverage !== undefined
+          ? Promise.resolve({ ratingAverage, ratingCount })
+          : this.getBookRating(title, author, resolvedWorkKey, signal);
+
+      const [workData, resolvedRating] = await Promise.all([workPromise, ratingPromise]);
+
+      if (workData) {
+        if (workData.description) {
+          if (typeof workData.description === 'string') {
+            description = workData.description;
+          } else if (typeof workData.description.value === 'string') {
+            description = workData.description.value;
           }
         }
+        if (!resolvedCover && Array.isArray(workData.covers) && workData.covers.length > 0) {
+          const validCoverId = workData.covers.find((id: any) => typeof id === 'number' && id > 0);
+          if (validCoverId) {
+            resolvedCover = `https://covers.openlibrary.org/b/id/${validCoverId}-L.jpg`;
+          }
+        }
+        if (Array.isArray(workData.subjects) && subjects.length === 0) {
+          subjects = workData.subjects.slice(0, 5);
+        }
       }
-    } catch (err) {
+
+      if (resolvedRating.ratingAverage !== undefined) {
+        ratingAverage = resolvedRating.ratingAverage;
+        ratingCount = resolvedRating.ratingCount;
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') throw err;
       console.warn('Could not fetch detailed book metadata from Open Library:', err);
     }
 
@@ -483,7 +668,8 @@ export const bookSearchService = {
       workKey: resolvedWorkKey,
       description,
       subjects: subjects.length > 0 ? subjects : ['Literature', 'Philosophy', 'Focus'],
-      ratingAverage: 4.8,
+      ratingAverage,
+      ratingCount,
     };
   },
 };

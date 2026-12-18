@@ -155,6 +155,7 @@ export interface BookDetailsData {
   subjects?: string[];
   pageCount?: number;
   ratingAverage?: number;
+  ratingCount?: number;
   telegramFileUrl?: string;
   telegramMessageId?: number | string;
 }

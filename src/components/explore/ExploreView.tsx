@@ -62,6 +62,8 @@ interface ExploreViewProps {
     firstPublishYear?: number;
     workKey?: string;
     description?: string;
+    ratingAverage?: number;
+    ratingCount?: number;
   }) => void;
   onStartTimer: (title: string, author: string, cover?: string) => void;
   onShareBook: (book: { title: string; author: string; coverImageUrl?: string }) => void;
@@ -268,6 +270,8 @@ const HorizontalBookShelf: React.FC<{
                 coverImageUrl: b.coverImageUrl,
                 firstPublishYear: b.firstPublishYear,
                 workKey: b.workKey,
+                ratingAverage: b.ratingAverage,
+                ratingCount: b.ratingCount,
               })}
             />
           ))
@@ -448,6 +452,8 @@ const CategoryBrowseView: React.FC<{
                 coverImageUrl: b.coverImageUrl,
                 firstPublishYear: b.firstPublishYear,
                 workKey: b.workKey,
+                ratingAverage: b.ratingAverage,
+                ratingCount: b.ratingCount,
               })}
             />
           ))}
@@ -820,6 +826,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       coverImageUrl: book.coverImageUrl,
       firstPublishYear: book.firstPublishYear,
       workKey: book.workKey,
+      ratingAverage: book.ratingAverage,
+      ratingCount: book.ratingCount,
     });
   };
 
@@ -1264,6 +1272,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                               coverImageUrl: b.coverImageUrl,
                               firstPublishYear: b.firstPublishYear,
                               workKey: b.workKey,
+                              ratingAverage: b.ratingAverage,
+                              ratingCount: b.ratingCount,
                             })
                           }
                         />

@@ -456,6 +456,8 @@ export const App: React.FC = () => {
     firstPublishYear?: number;
     workKey?: string;
     description?: string;
+    ratingAverage?: number;
+    ratingCount?: number;
     telegramMessageId?: number | string;
   }) => {
     setPreviousTab(activeTab === 'book_details' ? 'feed' : activeTab);
@@ -466,6 +468,8 @@ export const App: React.FC = () => {
       firstPublishYear: book.firstPublishYear,
       workKey: book.workKey,
       description: book.description,
+      ratingAverage: book.ratingAverage,
+      ratingCount: book.ratingCount,
       telegramMessageId: book.telegramMessageId,
     });
     setActiveTab('book_details');

@@ -246,6 +246,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
 
   const [detailedBook, setDetailedBook] = useState<BookDetailsData>(book);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [isLoadingRating, setIsLoadingRating] = useState(false);
 
   // Summary State
   const [summary, setSummary] = useState<BookSummaryData | null>(null);
@@ -497,42 +498,106 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
       ...book,
       coverImageUrl: sanitizeOpenLibraryCover(book.title, book.author, book.coverImageUrl),
     });
-  }, [book.title, book.author, book.coverImageUrl, book.description]);
+  }, [
+    book.title,
+    book.author,
+    book.coverImageUrl,
+    book.description,
+    book.ratingAverage,
+    book.ratingCount,
+  ]);
 
-  // Fetch deeper book details from Open Library if description is missing
+  // Fetch deeper book details and authentic Open Library rating when missing
   useEffect(() => {
     let isMounted = true;
-    async function loadFullDetails() {
-      if (!book.description) {
+    const abortController = new AbortController();
+
+    async function loadBookMetadataAndRating() {
+      const needsDetails = !book.description;
+      const needsRating = book.ratingAverage == null;
+
+      if (!needsDetails && !needsRating) {
+        setIsLoadingDetails(false);
+        setIsLoadingRating(false);
+        return;
+      }
+
+      if (needsDetails) {
         setIsLoadingDetails(true);
-        try {
+      }
+      if (needsRating) {
+        setIsLoadingRating(true);
+      }
+
+      try {
+        if (needsDetails) {
           const fullData = await bookSearchService.getBookDetails(
             book.title,
             book.author,
             book.workKey,
-            book.coverImageUrl
+            book.coverImageUrl,
+            abortController.signal
           );
           if (isMounted) {
             setDetailedBook({
               ...book,
               description: fullData.description || book.description,
-              subjects: fullData.subjects || (book.subjects && book.subjects.length > 0 ? book.subjects : ['Literature', 'Philosophy', 'Focus']),
+              subjects:
+                fullData.subjects ||
+                (book.subjects && book.subjects.length > 0
+                  ? book.subjects
+                  : ['Literature', 'Philosophy', 'Focus']),
               firstPublishYear: fullData.firstPublishYear || book.firstPublishYear,
-              coverImageUrl: sanitizeOpenLibraryCover(book.title, book.author, book.coverImageUrl || fullData.coverImageUrl),
+              coverImageUrl: sanitizeOpenLibraryCover(
+                book.title,
+                book.author,
+                book.coverImageUrl || fullData.coverImageUrl
+              ),
+              ratingAverage: fullData.ratingAverage ?? book.ratingAverage,
+              ratingCount: fullData.ratingCount ?? book.ratingCount,
             });
           }
-        } catch (err) {
-          console.warn('Failed to fetch full book details:', err);
-        } finally {
-          if (isMounted) setIsLoadingDetails(false);
+        } else {
+          const ratingData = await bookSearchService.getBookRating(
+            book.title,
+            book.author,
+            book.workKey,
+            abortController.signal
+          );
+          if (isMounted && ratingData.ratingAverage !== undefined) {
+            setDetailedBook((prev) => ({
+              ...prev,
+              ratingAverage: ratingData.ratingAverage,
+              ratingCount: ratingData.ratingCount,
+            }));
+          }
+        }
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.warn('Failed to fetch full book details or rating:', err);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingDetails(false);
+          setIsLoadingRating(false);
         }
       }
     }
-    loadFullDetails();
+
+    loadBookMetadataAndRating();
     return () => {
       isMounted = false;
+      abortController.abort();
     };
-  }, [book.title, book.author, book.coverImageUrl, book.description, book.workKey]);
+  }, [
+    book.title,
+    book.author,
+    book.coverImageUrl,
+    book.description,
+    book.workKey,
+    book.ratingAverage,
+    book.ratingCount,
+  ]);
 
   // Load summary on mount or when requested
   useEffect(() => {
@@ -902,11 +967,37 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                       <span className="w-24 flex-shrink-0 font-semibold text-vibe-ink">Shelf</span>
                       <span className="text-vibe-ink-secondary flex items-center gap-1.5">
                         <span>{shelfStatusLabel}</span>
-                        <span className="text-vibe-border">·</span>
-                        <span className="inline-flex items-center gap-0.5 text-amber-500 font-medium">
-                          <Star className="w-3 h-3 fill-current" />
-                          {detailedBook.ratingAverage || 4.8}
-                        </span>
+                        {typeof detailedBook.ratingAverage === 'number' && detailedBook.ratingAverage > 0 ? (
+                          <>
+                            <span className="text-vibe-border">·</span>
+                            <span
+                              className="inline-flex items-center gap-1 text-amber-500 font-medium"
+                              title={
+                                detailedBook.ratingCount
+                                  ? `Open Library rating: ${detailedBook.ratingAverage.toFixed(1)} / 5 (${detailedBook.ratingCount.toLocaleString()} ratings)`
+                                  : `Open Library rating: ${detailedBook.ratingAverage.toFixed(1)} / 5`
+                              }
+                            >
+                              <Star className="w-3 h-3 fill-current" />
+                              <span>{detailedBook.ratingAverage.toFixed(1)}</span>
+                              {typeof detailedBook.ratingCount === 'number' && detailedBook.ratingCount > 0 && (
+                                <span className="text-[11px] text-vibe-ink-muted font-normal">
+                                  ({detailedBook.ratingCount.toLocaleString()})
+                                </span>
+                              )}
+                            </span>
+                          </>
+                        ) : isLoadingRating ? (
+                          <>
+                            <span className="text-vibe-border">·</span>
+                            <span
+                              className="inline-flex items-center text-vibe-ink-muted"
+                              aria-label="Loading rating"
+                            >
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            </span>
+                          </>
+                        ) : null}
                       </span>
                     </div>
                   </div>
