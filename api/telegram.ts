@@ -75,6 +75,7 @@ interface TelegramUpdate {
 interface VaultBookRow {
   id: string;
   title: string;
+  title_normalized?: string | null;
   author?: string | null;
   format?: string | null;
   vault_channel_id?: string | null;
@@ -225,17 +226,35 @@ function getSupabaseConfig(): { url: string; serviceKey: string } {
 }
 
 function stripFormatSuffix(title: string): string {
-  return title.replace(/\s*\((?:pdf|epub|mobi|azw3)\)\s*$/i, '').trim();
+  let cleaned = title.replace(/\s*\((?:pdf|epub|mobi|azw3)\)\s*$/i, '').trim();
+  // Also strip unparenthesized trailing format words like "Meditations pdf"
+  const trailingWord = cleaned.replace(/\s+(?:pdf|epub|mobi|azw3)\s*$/i, '').trim();
+  if (trailingWord.length >= 2) {
+    cleaned = trailingWord;
+  }
+  return cleaned;
 }
 
 function extractFormatPreference(title: string): string | null {
-  const match = title.match(/\((pdf|epub|mobi|azw3)\)\s*$/i);
-  return match ? match[1].toUpperCase() : null;
+  const parenMatch = title.match(/\((pdf|epub|mobi|azw3)\)\s*$/i);
+  if (parenMatch) return parenMatch[1].toUpperCase();
+  const wordMatch = title.match(/\s+(pdf|epub|mobi|azw3)\s*$/i);
+  return wordMatch ? wordMatch[1].toUpperCase() : null;
 }
 
 function normalizeBookTitle(title: string): string {
   return stripFormatSuffix(title)
     .toLowerCase()
+    .replace(/['’`]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeSearchCompact(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/['’`\s]+/g, ' ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -298,44 +317,140 @@ async function lookupVaultBookByMessageId(vaultMessageId: number): Promise<Vault
   return res.data[0];
 }
 
-async function lookupVaultBookByTitle(rawTitle: string): Promise<VaultBookRow | null> {
-  const normalized = normalizeBookTitle(rawTitle);
-  if (!normalized || normalized.length < 2) return null;
-  const preferredFormat = extractFormatPreference(rawTitle);
+const VAULT_STOPWORDS = new Set([
+  'the',
+  'a',
+  'an',
+  'of',
+  'by',
+  'for',
+  'and',
+  'or',
+  'in',
+  'to',
+  'on',
+  'with',
+  'from',
+  'at',
+  'as',
+  'edition',
+  'book',
+  'books',
+]);
 
-  // 1. Exact normalized title match first
-  const exactRes = await supabaseRest<VaultBookRow[]>(
-    `telegram_vault_books?title_normalized=eq.${encodeURIComponent(
-      normalized
-    )}&select=id,title,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=5`
-  );
-  if (exactRes.ok && Array.isArray(exactRes.data) && exactRes.data.length > 0) {
-    if (preferredFormat) {
-      const formatMatch = exactRes.data.find(
-        (b) => (b.format || '').toUpperCase() === preferredFormat
-      );
-      if (formatMatch) return formatMatch;
-    }
-    return exactRes.data[0];
-  }
-
-  // 2. Clean substring match for queries with >= 4 chars (e.g. "Atomic Habits" matching "Atomic Habits James Clear")
-  if (normalized.length < 4) return null;
-  const pattern = `*${normalized.replace(/\s+/g, '*')}*`;
-  const fuzzyRes = await supabaseRest<VaultBookRow[]>(
-    `telegram_vault_books?title_normalized=ilike.${encodeURIComponent(
-      pattern
-    )}&select=id,title,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=5`
-  );
-  if (!fuzzyRes.ok || !Array.isArray(fuzzyRes.data) || fuzzyRes.data.length === 0) return null;
-
+function pickBestVaultCandidate(
+  rows: VaultBookRow[],
+  preferredFormat: string | null
+): VaultBookRow | null {
+  if (!rows || rows.length === 0) return null;
   if (preferredFormat) {
-    const formatMatch = fuzzyRes.data.find(
+    const formatMatch = rows.find(
       (b) => (b.format || '').toUpperCase() === preferredFormat
     );
     if (formatMatch) return formatMatch;
   }
-  return fuzzyRes.data[0];
+  return rows[0];
+}
+
+async function lookupVaultBookByTitle(rawTitle: string): Promise<VaultBookRow | null> {
+  const normalized = normalizeBookTitle(rawTitle);
+  const legacyNormalized = stripFormatSuffix(rawTitle)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const queryBase = normalized || legacyNormalized;
+  if (!queryBase || queryBase.length < 2) return null;
+  const preferredFormat = extractFormatPreference(rawTitle);
+
+  // 1. Exact normalized title match first (checks both compact apostrophe & legacy spacing)
+  const exactTargets = Array.from(new Set([normalized, legacyNormalized].filter(Boolean)));
+  for (const target of exactTargets) {
+    const exactRes = await supabaseRest<VaultBookRow[]>(
+      `telegram_vault_books?title_normalized=eq.${encodeURIComponent(
+        target
+      )}&select=id,title,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=10`
+    );
+    if (exactRes.ok && Array.isArray(exactRes.data) && exactRes.data.length > 0) {
+      return pickBestVaultCandidate(exactRes.data, preferredFormat);
+    }
+  }
+
+  // 2. Clean ordered substring match (e.g. "Meditations" matching "Meditations: Modern English Edition")
+  if (queryBase.length >= 3) {
+    const pattern = `*${queryBase.replace(/\s+/g, '*')}*`;
+    const fuzzyRes = await supabaseRest<VaultBookRow[]>(
+      `telegram_vault_books?title_normalized=ilike.${encodeURIComponent(
+        pattern
+      )}&select=id,title,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=10`
+    );
+    if (fuzzyRes.ok && Array.isArray(fuzzyRes.data) && fuzzyRes.data.length > 0) {
+      return pickBestVaultCandidate(fuzzyRes.data, preferredFormat);
+    }
+  }
+
+  // 3. Smart keyword + author + reordered-word fallback (handles "Title by Author", truncated slugs, etc.)
+  const rawTokens = queryBase
+    .split(' ')
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2);
+  const meaningfulTokens = rawTokens.filter((t) => !VAULT_STOPWORDS.has(t));
+  const searchTokens = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+  if (searchTokens.length === 0) return null;
+
+  // Use longest keywords (most selective) to pull up to 25 candidates from title or author
+  const probeKeywords = [...searchTokens]
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 3);
+  const orFilters = probeKeywords
+    .flatMap((kw) => {
+      const safeKw = encodeURIComponent(kw);
+      return [
+        `title_normalized.ilike.*${safeKw}*`,
+        `author.ilike.*${safeKw}*`,
+      ];
+    })
+    .join(',');
+
+  const broadRes = await supabaseRest<VaultBookRow[]>(
+    `telegram_vault_books?or=(${orFilters})&select=id,title,title_normalized,author,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=25`
+  );
+  if (!broadRes.ok || !Array.isArray(broadRes.data) || broadRes.data.length === 0) {
+    return null;
+  }
+
+  // Rank candidates strictly: require >= 1 title token overlap & >= 65% overall query coverage
+  const scored: Array<{ row: VaultBookRow; score: number }> = [];
+  for (const row of broadRes.data) {
+    const rowTitleCompact = normalizeBookTitle(row.title || '') + ' ' + normalizeSearchCompact(row.title_normalized || '');
+    const rowTitleWords = new Set(rowTitleCompact.split(' ').filter(Boolean));
+    const rowAuthorCompact = normalizeBookTitle(row.author || '');
+    const rowAuthorWords = new Set(rowAuthorCompact.split(' ').filter(Boolean));
+    const combinedText = `${rowTitleCompact} ${rowAuthorCompact}`.replace(/\s+/g, '');
+
+    let titleHits = 0;
+    let combinedHits = 0;
+    for (const tok of searchTokens) {
+      const inTitle = rowTitleWords.has(tok) || rowTitleCompact.replace(/\s+/g, '').includes(tok);
+      const inAuthor = rowAuthorWords.has(tok) || rowAuthorCompact.replace(/\s+/g, '').includes(tok);
+      if (inTitle) titleHits++;
+      if (inTitle || inAuthor || combinedText.includes(tok)) combinedHits++;
+    }
+
+    if (titleHits === 0) continue;
+    const coverage = combinedHits / searchTokens.length;
+    if (coverage < 0.65) continue;
+
+    const formatBonus =
+      preferredFormat && (row.format || '').toUpperCase() === preferredFormat ? 0.15 : 0;
+    const titleCoverage = titleHits / Math.max(1, rowTitleWords.size);
+    scored.push({ row, score: coverage + titleCoverage * 0.25 + formatBonus });
+  }
+
+  if (scored.length === 0) return null;
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0].row;
 }
 
 async function saveVaultBookFromBot(params: {
@@ -581,6 +696,7 @@ async function submitBookRequestToLibrarian({
   username,
   editMessageId,
   channelCheckNote,
+  vaultDiagnosticNote,
 }: {
   botToken: string;
   adminIds: string[];
@@ -590,6 +706,7 @@ async function submitBookRequestToLibrarian({
   username: string;
   editMessageId?: number;
   channelCheckNote?: string;
+  vaultDiagnosticNote?: string;
 }): Promise<void> {
   const userReply = BOT_TEXTS.userRequestReceived(bookTitle);
   if (editMessageId) {
@@ -611,6 +728,9 @@ async function submitBookRequestToLibrarian({
   });
   if (channelCheckNote) {
     adminNotice += `\n\n${channelCheckNote}`;
+  }
+  if (vaultDiagnosticNote) {
+    adminNotice += `\n\n${vaultDiagnosticNote}`;
   }
   await notifyAdmins(botToken, adminIds, adminNotice);
 }
@@ -639,12 +759,15 @@ async function deliverVaultMessageOrFallback({
   editMessageId?: number;
 }): Promise<void> {
   let copiedOk = false;
+  let lastCopyError = '';
 
   const candidateChannels = Array.from(
-    new Set([
-      ...(preferredVaultChannelId ? formatVaultChatId(preferredVaultChannelId) : []),
-      ...formatVaultChatId(vaultChannelId),
-    ].map(String))
+    new Set(
+      [
+        ...(preferredVaultChannelId ? formatVaultChatId(preferredVaultChannelId) : []),
+        ...formatVaultChatId(vaultChannelId),
+      ].map(String)
+    )
   );
 
   const deliveryCaption = bookTitle
@@ -656,6 +779,17 @@ async function deliverVaultMessageOrFallback({
     if (res.ok) {
       copiedOk = true;
       break;
+    }
+    lastCopyError = res.error || lastCopyError;
+
+    // Retry without custom caption if caption length/formatting caused rejection
+    if (res.error && /caption|entity|parse|length/i.test(res.error)) {
+      const bareCopy = await copyTelegramMessage(botToken, chatId, chId, messageId);
+      if (bareCopy.ok) {
+        copiedOk = true;
+        break;
+      }
+      lastCopyError = bareCopy.error || lastCopyError;
     }
   }
 
@@ -675,6 +809,10 @@ async function deliverVaultMessageOrFallback({
     return;
   }
 
+  const vaultDiagnosticNote = lastCopyError
+    ? `⚠️ Vault Auto-Delivery Diagnostic:\nBook matched Vault #${messageId}, but Telegram copyMessage failed: "${lastCopyError}".\nCheck: 1) Disable "Restrict Saving Content" in your Vault channel if protected, 2) Ensure @lireadbooksbot is Admin in that channel.`
+    : undefined;
+
   await submitBookRequestToLibrarian({
     botToken,
     adminIds,
@@ -683,6 +821,7 @@ async function deliverVaultMessageOrFallback({
     firstName,
     username,
     editMessageId,
+    vaultDiagnosticNote,
   });
 }
 
@@ -720,7 +859,7 @@ async function copyTelegramMessage(
   fromChatId: number | string,
   messageId: number,
   caption?: string
-): Promise<{ ok: boolean; messageId?: number }> {
+): Promise<{ ok: boolean; messageId?: number; error?: string }> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/copyMessage`, {
       method: 'POST',
@@ -736,10 +875,12 @@ async function copyTelegramMessage(
     if (data && data.ok) {
       return { ok: true, messageId: data.result?.message_id };
     }
-    return { ok: false };
+    const errMsg = data?.description || `HTTP ${res.status}`;
+    console.warn('[telegram-webhook] copyMessage failed:', { fromChatId, messageId, errMsg });
+    return { ok: false, error: errMsg };
   } catch (err) {
     console.error('[telegram-webhook] Error in copyMessage:', err);
-    return { ok: false };
+    return { ok: false, error: String(err) };
   }
 }
 
@@ -858,6 +999,19 @@ export default async function handler(req: any, res?: any) {
                 vaultNote = vaultReady
                   ? `Bot is ${st} in Vault channel and can auto-deliver books.`
                   : `Bot status in Vault is '${st}'. Promote it to Administrator so copyMessage works.`;
+
+                // Check whether Vault channel has "Restrict Saving Content" turned ON
+                const cRes = await fetch(`https://api.telegram.org/bot${botToken}/getChat`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ chat_id: chId }),
+                }).catch(() => null);
+                const cData = cRes ? await cRes.json().catch(() => null) : null;
+                if (cData?.ok && cData?.result?.has_protected_content) {
+                  vaultReady = false;
+                  vaultNote =
+                    'Vault channel has "Restrict Saving Content" (has_protected_content) enabled! Turn it OFF in Channel Settings so Telegram allows copyMessage delivery.';
+                }
                 break;
               }
               vaultNote = vData?.description || 'Unable to inspect Vault channel.';
@@ -866,7 +1020,9 @@ export default async function handler(req: any, res?: any) {
         }
       } catch {}
 
-      const vaultTableProbe = await supabaseRest('telegram_vault_books?select=id&limit=1');
+      const vaultTableProbe = await supabaseRest<VaultBookRow[]>(
+        'telegram_vault_books?select=id,title,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=3'
+      );
       const alreadyActive = currentInfo?.result?.url === webhookUrl;
 
       return respondJson(res, {
@@ -879,6 +1035,13 @@ export default async function handler(req: any, res?: any) {
         vaultReady,
         vaultNote,
         supabaseCatalogReady: vaultTableProbe.ok,
+        latestVaultSamples: vaultTableProbe.ok && Array.isArray(vaultTableProbe.data)
+          ? vaultTableProbe.data.map((b) => ({
+              title: b.title,
+              format: b.format,
+              vault_message_id: b.vault_message_id,
+            }))
+          : [],
         supabaseNote: vaultTableProbe.ok
           ? 'Connected to telegram_vault_books catalog.'
           : vaultTableProbe.error,
@@ -1241,8 +1404,8 @@ export default async function handler(req: any, res?: any) {
         await sendTelegramMessage(botToken, message.chat.id, adminGreeting);
         return respondOk(res);
       }
-    } else if (!isAdmin && /^\/(?:request|book)(?:@\w+)?\s+(.+)/i.test(rawText)) {
-      // 3. Explicit slash request command: /request Atomic Habits
+    } else if (/^\/(?:request|book)(?:@\w+)?\s+(.+)/i.test(rawText)) {
+      // 3. Explicit slash request command: /request Atomic Habits (works for readers & admins)
       requestedBookTitle = rawText.replace(/^\/(?:request|book)(?:@\w+)?\s+/i, '').trim();
     } else if (!isAdmin && rawText && !rawText.startsWith('/')) {
       // 4. Normal text typed directly in chat from non-admin user
