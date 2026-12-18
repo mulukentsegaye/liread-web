@@ -67,6 +67,7 @@ interface TelegramUpdate {
 
 type WizardStep =
   | 'idle'
+  | 'analyzing'
   | 'title'
   | 'author'
   | 'description'
@@ -185,6 +186,66 @@ function getSupabaseConfig(): { url: string; serviceKey: string } {
   );
   const serviceKey = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
   return { url, serviceKey };
+}
+
+type AiProviderKind = 'gemini' | 'openai' | 'groq' | 'openrouter';
+
+interface AiProviderConfig {
+  provider: AiProviderKind;
+  apiKey: string;
+  model: string;
+}
+
+function getAiProviderConfig(): AiProviderConfig | null {
+  const geminiKey = cleanEnvValue(
+    process.env.GEMINI_API_KEY ||
+      process.env.GOOGLE_GEMINI_API_KEY ||
+      process.env.GOOGLE_AI_API_KEY
+  );
+  if (geminiKey) {
+    return {
+      provider: 'gemini',
+      apiKey: geminiKey,
+      model: cleanEnvValue(process.env.TELEGRAM_ASSISTANT_GEMINI_MODEL) || 'gemini-2.5-flash',
+    };
+  }
+
+  const openaiKey = cleanEnvValue(process.env.OPENAI_API_KEY);
+  if (openaiKey) {
+    return {
+      provider: 'openai',
+      apiKey: openaiKey,
+      model: cleanEnvValue(process.env.TELEGRAM_ASSISTANT_OPENAI_MODEL) || 'gpt-4o-mini',
+    };
+  }
+
+  const groqKey = cleanEnvValue(process.env.GROQ_API_KEY);
+  if (groqKey) {
+    return {
+      provider: 'groq',
+      apiKey: groqKey,
+      model: cleanEnvValue(process.env.TELEGRAM_ASSISTANT_GROQ_MODEL) || 'llama-3.3-70b-versatile',
+    };
+  }
+
+  const openRouterKey = cleanEnvValue(process.env.OPENROUTER_API_KEY);
+  if (openRouterKey) {
+    return {
+      provider: 'openrouter',
+      apiKey: openRouterKey,
+      model: cleanEnvValue(process.env.TELEGRAM_ASSISTANT_OPENROUTER_MODEL) || 'google/gemini-2.0-flash-001',
+    };
+  }
+
+  return null;
+}
+
+function getGoogleBooksApiKey(): string {
+  return cleanEnvValue(
+    process.env.GOOGLE_BOOKS_API_KEY ||
+      process.env.GOOGLE_API_KEY ||
+      process.env.GOOGLE_CLOUD_API_KEY
+  );
 }
 
 function formatVaultChatId(rawId: string | number): (string | number)[] {
@@ -621,8 +682,8 @@ async function advanceToStep(
   const updatedDraft = await promptForStep(token, chatId, nextStep, draft);
   if (
     nextStep === 'preview' &&
-    updatedDraft.coverPhotoFileId &&
-    updatedDraft.coverPhotoFileId !== draft.coverPhotoFileId
+    (updatedDraft.coverPhotoFileId !== draft.coverPhotoFileId ||
+      updatedDraft.coverUrl !== draft.coverUrl)
   ) {
     await saveSession(userId, nextStep, updatedDraft);
   }
@@ -803,54 +864,930 @@ async function clearInlineButtons(
 }
 
 // ============================================================================
-// OPEN LIBRARY AUTO-COVER LOOKUP
+// BOOK METADATA, VERIFIED COVER LOOKUP & AI AUTO-FILL ENGINE (OPTION 1)
 // ============================================================================
 
-async function findOpenLibraryCover(title: string, author?: string): Promise<string | null> {
+interface BookCatalogCandidate {
+  source: 'Google Books' | 'Apple Books' | 'Open Library';
+  title: string;
+  authors: string[];
+  description?: string;
+  categories: string[];
+  averageRating?: number;
+  coverUrl?: string;
+  isHighResCover: boolean;
+  googleVolumeId?: string;
+  matchScore: number;
+}
+
+export interface AutoFillOutcome {
+  draft: BookDraft;
+  aiUsed: boolean;
+  aiProvider?: AiProviderKind;
+  aiError?: string;
+  catalogSource?: string;
+  coverSource?: string;
+  opaqueFilename: boolean;
+}
+
+const MATCH_STOPWORDS = new Set([
+  'the',
+  'a',
+  'an',
+  'and',
+  'or',
+  'of',
+  'in',
+  'on',
+  'at',
+  'to',
+  'for',
+  'by',
+  'with',
+  'from',
+  'as',
+  'is',
+  'into',
+  'about',
+]);
+
+const DERIVATIVE_BOOK_REGEX =
+  /\b(summary of|summary & analysis|study guide|workbook|reading guide|analysis of|key takeaways|companion to|companion guide|instaread|fastreads|quickread|sparknotes|cliffsnotes|bookrags|box set|boxed set|collection set|books set|omnibus|unofficial guide)\b/i;
+
+const DERIVATIVE_PREFIX_REGEX = /^(summary|guide|workbook|notes|review|analysis)\s+(of|to|on|for)\b/i;
+
+function normalizeMatchText(raw: string): string {
+  return String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/['’`]/g, '')
+    .replace(/[\s!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~–—•·«»“”‘’]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractTitleCore(raw: string): string {
+  const beforeSub = String(raw || '').split(/[:(\[]/)[0] || raw;
+  return normalizeMatchText(beforeSub);
+}
+
+function tokenizeSignificantWords(raw: string): string[] {
+  const words = normalizeMatchText(raw).split(' ').filter(Boolean);
+  const significant = words.filter((w) => w.length > 1 && !MATCH_STOPWORDS.has(w));
+  return significant.length > 0 ? significant : words;
+}
+
+function cleanCatalogDescription(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const decoded = raw
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, '\n\n')
+    .replace(/<\s*li\s*>/gi, '• ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return decoded || undefined;
+}
+
+function extractSeedFromUpload(
+  fileName?: string,
+  caption?: string
+): { title: string; author?: string; opaque: boolean } {
+  const rawCaption = (caption || '').replace(/\s+/g, ' ').trim();
+  const baseFile = (fileName || '')
+    .replace(/\.[a-z0-9]{2,5}$/i, '')
+    .replace(
+      /\b(z-?lib(\.org)?|zlib|annas?-?archive|libgen(\.[a-z]+)?|pdfdrive|oceanofpdf|epdf(\.pub)?|dokumen\.pub|1lib|retail|converted|scanned)\b/gi,
+      ' '
+    )
+    .replace(/\[[^\]]*\]|\((?:[^)]*(?:pdf|epub|libgen|z-?lib|archive|\d{4})[^)]*)\)/gi, ' ')
+    .replace(/[._]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const sourceText = rawCaption || baseFile;
+  if (!sourceText) {
+    return { title: 'Untitled Book', opaque: true };
+  }
+
+  let parsedTitle = sourceText;
+  let parsedAuthor: string | undefined;
+
+  // Match "Title by Author"
+  const byMatch = sourceText.match(/^(.{2,}?)\s+by\s+([^(\[]+)$/i);
+  if (byMatch) {
+    parsedTitle = byMatch[1].trim();
+    parsedAuthor = byMatch[2].trim();
+  } else {
+    // Match "Title - Author" or "Title — Author"
+    const dashParts = sourceText.split(/\s+[—–-]\s+/);
+    if (dashParts.length === 2 && dashParts[0].trim().length >= 2 && dashParts[1].trim().length >= 2) {
+      parsedTitle = dashParts[0].trim();
+      parsedAuthor = dashParts[1].trim();
+    } else {
+      // Match "Title (Author)"
+      const parenMatch = sourceText.match(/^(.{2,}?)\s*\(([^()]{3,50})\)\s*$/);
+      if (parenMatch && !/^\d{4}$/.test(parenMatch[2].trim())) {
+        parsedTitle = parenMatch[1].trim();
+        parsedAuthor = parenMatch[2].trim();
+      }
+    }
+  }
+
+  const normalized = normalizeMatchText(parsedTitle);
+  const opaque =
+    normalized.length < 2 ||
+    /^(book|ebook|document|doc|file|scan|scanned|img|image|untitled|download|final|new|pdf|epub)[\s0-9]*$/i.test(
+      normalized
+    ) ||
+    /^\d+$/.test(normalized);
+
+  return {
+    title: parsedTitle || 'Untitled Book',
+    author: parsedAuthor,
+    opaque,
+  };
+}
+
+function scoreBookMatch(
+  queryTitle: string,
+  queryAuthor: string | undefined,
+  candTitle: string,
+  candAuthors: string[]
+): number {
+  if (!queryTitle || !candTitle) return -100;
+
+  // Disqualify derivative guides / summaries / box sets unless admin explicitly uploaded one
+  const queryIsDerivative =
+    DERIVATIVE_BOOK_REGEX.test(queryTitle) || DERIVATIVE_PREFIX_REGEX.test(queryTitle);
+  const candIsDerivative =
+    DERIVATIVE_BOOK_REGEX.test(candTitle) ||
+    DERIVATIVE_PREFIX_REGEX.test(candTitle) ||
+    candAuthors.some((a) => /\b(instaread|summary|quickread|sparknotes|cliffsnotes)\b/i.test(a));
+
+  if (!queryIsDerivative && candIsDerivative) {
+    return -150;
+  }
+
+  const reqFull = normalizeMatchText(queryTitle);
+  const reqCore = extractTitleCore(queryTitle);
+  const candFull = normalizeMatchText(candTitle);
+  const candCore = extractTitleCore(candTitle);
+
+  if (!reqCore || !candCore) return -100;
+
+  let titleScore = 0;
+  if (reqFull === candFull || reqCore === candCore) {
+    titleScore = 70;
+  } else if (
+    reqCore.length >= 4 &&
+    candCore.length >= 4 &&
+    (candCore.startsWith(`${reqCore} `) || reqCore.startsWith(`${candCore} `))
+  ) {
+    titleScore = 50;
+  } else {
+    const reqWords = tokenizeSignificantWords(reqCore);
+    const candWords = tokenizeSignificantWords(candCore);
+    const reqSet = new Set(reqWords);
+    const candSet = new Set(candWords);
+    const overlap = reqWords.filter((w) => candSet.has(w)).length;
+    const reqCoverage = reqWords.length > 0 ? overlap / reqWords.length : 0;
+    const candCoverage = candWords.length > 0 ? overlap / candWords.length : 0;
+
+    if (overlap === 0 || reqCoverage < 0.6) {
+      return -80;
+    }
+    titleScore = Math.round(reqCoverage * 34 + candCoverage * 24);
+    if (reqSet.size === 1 && candSet.size > 3) {
+      titleScore -= 15;
+    }
+  }
+
+  let authorScore = 0;
+  if (queryAuthor) {
+    const reqAuthorWords = tokenizeSignificantWords(queryAuthor);
+    const candAuthorText = normalizeMatchText(candAuthors.join(' '));
+    const candAuthorWords = new Set(tokenizeSignificantWords(candAuthorText));
+    if (candAuthors.length === 0 || candAuthorWords.size === 0) {
+      authorScore = -5;
+    } else {
+      const matched = reqAuthorWords.filter((w) => candAuthorWords.has(w));
+      const lastWord = reqAuthorWords[reqAuthorWords.length - 1];
+      if (matched.length >= reqAuthorWords.length && reqAuthorWords.length > 0) {
+        authorScore = 35;
+      } else if (lastWord && candAuthorWords.has(lastWord)) {
+        authorScore = 22;
+      } else if (matched.length > 0) {
+        authorScore = 10;
+      } else {
+        authorScore = -60;
+      }
+    }
+  } else if (candAuthors.length > 0) {
+    authorScore = 5;
+  }
+
+  return titleScore + authorScore;
+}
+
+const MIN_VERIFIED_BOOK_SCORE = 45;
+
+async function verifyCoverImageUrl(url?: string): Promise<boolean> {
+  if (!url || !/^https:\/\//i.test(url)) return false;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
+  const timer = setTimeout(() => controller.abort(), 4500);
+
+  try {
+    let res = await fetch(url, {
+      method: 'HEAD',
+      redirect: 'follow',
+      signal: controller.signal,
+    }).catch(() => null);
+
+    if (res && (res.status === 405 || res.status === 403 || res.status === 400)) {
+      res = await fetch(url, {
+        method: 'GET',
+        headers: { Range: 'bytes=0-64' },
+        redirect: 'follow',
+        signal: controller.signal,
+      }).catch(() => null);
+    }
+
+    if (!res || !res.ok) return false;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType && !contentType.startsWith('image/')) return false;
+    const contentRange = res.headers.get('content-range') || '';
+    const rangeTotalMatch = contentRange.match(/\/(\d+)$/);
+    const len = rangeTotalMatch
+      ? Number(rangeTotalMatch[1])
+      : Number(res.headers.get('content-length') || '0');
+    if (len > 0 && len < 2500) return false;
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function normalizeGoogleImageUrl(rawUrl?: string): string | undefined {
+  if (!rawUrl) return undefined;
+  return rawUrl
+    .replace(/^http:\/\//i, 'https://')
+    .replace(/&edge=curl/gi, '')
+    .trim();
+}
+
+async function searchGoogleBooks(
+  queryTitle: string,
+  queryAuthor?: string
+): Promise<BookCatalogCandidate[]> {
+  const apiKey = getGoogleBooksApiKey();
+  if (!apiKey || !queryTitle) return [];
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5500);
+
+  try {
+    const qParts = [`intitle:${queryTitle}`];
+    if (queryAuthor) qParts.push(`inauthor:${queryAuthor}`);
+    const url = new URL('https://www.googleapis.com/books/v1/volumes');
+    url.searchParams.set('q', qParts.join(' '));
+    url.searchParams.set('printType', 'books');
+    url.searchParams.set('maxResults', '6');
+    url.searchParams.set('key', apiKey);
+
+    const res = await fetch(url.toString(), { signal: controller.signal });
+    if (!res.ok) return [];
+
+    const data = (await res.json().catch(() => null)) as {
+      items?: Array<{
+        id?: string;
+        volumeInfo?: {
+          title?: string;
+          authors?: string[];
+          description?: string;
+          categories?: string[];
+          averageRating?: number;
+          imageLinks?: Record<string, string | undefined>;
+        };
+      }>;
+    } | null;
+
+    const items = Array.isArray(data?.items) ? data.items : [];
+    const results: BookCatalogCandidate[] = [];
+
+    for (const item of items) {
+      const info = item.volumeInfo;
+      if (!info?.title) continue;
+      const authors = Array.isArray(info.authors) ? info.authors : [];
+      const score = scoreBookMatch(queryTitle, queryAuthor, info.title, authors);
+      if (score < MIN_VERIFIED_BOOK_SCORE) continue;
+
+      const links = info.imageLinks || {};
+      const highRes = normalizeGoogleImageUrl(links.extraLarge || links.large || links.medium);
+      const thumb = normalizeGoogleImageUrl(links.small || links.thumbnail || links.smallThumbnail);
+
+      results.push({
+        source: 'Google Books',
+        title: info.title,
+        authors,
+        description: cleanCatalogDescription(info.description),
+        categories: Array.isArray(info.categories) ? info.categories : [],
+        averageRating: typeof info.averageRating === 'number' ? info.averageRating : undefined,
+        coverUrl: highRes || thumb,
+        isHighResCover: Boolean(highRes),
+        googleVolumeId: item.id,
+        matchScore: score,
+      });
+    }
+
+    results.sort((a, b) => b.matchScore - a.matchScore);
+
+    // Fetch single volume detail for the top Google Books hit to unlock large/medium high-res cover when available
+    const top = results[0];
+    if (top && !top.isHighResCover && top.googleVolumeId) {
+      const detailUrl = `https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(
+        top.googleVolumeId
+      )}?key=${encodeURIComponent(apiKey)}`;
+      const detailRes = await fetch(detailUrl, { signal: controller.signal }).catch(() => null);
+      if (detailRes && detailRes.ok) {
+        const detail = (await detailRes.json().catch(() => null)) as {
+          volumeInfo?: { imageLinks?: Record<string, string | undefined> };
+        } | null;
+        const dLinks = detail?.volumeInfo?.imageLinks;
+        const bestImg = normalizeGoogleImageUrl(
+          dLinks?.extraLarge || dLinks?.large || dLinks?.medium
+        );
+        if (bestImg) {
+          top.coverUrl = bestImg;
+          top.isHighResCover = true;
+        }
+      }
+    }
+
+    return results;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function searchAppleBooks(
+  queryTitle: string,
+  queryAuthor?: string
+): Promise<BookCatalogCandidate[]> {
+  if (!queryTitle) return [];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5500);
+
+  try {
+    const term = queryAuthor ? `${queryTitle} ${queryAuthor}` : queryTitle;
+    const url = new URL('https://itunes.apple.com/search');
+    url.searchParams.set('term', term);
+    url.searchParams.set('entity', 'ebook');
+    url.searchParams.set('limit', '8');
+
+    const res = await fetch(url.toString(), { signal: controller.signal });
+    if (!res.ok) return [];
+
+    const data = (await res.json().catch(() => null)) as {
+      results?: Array<{
+        trackName?: string;
+        artistName?: string;
+        description?: string;
+        genres?: string[];
+        averageUserRating?: number;
+        artworkUrl100?: string;
+      }>;
+    } | null;
+
+    const rows = Array.isArray(data?.results) ? data.results : [];
+    const candidates: BookCatalogCandidate[] = [];
+
+    for (const row of rows) {
+      if (!row.trackName) continue;
+      const authors = row.artistName ? [row.artistName] : [];
+      const score = scoreBookMatch(queryTitle, queryAuthor, row.trackName, authors);
+      if (score < MIN_VERIFIED_BOOK_SCORE) continue;
+
+      const coverUrl = row.artworkUrl100
+        ? row.artworkUrl100
+            .replace(/^http:\/\//i, 'https://')
+            .replace(/\/\d+x\d+bb\.(jpg|jpeg|png|webp)$/i, '/600x600bb.$1')
+        : undefined;
+
+      candidates.push({
+        source: 'Apple Books',
+        title: row.trackName,
+        authors,
+        description: cleanCatalogDescription(row.description),
+        categories: Array.isArray(row.genres)
+          ? row.genres.filter((g) => g && g.toLowerCase() !== 'books')
+          : [],
+        averageRating: typeof row.averageUserRating === 'number' ? row.averageUserRating : undefined,
+        coverUrl,
+        isHighResCover: Boolean(coverUrl),
+        matchScore: score,
+      });
+    }
+
+    candidates.sort((a, b) => b.matchScore - a.matchScore);
+    return candidates;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function searchOpenLibrary(
+  queryTitle: string,
+  queryAuthor?: string
+): Promise<BookCatalogCandidate[]> {
+  if (!queryTitle) return [];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5500);
 
   try {
     const params = new URLSearchParams({
-      title,
-      limit: '5',
-      fields: 'title,author_name,cover_i',
+      title: queryTitle,
+      limit: '6',
+      fields: 'title,author_name,cover_i,ratings_average,subject',
     });
-    if (author) {
-      params.set('author', author);
+    if (queryAuthor) {
+      params.set('author', queryAuthor);
     }
 
     const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`, {
       signal: controller.signal,
     });
-    if (!res.ok) return null;
+    if (!res.ok) return [];
 
     const data = (await res.json().catch(() => null)) as {
-      docs?: Array<{ cover_i?: number }>;
+      docs?: Array<{
+        title?: string;
+        author_name?: string[];
+        cover_i?: number;
+        ratings_average?: number;
+        subject?: string[];
+      }>;
     } | null;
+
     const docs = Array.isArray(data?.docs) ? data.docs : [];
+    const candidates: BookCatalogCandidate[] = [];
 
     for (const doc of docs) {
-      if (!doc.cover_i) continue;
-      const candidateUrl = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
-      // Probe cover URL to ensure it returns a real image instead of a tiny 1x1 stub
-      const checkRes = await fetch(`${candidateUrl}?default=false`, {
-        method: 'HEAD',
-        signal: controller.signal,
-      }).catch(() => null);
-      if (checkRes && checkRes.ok) {
-        const len = Number(checkRes.headers.get('content-length') || '0');
-        if (len === 0 || len > 1500) {
-          return candidateUrl;
-        }
-      }
+      if (!doc.title) continue;
+      const authors = Array.isArray(doc.author_name) ? doc.author_name : [];
+      const score = scoreBookMatch(queryTitle, queryAuthor, doc.title, authors);
+      if (score < MIN_VERIFIED_BOOK_SCORE) continue;
+
+      const coverUrl = doc.cover_i
+        ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`
+        : undefined;
+
+      candidates.push({
+        source: 'Open Library',
+        title: doc.title,
+        authors,
+        categories: Array.isArray(doc.subject) ? doc.subject.slice(0, 8) : [],
+        averageRating: typeof doc.ratings_average === 'number' ? doc.ratings_average : undefined,
+        coverUrl,
+        isHighResCover: Boolean(coverUrl),
+        matchScore: score,
+      });
     }
-    return null;
+
+    candidates.sort((a, b) => b.matchScore - a.matchScore);
+    return candidates;
   } catch {
-    return null;
+    return [];
   } finally {
     clearTimeout(timer);
   }
+}
+
+interface VerifiedCatalogLookup {
+  bestMatch: BookCatalogCandidate | null;
+  verifiedCoverUrl?: string;
+  coverSource?: BookCatalogCandidate['source'];
+}
+
+async function findVerifiedBookMetadata(
+  queryTitle: string,
+  queryAuthor?: string
+): Promise<VerifiedCatalogLookup> {
+  if (!queryTitle) {
+    return { bestMatch: null };
+  }
+
+  const olPromise = searchOpenLibrary(queryTitle, queryAuthor);
+  const [googleHits, appleHits] = await Promise.all([
+    searchGoogleBooks(queryTitle, queryAuthor),
+    searchAppleBooks(queryTitle, queryAuthor),
+  ]);
+
+  const primaryHits = [...googleHits, ...appleHits];
+  const hasStrongPrimaryWithCover = primaryHits.some(
+    (c) => Boolean(c.coverUrl) && c.matchScore >= 70
+  );
+
+  // Only wait for Open Library (which can take 3-4s) if primary catalogs lacked a strong cover match
+  const olHits = hasStrongPrimaryWithCover ? [] : await olPromise;
+  const allHits = [...primaryHits, ...olHits];
+  if (allHits.length === 0) {
+    return { bestMatch: null };
+  }
+
+  // Pick richest metadata candidate among high-scoring matches
+  const metadataSorted = [...allHits].sort((a, b) => {
+    const aRich = b.matchScore - a.matchScore;
+    if (Math.abs(aRich) > 10) return aRich;
+    const scoreMeta = (c: BookCatalogCandidate) =>
+      (c.description ? 3 : 0) + (c.averageRating ? 2 : 0) + (c.categories.length > 0 ? 1 : 0);
+    return scoreMeta(b) - scoreMeta(a);
+  });
+  const bestMatch = metadataSorted[0] || null;
+
+  // Pick clean, original cover strictly preferring verified high-res Google Books / Apple Books before Open Library
+  const coverPriority = (c: BookCatalogCandidate): number => {
+    const sourceRank =
+      c.source === 'Google Books'
+        ? c.isHighResCover
+          ? 30
+          : 12
+        : c.source === 'Apple Books'
+        ? 25
+        : 10;
+    return c.matchScore + sourceRank;
+  };
+
+  const coverCandidates = allHits
+    .filter((c) => Boolean(c.coverUrl))
+    .sort((a, b) => coverPriority(b) - coverPriority(a));
+
+  for (const candidate of coverCandidates.slice(0, 4)) {
+    if (!candidate.coverUrl) continue;
+    // Apple Books URLs come directly from official Apple MZStatic catalog metadata;
+    // probe Google Books & Open Library URLs explicitly so stubs/404s are rejected.
+    const valid =
+      candidate.source === 'Apple Books'
+        ? true
+        : await verifyCoverImageUrl(candidate.coverUrl);
+    if (valid) {
+      return {
+        bestMatch,
+        verifiedCoverUrl: candidate.coverUrl,
+        coverSource: candidate.source,
+      };
+    }
+  }
+
+  return { bestMatch };
+}
+
+function extractJsonObject<T>(raw: string): T | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return null;
+
+  try {
+    return JSON.parse(trimmed) as T;
+  } catch {
+    const stripped = trimmed
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/i, '')
+      .trim();
+    const firstBrace = stripped.indexOf('{');
+    const lastBrace = stripped.lastIndexOf('}');
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(stripped.slice(firstBrace, lastBrace + 1)) as T;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+async function callAiJson<T>(
+  systemPrompt: string,
+  userPrompt: string,
+  timeoutMs = 5000
+): Promise<{ ok: boolean; data: T | null; provider?: AiProviderKind; error?: string }> {
+  const config = getAiProviderConfig();
+  if (!config) {
+    return { ok: false, data: null, error: 'AI API key not configured' };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    if (config.provider === 'gemini') {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        config.model
+      )}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
+
+      const generationConfig: Record<string, any> = {
+        responseMimeType: 'application/json',
+        temperature: 0.2,
+      };
+      if (config.model.startsWith('gemini-2.5')) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig,
+        }),
+        signal: controller.signal,
+      });
+
+      const payload = (await res.json().catch(() => null)) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        error?: { message?: string };
+      } | null;
+
+      if (!res.ok) {
+        return {
+          ok: false,
+          data: null,
+          provider: config.provider,
+          error: payload?.error?.message || `Gemini HTTP ${res.status}`,
+        };
+      }
+
+      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = extractJsonObject<T>(rawText);
+      return {
+        ok: Boolean(parsed),
+        data: parsed,
+        provider: config.provider,
+        ...(parsed ? {} : { error: 'Invalid JSON from Gemini' }),
+      };
+    }
+
+    const endpoint =
+      config.provider === 'openai'
+        ? 'https://api.openai.com/v1/chat/completions'
+        : config.provider === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: config.model,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    const payload = (await res.json().catch(() => null)) as {
+      choices?: Array<{ message?: { content?: string } }>;
+      error?: { message?: string };
+    } | null;
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        data: null,
+        provider: config.provider,
+        error: payload?.error?.message || `${config.provider} HTTP ${res.status}`,
+      };
+    }
+
+    const rawText = payload?.choices?.[0]?.message?.content || '';
+    const parsed = extractJsonObject<T>(rawText);
+    return {
+      ok: Boolean(parsed),
+      data: parsed,
+      provider: config.provider,
+      ...(parsed ? {} : { error: `Invalid JSON from ${config.provider}` }),
+    };
+  } catch (err) {
+    return { ok: false, data: null, provider: config.provider, error: String(err) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+interface ParsedSeedJson {
+  title?: string;
+  author?: string | null;
+  recognizable?: boolean;
+}
+
+interface SynthesizedMetaJson {
+  title?: string;
+  author?: string | null;
+  description?: string | null;
+  genres?: string[];
+  rating?: string | number | null;
+}
+
+function mapCatalogCategoriesToGenres(categories: string[]): string[] {
+  const joined = categories.join(' ').toLowerCase();
+  const matched: string[] = [];
+  for (const preset of GENRE_PRESETS) {
+    const pLower = preset.toLowerCase();
+    if (joined.includes(pLower)) {
+      matched.push(preset);
+      continue;
+    }
+    if (preset === 'Self-Growth' && /\b(self[- ]help|self[- ]improvement|personal growth)\b/i.test(joined)) {
+      matched.push(preset);
+    } else if (preset === 'Sci-Fi' && /\bscience fiction\b/i.test(joined)) {
+      matched.push(preset);
+    } else if (preset === 'Business' && /\b(management|leadership|entrepreneurship|economics)\b/i.test(joined)) {
+      matched.push(preset);
+    } else if (preset === 'Mindfulness' && /\b(mind|meditation|mental health)\b/i.test(joined)) {
+      matched.push(preset);
+    } else if (preset === 'Biography' && /\bautobiography\b/i.test(joined)) {
+      matched.push(preset);
+    }
+  }
+  return matched.slice(0, 3);
+}
+
+async function autoFillBookDraft(baseDraft: BookDraft, captionHint?: string): Promise<AutoFillOutcome> {
+  const heuristic = extractSeedFromUpload(baseDraft.bookFileName, captionHint || baseDraft.title);
+  let queryTitle = baseDraft.title?.trim() || heuristic.title;
+  let queryAuthor = baseDraft.author?.trim() || heuristic.author;
+  let opaqueFilename = !baseDraft.title && !captionHint && heuristic.opaque;
+
+  let aiUsed = false;
+  let aiProvider: AiProviderKind | undefined;
+  let aiError: string | undefined;
+
+  // Step A: Let AI parse messy release filenames into clean { title, author } when no explicit title was set
+  if (!baseDraft.title && (baseDraft.bookFileName || captionHint)) {
+    const seedResp = await callAiJson<ParsedSeedJson>(
+      'You identify clean book titles and author names from uploaded ebook filenames or captions. Return ONLY valid JSON with keys: {"title": string, "author": string|null, "recognizable": boolean}. Strip site tags like z-lib, libgen, pdfdrive, retail, years, and file extensions. If the input is purely generic/random (e.g. "doc_123.pdf" or "scan1.pdf") with no identifiable book, set recognizable=false and do NOT guess a random book.',
+      JSON.stringify({
+        filename: baseDraft.bookFileName || '',
+        caption: captionHint || '',
+        fallbackTitle: heuristic.title,
+        fallbackAuthor: heuristic.author || null,
+      }),
+      4000
+    );
+
+    if (seedResp.provider) aiProvider = seedResp.provider;
+    if (seedResp.ok && seedResp.data) {
+      aiUsed = true;
+      if (seedResp.data.recognizable === false) {
+        opaqueFilename = true;
+      } else if (typeof seedResp.data.title === 'string' && seedResp.data.title.trim()) {
+        queryTitle = seedResp.data.title.trim();
+        queryAuthor =
+          typeof seedResp.data.author === 'string' && seedResp.data.author.trim()
+            ? seedResp.data.author.trim()
+            : undefined;
+        opaqueFilename = false;
+      }
+    } else if (seedResp.error && seedResp.provider) {
+      aiError = seedResp.error;
+    }
+  }
+
+  if (opaqueFilename) {
+    return {
+      draft: {
+        ...baseDraft,
+        title: queryTitle,
+        author: queryAuthor,
+      },
+      aiUsed,
+      aiProvider,
+      aiError,
+      opaqueFilename: true,
+    };
+  }
+
+  // Step B: Query real book catalogs in parallel for verified original cover + metadata
+  const catalog = await findVerifiedBookMetadata(queryTitle, queryAuthor);
+  const matched = catalog.bestMatch;
+
+  const finalSeedTitle = matched?.title || queryTitle;
+  const finalSeedAuthor = (matched?.authors && matched.authors[0]) || queryAuthor;
+
+  let nextDraft: BookDraft = {
+    ...baseDraft,
+    title: finalSeedTitle,
+    author: finalSeedAuthor,
+    coverUrl: catalog.verifiedCoverUrl || baseDraft.coverUrl,
+    coverPhotoFileId: catalog.verifiedCoverUrl ? undefined : baseDraft.coverPhotoFileId,
+    coverSourceLabel: catalog.coverSource || baseDraft.coverSourceLabel,
+  };
+
+  if (matched?.description) {
+    nextDraft.description = normalizeDescriptionInput(matched.description);
+  }
+  if (matched?.categories && matched.categories.length > 0) {
+    const mapped = mapCatalogCategoriesToGenres(matched.categories);
+    if (mapped.length > 0) {
+      nextDraft = applySelectedGenres(nextDraft, mapped);
+    }
+  }
+  if (typeof matched?.averageRating === 'number') {
+    const parsedRating = parseRatingInput(String(matched.averageRating));
+    if (parsedRating) {
+      nextDraft.rating = parsedRating;
+    }
+  }
+
+  // Step C: AI Synthesis (crafts clean editorial description, genres, rating, and normalized title/author)
+  const synthResp = await callAiJson<SynthesizedMetaJson>(
+    `You are the editorial curator for @LireadOfficial, a calm book channel. Given book details and catalog metadata, return ONLY valid JSON with keys:
+{"title": string, "author": string|null, "description": string, "genres": string[], "rating": string}.
+Rules:
+- "title": clean canonical book title without release tags.
+- "author": clean author name(s), or null if genuinely unknown.
+- "description": 2 to 4 engaging sentences summarizing the book clearly for readers without spoilers, promo slogans ("#1 NYT Bestseller!"), URLs, or HTML tags.
+- "genres": 1 to 3 genres, preferring exact items from: ${JSON.stringify(GENRE_PRESETS)}.
+- "rating": score out of 5 formatted like "4.5/5". Use catalogAverageRating when provided; otherwise estimate a realistic reader rating between "3.5" and "4.9".`,
+    JSON.stringify({
+      queryTitle: finalSeedTitle,
+      queryAuthor: finalSeedAuthor || null,
+      filename: baseDraft.bookFileName || '',
+      caption: captionHint || '',
+      catalogSource: matched?.source || null,
+      catalogTitle: matched?.title || null,
+      catalogAuthors: matched?.authors || [],
+      catalogCategories: matched?.categories || [],
+      catalogAverageRating: matched?.averageRating ?? null,
+      catalogDescription: matched?.description ? matched.description.slice(0, 1500) : null,
+    }),
+    5500
+  );
+
+  if (synthResp.provider) aiProvider = synthResp.provider;
+  if (synthResp.ok && synthResp.data) {
+    aiUsed = true;
+    const aiData = synthResp.data;
+    if (typeof aiData.title === 'string' && aiData.title.trim()) {
+      nextDraft.title = aiData.title.trim();
+    }
+    if (typeof aiData.author === 'string' && aiData.author.trim()) {
+      nextDraft.author = aiData.author.trim();
+    } else if (aiData.author === null && !finalSeedAuthor) {
+      nextDraft.author = undefined;
+    }
+    if (typeof aiData.description === 'string' && aiData.description.trim()) {
+      nextDraft.description = normalizeDescriptionInput(aiData.description);
+    }
+    if (Array.isArray(aiData.genres) && aiData.genres.length > 0) {
+      nextDraft = applySelectedGenres(
+        nextDraft,
+        aiData.genres.filter((g): g is string => typeof g === 'string')
+      );
+    }
+    if (aiData.rating !== undefined && aiData.rating !== null) {
+      const parsedAiRating = parseRatingInput(String(aiData.rating));
+      if (parsedAiRating) {
+        nextDraft.rating = parsedAiRating;
+      }
+    }
+  } else if (synthResp.error && synthResp.provider) {
+    aiError = synthResp.error;
+  }
+
+  return {
+    draft: nextDraft,
+    aiUsed,
+    aiProvider,
+    aiError,
+    catalogSource: matched?.source,
+    coverSource: catalog.coverSource,
+    opaqueFilename: false,
+  };
 }
 
 // ============================================================================
@@ -954,10 +1891,11 @@ async function sendHomeMenu(
   const text =
     `📚 <b>Liread Channel Studio</b>\n\n` +
     `Publish clean book cards to <b>${escapeHtml(publishChannel)}</b>, archive files in your private Vault, and automate delivery via <b>@${escapeHtml(deliveryBot)}</b>.\n\n` +
+    `⚡ <b>Fastest way:</b> Just drop or forward any <b>PDF / EPUB</b> file directly here — AI &amp; verified book catalogs will auto-fill the Title, Author, Description, Genres, Rating &amp; Original Cover for you!\n\n` +
     (hasDraft && session?.draft?.title
       ? `📝 <i>Saved draft:</i> <b>${escapeHtml(session.draft.title)}</b> (at step: <code>${escapeHtml(session.step)}</code>)\n\n`
       : '') +
-    `Choose an action below or send <code>/new</code> to start a book post.`;
+    `Or tap <b>➕ Publish New Book</b> / send <code>/new</code> to enter details manually.`;
 
   await sendText(token, chatId, text, { inline_keyboard: keyboard });
 }
@@ -974,7 +1912,9 @@ async function promptForStep(
     await sendText(
       token,
       chatId,
-      `📖 <b>Step 1 of 7 — Book Title</b>\n\nSend the exact name of the book (e.g. <code>Atomic Habits</code>).`,
+      `📖 <b>Step 1 of 7 — Book Title</b>\n\n` +
+        `Send the exact name of the book (e.g. <code>Atomic Habits</code>),\n` +
+        `<i>or upload a PDF / EPUB file right now to auto-fill all 6 fields!</i>`,
       { inline_keyboard: [CANCEL_ROW] }
     );
     return draft;
@@ -1103,7 +2043,8 @@ async function sendPreviewCard(
         { text: '✏️ Cover', callback_data: 'wiz:edit:cover' },
       ],
       [
-        { text: '✏️ Replace File', callback_data: 'wiz:edit:file' },
+        { text: '✏️ File', callback_data: 'wiz:edit:file' },
+        { text: '✨ Re-Fill AI', callback_data: 'wiz:autofill' },
         { text: '🗑️ Discard', callback_data: 'wiz:cancel' },
       ],
     ],
@@ -1313,6 +2254,99 @@ async function executePublish(
 // MAIN WEBHOOK HANDLERS
 // ============================================================================
 
+async function runAutoFillPipeline(
+  token: string,
+  chatId: number | string,
+  userId: string,
+  baseDraft: BookDraft,
+  captionHint?: string,
+  isReRun = false
+): Promise<void> {
+  const savedLock = await saveSession(userId, 'analyzing', baseDraft);
+  if (!savedLock.ok) {
+    await persistWizardState(token, chatId, userId, 'analyzing', baseDraft);
+    return;
+  }
+
+  const fileLabel = baseDraft.bookFileName || baseDraft.title || 'Book File';
+  const progressMsg = await sendText(
+    token,
+    chatId,
+    `🪄 <b>${isReRun ? 'Re-analyzing' : 'Analyzing'} Book &amp; Fetching Original Cover...</b>\n📄 <code>${escapeHtml(
+      fileLabel
+    )}</code>`
+  );
+  const progressMsgId = progressMsg.result?.message_id as number | undefined;
+
+  try {
+    const outcome = await autoFillBookDraft(baseDraft, captionHint);
+
+    let duplicateWarning = '';
+    if (outcome.draft.title && !outcome.opaqueFilename) {
+      const existing = await findExistingVaultBookByTitle(outcome.draft.title);
+      if (existing) {
+        duplicateWarning = `\nℹ️ <b>Note:</b> "<i>${escapeHtml(
+          existing.title
+        )}</i>" is already in the Vault (<code>#${existing.vault_message_id}</code>).`;
+      }
+    }
+
+    const aiLabelMap: Record<AiProviderKind, string> = {
+      gemini: 'Gemini AI',
+      openai: 'OpenAI',
+      groq: 'Groq AI',
+      openrouter: 'OpenRouter AI',
+    };
+
+    const metaSourceText = outcome.aiUsed
+      ? `${aiLabelMap[outcome.aiProvider || 'gemini']}${
+          outcome.catalogSource ? ` + ${outcome.catalogSource}` : ''
+        }`
+      : outcome.catalogSource
+      ? `${outcome.catalogSource} Catalog${
+          outcome.aiError ? ` (${escapeHtml(outcome.aiError)})` : ''
+        } — add GEMINI_API_KEY on Vercel for AI summaries`
+      : `Filename parser${
+          outcome.aiError ? ` (${escapeHtml(outcome.aiError)})` : ''
+        } — add GEMINI_API_KEY on Vercel for AI auto-fill`;
+
+    const coverStatusText = outcome.coverSource
+      ? `✅ ${escapeHtml(outcome.coverSource)} (Verified Original)`
+      : `⚠️ No verified original cover matched — tap <b>✏️ Cover</b> to upload one`;
+
+    const statusSummary = outcome.opaqueFilename
+      ? `⚠️ <b>Filename couldn't identify the book automatically</b> (<code>${escapeHtml(
+          fileLabel
+        )}</code>).\n\n` +
+        `Your file is attached! Tap <b>✏️ Title</b> below, send the book's name, then tap <b>✨ Re-Fill AI</b>.`
+      : `✨ <b>Auto-Fill Complete</b>\n` +
+        `• <b>Metadata:</b> ${metaSourceText}\n` +
+        `• <b>Cover:</b> ${coverStatusText}${duplicateWarning}`;
+
+    if (progressMsgId) {
+      const edited = await editText(token, chatId, progressMsgId, statusSummary);
+      if (!edited) {
+        await sendText(token, chatId, statusSummary);
+      }
+    } else {
+      await sendText(token, chatId, statusSummary);
+    }
+
+    await advanceToStep(token, chatId, userId, 'preview', outcome.draft);
+  } catch (err) {
+    // Recover safely to preview with uploaded file intact if any unexpected error occurs
+    await saveSession(userId, 'preview', baseDraft);
+    await sendText(
+      token,
+      chatId,
+      `⚠️ Auto-fill encountered a temporary issue (<code>${escapeHtml(
+        String(err)
+      )}</code>). Showing your draft below so you can edit or tap <b>✨ Re-Fill AI</b>.`
+    );
+    await sendPreviewCard(token, chatId, baseDraft);
+  }
+}
+
 async function handleAuthorizedMessage(
   token: string,
   message: TelegramMessage
@@ -1323,6 +2357,7 @@ async function handleAuthorizedMessage(
     ? `@${message.from.username}`
     : `${message.from?.first_name || 'Admin'} (${userId})`;
   const text = (message.text || '').trim();
+  const captionText = (message.caption || '').trim();
 
   const { session, dbError } = await getSession(userId);
   if (dbError) {
@@ -1371,16 +2406,52 @@ async function handleAuthorizedMessage(
     return;
   }
 
-  const currentStep: WizardStep = session?.step || 'idle';
+  let currentStep: WizardStep = session?.step || 'idle';
   let draft: BookDraft = { ...(session?.draft || {}) };
 
-  if (currentStep === 'idle') {
-    await sendHomeMenu(token, chatId, session);
-    return;
+  if (currentStep === 'analyzing') {
+    const updatedMs = session?.updated_at ? Date.parse(session.updated_at) : 0;
+    const ageMs = Number.isFinite(updatedMs) && updatedMs > 0 ? Date.now() - updatedMs : 999999;
+    if (ageMs < 25_000) {
+      await sendText(token, chatId, '🪄 Still analyzing your book file... please wait a few seconds.');
+      return;
+    }
+    // Recover stale analyzing state gracefully
+    currentStep = 'idle';
   }
 
   if (currentStep === 'publishing') {
     await sendText(token, chatId, '⏳ Still finishing your previous publish... please wait a moment.');
+    return;
+  }
+
+  // Drop-to-AutoFill: uploading or forwarding a PDF/EPUB while idle or on Step 1 triggers AI Option 1 automatically
+  if ((currentStep === 'idle' || currentStep === 'title') && message.document?.file_id) {
+    if (/^image\//i.test(message.document.mime_type || '')) {
+      await sendText(
+        token,
+        chatId,
+        '🖼️ That looks like an image file. Please drop a <b>PDF / EPUB</b> book file for AI Auto-Fill, or tap <b>➕ Publish New Book</b>.',
+        {
+          inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]],
+        }
+      );
+      return;
+    }
+
+    const baseDraft: BookDraft = {
+      bookFileId: message.document.file_id,
+      bookFileName: message.document.file_name || 'book.pdf',
+      bookMimeType: message.document.mime_type || '',
+      bookFileSize: message.document.file_size,
+      editingSingleField: false,
+    };
+    await runAutoFillPipeline(token, chatId, userId, baseDraft, captionText || undefined, false);
+    return;
+  }
+
+  if (currentStep === 'idle') {
+    await sendHomeMenu(token, chatId, session);
     return;
   }
 
@@ -1765,13 +2836,13 @@ async function handleAuthorizedCallback(
   }
 
   if (data === 'wiz:find_cover') {
-    await answerCallback(token, cb.id, 'Searching Open Library covers...');
-    const foundUrl = await findOpenLibraryCover(draft.title || '', draft.author);
-    if (!foundUrl) {
+    await answerCallback(token, cb.id, 'Searching verified original covers...');
+    const lookup = await findVerifiedBookMetadata(draft.title || '', draft.author);
+    if (!lookup.verifiedCoverUrl) {
       await sendText(
         token,
         chatId,
-        '🔍 No high-resolution cover found on Open Library for that title. Please upload a photo directly or tap <b>⏭️ Skip Cover</b>.',
+        '🔍 No verified original cover matched that title &amp; author. Please upload a photo directly or tap <b>⏭️ Skip Cover</b>.',
         {
           inline_keyboard: [[{ text: '⏭️ Skip Cover', callback_data: 'wiz:skip:cover' }], CANCEL_ROW],
         }
@@ -1780,14 +2851,42 @@ async function handleAuthorizedCallback(
     }
 
     await clearInlineButtons(token, chatId, cb.message?.message_id);
-    draft.coverUrl = foundUrl;
+    draft.coverUrl = lookup.verifiedCoverUrl;
     draft.coverPhotoFileId = undefined;
-    draft.coverSourceLabel = 'Open Library Cover';
+    draft.coverSourceLabel = lookup.coverSource || 'Verified Book Cover';
 
-    await sendText(token, chatId, '✅ Found a matching book cover on Open Library!');
+    await sendText(
+      token,
+      chatId,
+      `✅ Found verified original cover via <b>${escapeHtml(draft.coverSourceLabel)}</b>!`
+    );
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'file';
     draft.editingSingleField = false;
     await advanceToStep(token, chatId, userId, nextStep, draft);
+    return;
+  }
+
+  if (data === 'wiz:autofill') {
+    if (!draft.title && !draft.bookFileName) {
+      await answerCallback(token, cb.id, 'Nothing to analyze yet — please set a title or upload a file.', true);
+      return;
+    }
+    if (session?.step === 'analyzing' || session?.step === 'publishing') {
+      await answerCallback(token, cb.id, 'Already processing — please wait!', true);
+      return;
+    }
+    await answerCallback(token, cb.id, 'Re-running AI & cover lookup...');
+    await clearInlineButtons(token, chatId, cb.message?.message_id);
+    const cleanForRerun: BookDraft = {
+      title: draft.title,
+      author: draft.author,
+      bookFileId: draft.bookFileId,
+      bookFileName: draft.bookFileName,
+      bookMimeType: draft.bookMimeType,
+      bookFileSize: draft.bookFileSize,
+      editingSingleField: false,
+    };
+    await runAutoFillPipeline(token, chatId, userId, cleanForRerun, undefined, true);
     return;
   }
 
@@ -1901,14 +3000,14 @@ async function sendGuide(token: string, chatId: number | string): Promise<void> 
     token,
     chatId,
     `ℹ️ <b>Liread Studio Quick Guide</b>\n\n` +
-      `<b>1. How publishing works:</b>\n` +
-      `Send <code>/new</code> and answer each prompt (Title, Author, Description, Genre, Rating, Cover, Book File).\n\n` +
-      `<b>2. Live Preview &amp; Editing:</b>\n` +
-      `Before anything goes public, you get an exact preview where you can tweak any single field without restarting.\n\n` +
-      `<b>3. Automatic Vault Sync:</b>\n` +
-      `When you tap <b>🚀 Publish</b>, your book file is archived to your private Vault channel, indexed in Supabase, and posted to <b>${escapeHtml(
+      `<b>1. Instant 1-File AI Auto-Fill (Recommended):</b>\n` +
+      `Drop or forward any <b>PDF / EPUB</b> directly in chat (optionally with a caption like <code>Atomic Habits - James Clear</code>). The bot automatically fetches a verified original cover + fills Title, Author, Description, Genres &amp; Rating.\n\n` +
+      `<b>2. Step-by-Step Manual Mode:</b>\n` +
+      `Send <code>/new</code> anytime to enter every field yourself.\n\n` +
+      `<b>3. Live Preview &amp; Vault Sync:</b>\n` +
+      `Review everything cleanly first, tweak any field or tap <b>✨ Re-Fill AI</b>, then tap <b>🚀 Publish</b> to archive to Vault, sync Supabase, and post to <b>${escapeHtml(
         publishChannel
-      )}</b> with a direct button to <b>@${escapeHtml(deliveryBot)}</b>.`,
+      )}</b> (delivered via <b>@${escapeHtml(deliveryBot)}</b>).`,
     { inline_keyboard: [[{ text: '➕ Publish New Book', callback_data: 'wiz:new' }]] }
   );
 }
@@ -2038,6 +3137,9 @@ export default async function handler(req: any, res?: any) {
         writeProbe.ok && readProbe.session?.id === sessionKey('setup_probe') && vaultTableProbe.ok
       );
 
+      const aiConfig = getAiProviderConfig();
+      const googleBooksConfigured = Boolean(getGoogleBooksApiKey());
+
       return respondJson({
         ok: Boolean(tgData?.ok || tgData?.error_code === 429),
         webhook_url: webhookUrl,
@@ -2059,10 +3161,19 @@ export default async function handler(req: any, res?: any) {
             : writeProbe.error ||
               vaultTableProbe.error ||
               describeKeyDiagnostic(keyDiagnostic),
+          ai_configured: Boolean(aiConfig),
+          ai_provider: aiConfig ? `${aiConfig.provider} (${aiConfig.model})` : 'none (set GEMINI_API_KEY or OPENAI_API_KEY)',
+          google_books_api_configured: googleBooksConfigured,
+          cover_sources: googleBooksConfigured
+            ? ['Google Books API', 'Apple Books', 'Open Library']
+            : ['Apple Books', 'Open Library (add GOOGLE_BOOKS_API_KEY for Google Books)'],
         },
         telegram_response: tgData,
       });
     }
+
+    const aiConfig = getAiProviderConfig();
+    const googleBooksConfigured = Boolean(getGoogleBooksApiKey());
 
     return respondJson({
       status: 'active',
@@ -2073,6 +3184,9 @@ export default async function handler(req: any, res?: any) {
       delivery_bot: `@${deliveryBot}`,
       vault_configured: Boolean(vaultChannelId),
       supabase_configured: Boolean(supabaseUrl && serviceKey),
+      ai_configured: Boolean(aiConfig),
+      ai_provider: aiConfig ? `${aiConfig.provider} (${aiConfig.model})` : null,
+      google_books_api_configured: googleBooksConfigured,
       setup_instruction: `Visit ${origin}/api/telegram-assistant?setup=1 to register webhook and verify permissions.`,
     });
   }
