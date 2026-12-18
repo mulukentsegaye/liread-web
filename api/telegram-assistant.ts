@@ -91,7 +91,6 @@ interface BookDraft {
   bookFileName?: string;
   bookMimeType?: string;
   bookFileSize?: number;
-  pendingLongDescription?: string;
   editingSingleField?: boolean;
 }
 
@@ -138,9 +137,6 @@ const GENRE_PRESETS = [
 ];
 
 const RATING_PRESETS = ['5.0', '4.8', '4.5', '4.2', '4.0', '3.5'];
-
-const MAX_DESCRIPTION_CHARS = 195;
-const MAX_DESCRIPTION_LINES = 2;
 
 // ============================================================================
 // CONFIGURATION & ENVIRONMENT HELPERS
@@ -251,35 +247,30 @@ function inferBookFormat(fileName?: string, mimeType?: string): string {
 }
 
 function normalizeDescriptionInput(raw: string): string {
-  return raw
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter((line, index, arr) => line.length > 0 || (index > 0 && arr[index - 1].length > 0))
-    .join('\n')
-    .replace(/\n{2,}/g, '\n')
-    .trim();
+  // Preserve the admin's intended paragraph breaks and line formatting cleanly.
+  return raw.replace(/\r\n/g, '\n').trim();
 }
 
-function isDescriptionShortEnough(text: string): boolean {
-  const lines = text.split('\n').filter((l) => l.length > 0);
-  return text.length <= MAX_DESCRIPTION_CHARS && lines.length <= MAX_DESCRIPTION_LINES;
-}
+function smartTruncateDescription(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  if (maxLen <= 1) return text.slice(0, Math.max(0, maxLen));
 
-function smartTruncateDescription(text: string, maxLen = 180): string {
-  const flat = text.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (flat.length <= maxLen) return flat;
-
-  const slice = flat.slice(0, maxLen);
-  // Prefer ending at a full sentence if one ends cleanly in the second half
-  const lastPeriod = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
-  if (lastPeriod >= Math.floor(maxLen * 0.55)) {
-    return slice.slice(0, lastPeriod + 1).trim();
+  const slice = text.slice(0, maxLen - 1);
+  // Prefer ending cleanly at a newline or sentence boundary if it preserves most of the text
+  const lastBreak = Math.max(
+    slice.lastIndexOf('\n'),
+    slice.lastIndexOf('. '),
+    slice.lastIndexOf('! '),
+    slice.lastIndexOf('? ')
+  );
+  if (lastBreak >= Math.floor(maxLen * 0.55)) {
+    const keepEnd = slice[lastBreak] === '\n' ? lastBreak : lastBreak + 1;
+    return `${slice.slice(0, keepEnd).trimEnd()}…`;
   }
 
   const lastSpace = slice.lastIndexOf(' ');
   const trimmed = lastSpace > 40 ? slice.slice(0, lastSpace) : slice;
-  return `${trimmed.replace(/[,;:\-]+$/, '').trim()}…`;
+  return `${trimmed.replace(/[,;:\-]+$/, '').trimEnd()}…`;
 }
 
 function parseRatingInput(raw: string): string | null {
@@ -311,7 +302,7 @@ function applySelectedGenres(draft: BookDraft, list: string[]): BookDraft {
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const item of list) {
-    const clean = item.trim().slice(0, 35);
+    const clean = item.trim();
     if (!clean) continue;
     const key = clean.toLowerCase();
     if (!seen.has(key)) {
@@ -367,12 +358,23 @@ function buildChannelCaption(draft: BookDraft, maxLength = 1024): string {
   const full = `${titleLine}${authorLine}${descBlock}${metaBlock}`;
   if (full.length <= maxLength) return full;
 
-  // Safeguard if title/author are unusually long with a photo caption limit
-  const allowedDesc = Math.max(60, maxLength - titleLine.length - authorLine.length - metaBlock.length - 10);
-  const shorterDesc = draft.description
-    ? `\n\n${escapeHtml(smartTruncateDescription(draft.description, allowedDesc))}`
-    : '';
-  return `${titleLine}${authorLine}${shorterDesc}${metaBlock}`.slice(0, maxLength);
+  // Safeguard strictly for Telegram Bot API hard limits (1024 sendPhoto caption / 4096 sendMessage text)
+  // without breaking HTML entities/tags.
+  if (draft.description) {
+    let budget = Math.max(0, maxLength - titleLine.length - authorLine.length - metaBlock.length - 4);
+    while (budget > 20) {
+      const candidateDesc = smartTruncateDescription(draft.description, budget);
+      const candidate = `${titleLine}${authorLine}\n\n${escapeHtml(candidateDesc)}${metaBlock}`;
+      if (candidate.length <= maxLength) {
+        return candidate;
+      }
+      budget = Math.floor(budget * 0.85) - 10;
+    }
+  }
+
+  const withoutDesc = `${titleLine}${authorLine}${metaBlock}`;
+  if (withoutDesc.length <= maxLength) return withoutDesc;
+  return `${titleLine}${metaBlock}`.slice(0, maxLength);
 }
 
 // ============================================================================
@@ -990,9 +992,9 @@ async function promptForStep(
     await sendText(
       token,
       chatId,
-      `📝 <b>Step 3 of 7 — Short Description (&lt; 3 lines)</b>\n\n` +
-        `Send a crisp 1–2 line hook for readers in <b>${escapeHtml(publishChannel)}</b>.\n` +
-        `<i>Keep it under ${MAX_DESCRIPTION_CHARS} characters so the post stays clean and scannable on phones.</i>`,
+      `📝 <b>Step 3 of 7 — Book Description</b>\n\n` +
+        `Send the description you want shown in <b>${escapeHtml(publishChannel)}</b>.\n` +
+        `<i>Write or paste any length — formatting and paragraph breaks are preserved.</i>`,
       { inline_keyboard: [CANCEL_ROW] }
     );
     return draft;
@@ -1380,10 +1382,6 @@ async function handleAuthorizedMessage(
       await sendText(token, chatId, 'Please send the book title as text (e.g. <code>Atomic Habits</code>).');
       return;
     }
-    if (text.length > 140) {
-      await sendText(token, chatId, '⚠️ Please keep the title under 140 characters.');
-      return;
-    }
 
     draft.title = text;
     const existing = await findExistingVaultBookByTitle(text);
@@ -1409,46 +1407,21 @@ async function handleAuthorizedMessage(
       });
       return;
     }
-    draft.author = text.slice(0, 100);
+    draft.author = text;
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'description';
     draft.editingSingleField = false;
     await advanceToStep(token, chatId, userId, nextStep, draft);
     return;
   }
 
-  // Step 3: Short Description (< 3 lines)
+  // Step 3: Book Description (unrestricted admin input)
   if (currentStep === 'description') {
     if (!text) {
-      await sendText(token, chatId, 'Please send a short 1–2 line description as text.');
+      await sendText(token, chatId, 'Please send the book description as text.');
       return;
     }
 
-    const normalized = normalizeDescriptionInput(text);
-    if (!isDescriptionShortEnough(normalized)) {
-      const trimmedPreview = smartTruncateDescription(normalized, 180);
-      draft.pendingLongDescription = trimmedPreview;
-      const saved = await persistWizardState(token, chatId, userId, 'description', draft);
-      if (!saved) return;
-
-      await sendText(
-        token,
-        chatId,
-        `📏 <b>Description is longer than 2 lines (${normalized.length} chars)</b>\n\n` +
-          `To keep posts in <b>${escapeHtml(getPublishChannel())}</b> crisp (&lt; 3 lines), here is a clean auto-trimmed version:\n\n` +
-          `<i>"${escapeHtml(trimmedPreview)}"</i>\n\n` +
-          `Tap <b>✂️ Use Trimmed Version</b> or send a shorter rewrite directly.`,
-        {
-          inline_keyboard: [
-            [{ text: '✂️ Use Trimmed Version', callback_data: 'wiz:trim_desc' }],
-            CANCEL_ROW,
-          ],
-        }
-      );
-      return;
-    }
-
-    draft.description = normalized;
-    draft.pendingLongDescription = undefined;
+    draft.description = normalizeDescriptionInput(text);
     const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'genre';
     draft.editingSingleField = false;
     await advanceToStep(token, chatId, userId, nextStep, draft);
@@ -1629,21 +1602,6 @@ async function handleAuthorizedCallback(
   }
 
   let draft: BookDraft = { ...(session?.draft || {}) };
-
-  if (data === 'wiz:trim_desc') {
-    if (!draft.pendingLongDescription) {
-      await answerCallback(token, cb.id, 'No pending description found — please send text again.', true);
-      return;
-    }
-    await answerCallback(token, cb.id, 'Trimmed cleanly!');
-    await clearInlineButtons(token, chatId, cb.message?.message_id);
-    draft.description = draft.pendingLongDescription;
-    draft.pendingLongDescription = undefined;
-    const nextStep: WizardStep = draft.editingSingleField ? 'preview' : 'genre';
-    draft.editingSingleField = false;
-    await advanceToStep(token, chatId, userId, nextStep, draft);
-    return;
-  }
 
   if (data.startsWith('wiz:gt:')) {
     const idx = Number(data.slice('wiz:gt:'.length));
@@ -1936,7 +1894,7 @@ async function sendGuide(token: string, chatId: number | string): Promise<void> 
     chatId,
     `ℹ️ <b>Liread Studio Quick Guide</b>\n\n` +
       `<b>1. How publishing works:</b>\n` +
-      `Send <code>/new</code> and answer each short prompt (Title, Author, &lt;3 line Hook, Genre, Rating, Cover, Book File).\n\n` +
+      `Send <code>/new</code> and answer each prompt (Title, Author, Description, Genre, Rating, Cover, Book File).\n\n` +
       `<b>2. Live Preview &amp; Editing:</b>\n` +
       `Before anything goes public, you get an exact preview where you can tweak any single field without restarting.\n\n` +
       `<b>3. Automatic Vault Sync:</b>\n` +
