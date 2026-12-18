@@ -38,7 +38,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
   return (
     <nav 
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-vibe-card/95 backdrop-blur-xl border-t border-vibe-border/70 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] flex items-center justify-around transition-colors duration-300 select-none"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-vibe-card/95 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.08] rounded-t-[22px] shadow-[0_-8px_30px_-10px_rgba(15,23,42,0.1)] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around transition-colors duration-300 select-none"
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -51,16 +51,18 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
             onClick={() => onTabChange(item.id)}
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
-            className="flex-1 min-w-0 h-12 flex flex-col items-center justify-center relative transition-transform duration-150 active:scale-92 cursor-pointer outline-none"
+            className="flex-1 min-w-0 h-13 flex flex-col items-center justify-center relative transition-transform duration-150 active:scale-92 cursor-pointer outline-none"
           >
             <div
-              className={`flex items-center justify-center px-3.5 py-1 rounded-full transition-colors duration-200 ${
-                active ? 'bg-vibe-accent-subtle text-vibe-accent' : 'text-vibe-ink-muted/80'
+              className={`flex items-center justify-center px-4 py-1.5 rounded-full transition-colors duration-200 ${
+                active
+                  ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                  : 'text-vibe-ink-muted/80'
               }`}
             >
               <Icon
                 className={`w-[18px] h-[18px] transition-all duration-200 ${
-                  active ? 'stroke-[2.15]' : 'stroke-[1.6]'
+                  active ? 'stroke-[2.15]' : 'stroke-[1.65]'
                 }`}
               />
             </div>

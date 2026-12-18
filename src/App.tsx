@@ -36,6 +36,7 @@ import { useTheme } from './context/ThemeContext';
 import { authService } from './services/authService';
 import { BookDetailsData } from './types';
 import { FEATURE_FLAGS } from './utils/featureFlags';
+import { CuratedCategory } from './data/curatedBooks';
 
 export const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<'landing' | 'login' | 'app'>(() => {
@@ -71,6 +72,7 @@ export const App: React.FC = () => {
   const [selectedBookDetails, setSelectedBookDetails] = useState<BookDetailsData | null>(null);
   const [viewingProfileUserId, setViewingProfileUserId] = useState<string | null>(null);
   const [exploreSearchQuery, setExploreSearchQuery] = useState('');
+  const [exploreCategory, setExploreCategory] = useState<CuratedCategory>('All');
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
   const [isGuestBannerDismissed, setIsGuestBannerDismissed] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
@@ -495,7 +497,17 @@ export const App: React.FC = () => {
   };
 
   const handleSeeAllBooks = (query: string) => {
+    setExploreCategory('All');
     setExploreSearchQuery(query);
+    setActiveTab('explore');
+    const mainEl = document.getElementById('main-viewport');
+    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectTopCategory = (category: CuratedCategory) => {
+    setExploreCategory(category);
+    setExploreSearchQuery('');
     setActiveTab('explore');
     const mainEl = document.getElementById('main-viewport');
     if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
@@ -660,12 +672,12 @@ export const App: React.FC = () => {
         onSelectBookForTimer={handleSelectBookForTimer}
         onShareBook={(book) => handleOpenCreateModal(book)}
         onViewBookDetails={handleViewBookDetails}
-        isSidebarCollapsed={isSidebarCollapsed}
-        onToggleSidebar={handleToggleSidebar}
+        selectedCategory={exploreCategory}
+        onSelectCategory={handleSelectTopCategory}
       />
 
       <div 
-        className={`w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 flex-1 min-h-0 flex items-stretch gap-3 sm:gap-6 lg:gap-8 justify-between overflow-hidden transition-opacity duration-300 ease-out ${
+        className={`w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 flex-1 min-h-0 flex items-stretch gap-3 sm:gap-4 lg:gap-5 justify-between overflow-hidden transition-opacity duration-300 ease-out ${
           isFullScreenOpen ? 'opacity-30 pointer-events-none' : 'opacity-100'
         }`}
       >
@@ -673,6 +685,7 @@ export const App: React.FC = () => {
         <SidebarLeft
           activeTab={activeTab}
           onTabChange={handleTabChange}
+          onAdjustGoal={handleAdjustGoal}
           onGoToLanding={handleGoToLanding}
           onGoToLogin={() => openAuthModal('signin')}
           collapsed={isSidebarCollapsed}
@@ -680,10 +693,10 @@ export const App: React.FC = () => {
 
         <main
           id="main-viewport"
-          className={`flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden overscroll-contain py-3.5 sm:py-6 px-1 sm:px-2 w-full max-w-full ${
+          className={`flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-none pt-1 px-0 w-full max-w-full ${
             isTimerRunning 
-              ? 'pb-[calc(env(safe-area-inset-bottom)+8.5rem)] md:pb-28' 
-              : 'pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-28'
+              ? 'pb-[calc(env(safe-area-inset-bottom)+8.5rem)] md:pb-24' 
+              : 'pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-24'
           }`}
         >
 
@@ -713,6 +726,9 @@ export const App: React.FC = () => {
                 onShareBook={handleOpenCreateModal}
                 onViewUserProfile={handleViewUserProfile}
                 onViewCommunity={() => handleTabChange('sanctuary')}
+                onAdjustGoal={handleAdjustGoal}
+                selectedCategory={exploreCategory}
+                onSelectCategory={setExploreCategory}
                 initialSearchQuery={exploreSearchQuery}
                 onClearInitialSearch={() => setExploreSearchQuery('')}
               />

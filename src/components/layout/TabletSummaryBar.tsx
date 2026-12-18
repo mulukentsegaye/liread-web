@@ -54,7 +54,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
   const userStanding = leaders.find((l) => l.userId === user?.id) || null;
 
   return (
-    <div className="hidden md:block xl:hidden mb-6 rounded-[4px] bg-vibe-card border border-vibe-border shadow-soft overflow-hidden transition-all duration-500">
+    <div className="hidden md:block xl:hidden mb-5 rounded-[22px] bento-pill-pod overflow-hidden transition-all duration-300">
       <div 
         onClick={() => setIsExpanded(!isExpanded)}
         className="p-3.5 px-5 flex items-center justify-between cursor-pointer hover:bg-vibe-card-subtle/60 transition-colors"

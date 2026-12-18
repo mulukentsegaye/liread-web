@@ -160,7 +160,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
           <button 
             type="button" 
             onClick={onBack} 
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer" 
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors group cursor-pointer" 
             aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -211,7 +211,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
       </div>
 
       {isGuest && effectiveSubTab === 'bookshelf' && (
-        <div className="p-3.5 rounded-[4px] bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
+        <div className="p-4 rounded-[18px] bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
           <span>Guest mode active. Books added will be saved permanently once you sign in.</span>
         </div>
       )}
@@ -256,8 +256,8 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
               Syncing your personal library…
             </div>
           ) : displayedBooks.length === 0 ? (
-            <div className="editorial-card rounded-[4px] p-10 sm:p-14 text-center space-y-4 max-w-lg mx-auto">
-              <div className="w-12 h-12 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto">
+            <div className="editorial-card p-10 sm:p-14 text-center space-y-4 max-w-lg mx-auto">
+              <div className="w-12 h-12 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center mx-auto">
                 <BookOpen className="w-6 h-6" strokeWidth={1.75} />
               </div>
               <div className="space-y-1">
@@ -283,7 +283,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                 <button
                   type="button"
                   onClick={onExploreClick}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-[3px] bg-vibe-accent text-white text-xs font-medium hover:bg-vibe-accent-hover transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
                 >
                   <Compass className="w-3.5 h-3.5" />
                   <span>Explore Books</span>

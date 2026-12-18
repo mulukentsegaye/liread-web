@@ -75,25 +75,39 @@ export const VibeTriggerButton: React.FC<VibeTriggerButtonProps> = ({
     );
   }
 
-  // Header Variant (unified circular icon on mobile, clean pill on sm+)
+  // Header Variant (Quest-inspired segmented Sun/Moon capsule pill on sm+, clean circle on mobile)
   return (
     <button
       type="button"
       onClick={toggleTheme}
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      className={`w-9 h-9 sm:w-auto sm:h-9 sm:px-3 rounded-full flex items-center justify-center gap-1.5 border border-transparent sm:border-vibe-border bg-transparent sm:bg-vibe-card hover:bg-vibe-card-subtle text-xs font-medium text-vibe-ink-secondary sm:text-vibe-ink transition-all active:scale-95 cursor-pointer ${className}`}
+      className={`h-10 sm:h-11 p-1 rounded-full bento-pill-pod flex items-center gap-0.5 transition-all active:scale-95 cursor-pointer flex-shrink-0 ${className}`}
     >
-      <div className="relative flex items-center justify-center">
-        {isDark ? (
-          <Sun className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-amber-400 transition-transform duration-300" strokeWidth={1.75} />
-        ) : (
-          <Moon className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-vibe-ink-secondary sm:text-vibe-accent transition-transform duration-300" strokeWidth={1.75} />
-        )}
-      </div>
-
-      <span className="hidden sm:inline font-medium">
-        {isDark ? 'Light' : 'Dark'}
+      <span
+        className={`sm:hidden w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${
+          isDark ? 'bg-vibe-accent text-[#064E3B]' : 'text-vibe-ink'
+        }`}
+      >
+        {isDark ? <Sun className="w-4 h-4" strokeWidth={1.9} /> : <Moon className="w-4 h-4" strokeWidth={1.9} />}
+      </span>
+      <span
+        className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-200 ${
+          !isDark
+            ? 'bg-[#181A1C] text-white shadow-xs'
+            : 'text-vibe-ink-muted hover:text-vibe-ink'
+        }`}
+      >
+        <Sun className="w-4 h-4" strokeWidth={1.9} />
+      </span>
+      <span
+        className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-200 ${
+          isDark
+            ? 'bg-vibe-accent text-[#064E3B] shadow-xs'
+            : 'text-vibe-ink-muted hover:text-vibe-ink'
+        }`}
+      >
+        <Moon className="w-4 h-4" strokeWidth={1.9} />
       </span>
     </button>
   );

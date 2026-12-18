@@ -72,7 +72,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
   const strokeDashoffset = circumference - (circumference * (progressPercent / 100));
 
   return (
-    <aside className="hidden xl:block w-72 xl:w-80 2xl:w-88 flex-shrink-0 space-y-5 py-6 pb-32 pl-4 pr-1 h-full overflow-y-auto overscroll-contain select-none transition-colors duration-500">
+    <aside className="hidden xl:block w-80 xl:w-[340px] flex-shrink-0 space-y-5 pt-1 pb-24 h-full overflow-y-auto overscroll-contain select-none transition-colors duration-300">
       
       {/* 1. Daily Reading Goal Card (Personal rhythm & self-tracking) */}
       <div className="editorial-card p-5 transition-colors duration-150">

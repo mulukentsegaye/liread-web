@@ -736,7 +736,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   // VIEW 2: AUTHENTICATED USER'S OWN SOCIAL PROFILE & SETTINGS
   // ==============================================================================
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
+    <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
       
       {/* Clean Compact Page Header + Segmented View Switcher */}
       <div className="flex items-center justify-between gap-3 border-b border-vibe-border/70 pb-3.5">
@@ -1061,7 +1061,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
               {/* Currently Reading Book Card */}
               {editBookTitle ? (
-                <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-3">
+                <div className="editorial-card p-5 sm:p-6 space-y-3">
                   <div className="flex items-center justify-between text-xs text-vibe-ink">
                     <div className="flex items-center gap-2 text-vibe-accent">
                       <BookOpen className="w-4 h-4" />
@@ -1119,7 +1119,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               )}
 
               {/* Favorite Genres & Reading Taste Chips */}
-              <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-3">
+              <div className="editorial-card p-5 sm:p-6 space-y-3">
                 <div className="flex items-center justify-between text-xs text-vibe-ink">
                   <span className="font-display text-base font-normal text-vibe-ink">Favorite Genres</span>
                   <span className="text-xs font-mono text-vibe-ink-muted">Tap to toggle</span>
@@ -1155,7 +1155,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="space-y-6 animate-in fade-in duration-150">
               
               {/* Daily Reading Goal Preference */}
-              <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-4">
+              <div className="editorial-card p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-vibe-accent" />
@@ -1190,7 +1190,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               {/* Profile Metadata Inputs */}
-              <div className="editorial-card space-y-4 p-5 sm:p-6 rounded-[4px]">
+              <div className="editorial-card space-y-4 p-5 sm:p-6">
                 <h4 className="font-display text-lg font-normal text-vibe-ink">
                   {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
                     ? 'Public Identity Information'
@@ -1276,7 +1276,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               {/* Preferences & Privacy Settings */}
-              <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-4">
+              <div className="editorial-card p-5 sm:p-6 space-y-4">
                 <h4 className="font-display text-lg font-normal text-vibe-ink">
                   {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
                     ? 'Preferences & Privacy'
@@ -1353,7 +1353,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {isGuest && (
         <div className="space-y-5 animate-in fade-in duration-150">
           {/* Guest Explorer Card */}
-          <div className="editorial-card p-6 rounded-[4px] space-y-4">
+          <div className="editorial-card p-6 sm:p-7 space-y-4">
             <div className="flex items-center gap-3.5">
               <img
                 src={getUserAvatar(null)}
@@ -1381,7 +1381,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuthModal?.('signup')}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white text-xs font-medium transition-colors cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Create Free Account</span>
@@ -1390,7 +1390,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAuthModal?.('signin')}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink hover:bg-vibe-card-subtle text-xs font-medium transition-colors cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bento-pill-pod text-vibe-ink hover:bg-vibe-card-subtle text-xs font-medium transition-colors cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               <span>Sign In with Existing Account</span>

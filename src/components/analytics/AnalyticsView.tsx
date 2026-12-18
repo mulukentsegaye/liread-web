@@ -97,7 +97,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors group cursor-pointer"
             aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -117,7 +117,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               Your Reading Journey
             </h1>
           </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border self-start sm:self-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod self-start sm:self-auto">
             <Award className="w-4 h-4 text-vibe-accent flex-shrink-0" />
             <span className="text-xs font-medium text-vibe-ink">
               <span className="text-vibe-ink-muted font-normal mr-1">Rank:</span>
@@ -131,10 +131,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       <div className="grid grid-cols-2 2xl:grid-cols-4 gap-3.5 sm:gap-4">
         
         {/* Card 1: Today */}
-        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card p-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Today</span>
-            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -152,10 +152,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         </div>
 
         {/* Card 2: Streak */}
-        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card p-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Streak</span>
-            <div className="w-8 h-8 rounded-[3px] bg-amber-500/15 text-amber-500 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center">
               <Flame className="w-4 h-4 fill-current" />
             </div>
           </div>
@@ -170,10 +170,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         </div>
 
         {/* Card 3: Total Time */}
-        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card p-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Total Time</span>
-            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
               <Hourglass className="w-4 h-4" />
             </div>
           </div>
@@ -196,10 +196,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         </div>
 
         {/* Card 4: Bookshelf */}
-        <div className="editorial-card rounded-[4px] p-4 sm:px-5 sm:py-5 transition-all duration-300 flex flex-col justify-between">
+        <div className="editorial-card p-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Library</span>
-            <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
@@ -208,7 +208,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               {user.bookshelfCount} <span className="text-xs font-sans font-normal text-vibe-ink-muted">books</span>
             </div>
             <p className="font-mono text-xs text-vibe-ink-muted mt-1.5">
-              {user.savedPassagesCount} saved quotes
+              {FEATURE_FLAGS.ENABLE_FEED_UI
+                ? `${user.savedPassagesCount} saved quotes`
+                : 'Tracked across shelves'}
             </p>
           </div>
         </div>
@@ -216,7 +218,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       </div>
 
       {/* Main Chart Section */}
-      <div className="editorial-card rounded-[4px] p-5 sm:p-7 space-y-5 transition-all duration-300">
+      <div className="editorial-card p-5 sm:p-7 space-y-5 transition-all duration-300">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 className="font-display text-2xl font-normal text-vibe-ink">
@@ -227,12 +229,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-[3px] border border-vibe-border bg-vibe-card-subtle">
+          <div className="flex items-center gap-1 p-1 rounded-full border border-vibe-border bg-vibe-card-subtle">
             <button
               onClick={() => setTimeRange('7days')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-[2px] transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
                 timeRange === '7days'
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -240,9 +242,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
             </button>
             <button
               onClick={() => setTimeRange('30days')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded-[2px] transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
                 timeRange === '30days'
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -291,6 +293,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               <YAxis 
                 axisLine={false} 
                 tickLine={false} 
+                allowDecimals={false}
+                domain={[0, (dataMax: number) => Math.max(dataMax, 30)]}
                 tick={{ fontSize: 11, fill: vibeConfig.colors.inkMuted }} 
               />
               <Tooltip 
@@ -324,7 +328,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       </div>
 
       {/* Rank Tier Roadmap */}
-      <div className="editorial-card rounded-[4px] p-5 sm:p-7 space-y-4 transition-all duration-300">
+      <div className="editorial-card p-5 sm:p-7 space-y-4 transition-all duration-300">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xl font-normal flex items-center gap-2 text-vibe-ink">
             <Trophy className="w-5 h-5 text-vibe-accent" strokeWidth={1.75} />

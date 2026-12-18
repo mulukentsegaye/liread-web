@@ -1,5 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, Bell, BookOpen, Flame, X, Loader2, ChevronRight, WifiOff, RefreshCw, AlertCircle, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import {
+  Search,
+  Bell,
+  BookOpen,
+  Flame,
+  X,
+  Loader2,
+  ChevronRight,
+  ChevronsRight,
+  WifiOff,
+  RefreshCw,
+  AlertCircle,
+  Compass,
+  TrendingUp,
+} from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { getUserAvatar } from '../../utils/avatar';
 import { VibeTriggerButton } from '../theme/VibeTriggerButton';
@@ -7,6 +21,18 @@ import { LireadLogo } from '../ui/LireadLogo';
 import { bookSearchService, SuggestedBook, isOfflineOrNetworkError } from '../../services/bookSearchService';
 import { SmartBookCover } from '../landing/SmartBookCover';
 import { FEATURE_FLAGS } from '../../utils/featureFlags';
+import { CuratedCategory } from '../../data/curatedBooks';
+
+const TOPBAR_CATEGORY_PILLS: Array<{
+  id: CuratedCategory;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'All', label: 'All Books', icon: Compass },
+  { id: 'Philosophy', label: 'Philosophy', icon: Compass },
+  { id: 'Habits & Focus', label: 'Habits', icon: TrendingUp },
+  { id: 'Masterpiece Fiction', label: 'Fiction', icon: BookOpen },
+];
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -21,6 +47,8 @@ interface HeaderProps {
   onViewBookDetails?: (book: SuggestedBook) => void;
   isSidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
+  selectedCategory?: CuratedCategory;
+  onSelectCategory?: (category: CuratedCategory) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({ 
@@ -32,10 +60,9 @@ export const Header: React.FC<HeaderProps> = ({
   onViewSanctuary,
   onViewAnalytics,
   onSelectBookForTimer,
-  onShareBook,
   onViewBookDetails,
-  isSidebarCollapsed = false,
-  onToggleSidebar,
+  selectedCategory = 'All',
+  onSelectCategory,
 }) => {
   const { user, isAuthenticated, isGuest } = useAuthStore();
   const [searchVal, setSearchVal] = useState('');
@@ -426,50 +453,25 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-vibe-border/80 bg-vibe-bg/92 backdrop-blur-md">
-      <div className="w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-0 flex items-center h-14 sm:h-16 gap-2 sm:gap-4">
+    <header className="sticky top-0 z-40 w-full bg-vibe-bg/92 backdrop-blur-md transition-colors duration-300">
+      <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 h-16 md:h-[78px] flex items-center gap-3 sm:gap-4 lg:gap-5">
 
-        {/* Top-Left Corner Sidebar Collapse / Maximize Toggle */}
-        {onToggleSidebar && (
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            aria-label={isSidebarCollapsed ? 'Expand sidebar menu' : 'Minimize sidebar to icons'}
-            aria-expanded={!isSidebarCollapsed}
-            title={isSidebarCollapsed ? 'Maximize sidebar' : 'Minimize sidebar to icons'}
-            className="hidden md:flex w-8 h-8 items-center justify-center rounded-full text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
-          >
-            {isSidebarCollapsed ? (
-              <PanelLeftOpen className="w-4 h-4 text-vibe-accent" strokeWidth={1.8} />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" strokeWidth={1.8} />
-            )}
-          </button>
-        )}
-
-        {/* Brand / Logo */}
+        {/* Left Brand Column — Strictly Aligned to the 76px Left Sidebar Rail on Desktop */}
         <button
           type="button"
           onClick={onGoToLanding}
-          className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 group outline-none cursor-pointer"
+          className="md:w-[72px] lg:w-[76px] flex items-center md:flex-col md:justify-center gap-2 md:gap-0.5 flex-shrink-0 group outline-none cursor-pointer"
           title="Liread — Home"
         >
-          <LireadLogo size="sm" className="sm:w-8 sm:h-8 !rounded-lg shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
-          <span className="font-display text-[17px] sm:text-xl font-medium tracking-tight text-vibe-ink">
+          <LireadLogo size="sm" className="sm:w-8 sm:h-8 !rounded-xl shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
+          <span className="font-display text-[17px] md:text-[11px] font-semibold tracking-tight text-vibe-ink leading-none">
             Liread
           </span>
         </button>
 
-        {/* Center Search Bar (Clean borderless editorial bar matching reference) */}
-        <div className="hidden md:flex flex-1 max-w-md ml-4 mr-auto relative" ref={desktopSearchRef}>
-          <div className="relative w-full flex items-center bg-transparent hover:bg-vibe-card/70 focus-within:bg-vibe-card border border-transparent focus-within:border-vibe-border rounded-full focus-within:shadow-soft transition-all">
-            {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
-              <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
-            ) : isSearching ? (
-              <Loader2 className="absolute left-3.5 w-4 h-4 text-vibe-accent animate-spin pointer-events-none" strokeWidth={1.75} />
-            ) : (
-              <Search className="absolute left-3.5 w-4 h-4 text-vibe-ink-muted pointer-events-none" strokeWidth={1.75} />
-            )}
+        {/* Center-Left Search Capsule Pill (Matches Quest Search Pill) */}
+        <div className="hidden md:flex w-full max-w-[260px] lg:max-w-[300px] xl:max-w-[320px] relative flex-shrink-0" ref={desktopSearchRef}>
+          <div className="relative w-full h-11 flex items-center rounded-full bento-pill-pod transition-all focus-within:ring-2 focus-within:ring-vibe-accent/25">
             <input
               type="text"
               value={searchVal}
@@ -480,15 +482,10 @@ export const Header: React.FC<HeaderProps> = ({
                   setShowDropdown(true);
                 }
               }}
-              placeholder={isOffline ? "Search offline books & authors..." : "Search book name, author, or edition..."}
-              className="w-full bg-transparent text-[13px] text-vibe-ink placeholder:text-vibe-ink-muted/80 pl-10 pr-24 py-2 focus:outline-none"
+              placeholder={isOffline ? "Search offline books..." : "Search anything..."}
+              className="w-full bg-transparent text-[13px] text-vibe-ink placeholder:text-vibe-ink-muted/80 pl-4 pr-16 py-2 focus:outline-none"
             />
-            <div className="absolute right-1.5 flex items-center gap-1.5">
-              {isSearching && (
-                <span title="Searching catalog...">
-                  <Loader2 className="w-4 h-4 text-vibe-accent animate-spin" />
-                </span>
-              )}
+            <div className="absolute right-2.5 flex items-center gap-1">
               {searchVal && (
                 <button
                   type="button"
@@ -499,37 +496,73 @@ export const Header: React.FC<HeaderProps> = ({
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-              {searchVal.trim().length >= 2 && (
-                <button
-                  type="button"
-                  onClick={handleSeeAll}
-                  className="px-3 py-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-[11px] font-medium transition-colors cursor-pointer"
-                  title="Search catalog (Enter)"
-                >
-                  Search
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => searchVal.trim().length >= 2 && handleSeeAll()}
+                aria-label="Search catalog"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink transition-colors cursor-pointer"
+              >
+                {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
+                  <WifiOff className="w-4 h-4 text-amber-500" strokeWidth={1.85} />
+                ) : isSearching ? (
+                  <Loader2 className="w-4 h-4 text-vibe-accent animate-spin" strokeWidth={1.85} />
+                ) : (
+                  <Search className="w-4 h-4" strokeWidth={1.85} />
+                )}
+              </button>
             </div>
           </div>
 
           {renderSuggestionsDropdown()}
         </div>
 
-        {/* Right Section */}
-        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0 ml-auto">
+        {/* Center Category Filter Pills (Desktop — Quest-style quick genre pills) */}
+        {onSelectCategory && (
+          <div className="hidden xl:flex items-center gap-2 flex-1 min-w-0">
+            {TOPBAR_CATEGORY_PILLS.map((pill) => {
+              const Icon = pill.icon;
+              const isSelected = selectedCategory === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => onSelectCategory(pill.id)}
+                  className={`h-10 px-4 rounded-full text-xs font-medium inline-flex items-center gap-2 transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                      : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
+                  }`}
+                >
+                  <Icon
+                    className={`w-3.5 h-3.5 ${
+                      isSelected ? 'text-amber-300 dark:text-[#064E3B]' : 'text-vibe-ink-muted'
+                    }`}
+                  />
+                  <span>{pill.label}</span>
+                </button>
+              );
+            })}
 
-          {/* Theme Toggle */}
-          <VibeTriggerButton variant="header" />
-
-          {!isAuthenticated && !isGuest && onGoToLogin && (
             <button
               type="button"
-              onClick={onGoToLogin}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all active:scale-95 cursor-pointer"
+              onClick={() => {
+                onSelectCategory('All');
+                if (typeof window !== 'undefined') {
+                  const el = document.getElementById('explore-categories-bar');
+                  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }}
+              title="Browse all 13 genres"
+              aria-label="Browse all genres"
+              className="w-10 h-10 rounded-full bento-pill-pod flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer flex-shrink-0"
             >
-              Sign In
+              <ChevronsRight className="w-4 h-4" />
             </button>
-          )}
+          </div>
+        )}
+
+        {/* Right Section: Segmented Theme Pill + Bell + Obsidian Streak / CTA Pill */}
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 ml-auto">
 
           {/* Mobile search toggle */}
           <button
@@ -541,7 +574,7 @@ export const Header: React.FC<HeaderProps> = ({
               }
             }}
             aria-label="Search"
-            className="md:hidden w-9 h-9 flex items-center justify-center rounded-full text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
           >
             {isMobileSearchOpen ? (
               <X className="w-[18px] h-[18px]" strokeWidth={2} />
@@ -550,56 +583,19 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
-          {/* Streak badge (mobile - unified pill) */}
-          <button
-            type="button"
-            onClick={
-              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                ? onViewSanctuary || onViewProfile
-                : onViewAnalytics || onViewProfile
-            }
-            aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
-            className="flex sm:hidden items-center gap-1 h-7 px-2 rounded-full bg-vibe-accent-subtle text-vibe-accent active:scale-95 transition-transform cursor-pointer"
-            title={
-              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                ? 'View reading streak in Community'
-                : 'View reading streak & analytics'
-            }
-          >
-            <Flame className="w-3.5 h-3.5 fill-current" />
-            <span className="font-sans text-xs font-semibold tabular-nums leading-none">{user?.currentStreak ?? 0}</span>
-          </button>
+          {/* Segmented Theme Toggle */}
+          <VibeTriggerButton variant="header" />
 
-          {/* Streak badge (desktop) */}
-          <button
-            type="button"
-            onClick={
-              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                ? onViewSanctuary || onViewProfile
-                : onViewAnalytics || onViewProfile
-            }
-            aria-label={`Current streak: ${user?.currentStreak ?? 0} days`}
-            className="hidden sm:flex items-center gap-1.5 h-9 px-3 rounded-full bg-vibe-accent-subtle border border-vibe-accent/20 text-vibe-accent hover:border-vibe-accent/40 active:scale-95 transition-all cursor-pointer"
-            title={
-              FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                ? 'View reading streak in Community'
-                : 'View reading streak & analytics'
-            }
-          >
-            <Flame className="w-3.5 h-3.5 fill-current" />
-            <span className="font-sans text-xs font-semibold tabular-nums">{user?.currentStreak ?? 0}d</span>
-          </button>
-
-          {/* Notifications */}
+          {/* Notifications Circle */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setNotificationsOpen(!isNotificationsOpen)}
               aria-label="Notifications"
-              className="relative w-9 h-9 flex items-center justify-center rounded-full text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-full bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
             >
               <Bell className="w-[18px] h-[18px]" strokeWidth={1.75} />
-              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-vibe-secondary ring-2 ring-vibe-bg" />
+              <span className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-vibe-secondary ring-2 ring-vibe-card" />
             </button>
 
             {isNotificationsOpen && (
@@ -608,13 +604,13 @@ export const Header: React.FC<HeaderProps> = ({
                   className="fixed inset-0 z-40"
                   onClick={() => setNotificationsOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-[20px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-vibe-border">
                     <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-vibe-ink">Notifications</span>
                     <span className="text-[10px] text-vibe-ink-muted">All caught up</span>
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border/60">
+                    <div className="p-3 rounded-[14px] bg-vibe-card-subtle border border-vibe-border/60">
                       <p className="font-medium text-vibe-ink">Welcome to Liread</p>
                       <p className="text-vibe-ink-muted text-[11px] mt-0.5 leading-relaxed">
                         {FEATURE_FLAGS.ENABLE_COMMUNITY_UI
@@ -628,21 +624,45 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Profile trigger with clean avatar + name */}
+          {/* Primary Right Pill (Streak on signed-in / Streak or Sign Up on guest — Quest dark pill style) */}
+          <button
+            type="button"
+            onClick={
+              isGuest && onGoToLogin
+                ? onGoToLogin
+                : FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                ? onViewSanctuary || onViewProfile
+                : onViewAnalytics || onViewProfile
+            }
+            aria-label={isGuest ? 'Sign in or create free account' : `Current streak: ${user?.currentStreak ?? 0} days`}
+            className="h-10 sm:h-11 px-3.5 sm:px-5 rounded-full bg-[#181A1C] hover:bg-[#2a2d30] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            title={isGuest ? 'Create free account to sync shelves' : 'View reading streak & analytics'}
+          >
+            <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
+            <span className="tabular-nums">
+              {isGuest ? (
+                <>
+                  <span className="sm:hidden">{user?.currentStreak ?? 0}</span>
+                  <span className="hidden sm:inline">Sign Up Free</span>
+                </>
+              ) : (
+                `${user?.currentStreak ?? 0}d Streak`
+              )}
+            </span>
+          </button>
+
+          {/* Mobile Profile Avatar (Sidebar handles desktop avatar cleanly in bottom pod) */}
           <button
             type="button"
             onClick={onViewProfile || onGoToLogin}
-            className="flex items-center gap-2 p-0.5 sm:pl-1 sm:pr-2 sm:py-1 rounded-full hover:bg-vibe-card-subtle transition-colors active:scale-95 flex-shrink-0 cursor-pointer"
+            className="md:hidden flex items-center p-0.5 rounded-full hover:bg-vibe-card-subtle transition-colors active:scale-95 flex-shrink-0 cursor-pointer"
             title={`${user?.fullName ?? 'Guest'} — View profile`}
           >
             <img
               src={getUserAvatar(user)}
               alt={user?.fullName ?? 'User avatar'}
-              className="w-8 h-8 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
+              className="w-9 h-9 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
             />
-            <span className="hidden lg:inline text-xs font-medium text-vibe-ink truncate max-w-[125px]">
-              {user?.fullName || 'Guest Reader'}
-            </span>
           </button>
 
         </div>

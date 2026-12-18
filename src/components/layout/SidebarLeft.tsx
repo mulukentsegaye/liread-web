@@ -8,21 +8,33 @@ import {
   Library,
   Bookmark,
   HelpCircle,
-  ChevronsUpDown,
-  Quote,
+  SlidersHorizontal,
+  Settings,
+  LogOut,
+  LogIn,
   LucideIcon,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useNoticeStore } from '../../stores/noticeStore';
 import { getUserAvatar } from '../../utils/avatar';
-import { VibeTriggerButton } from '../theme/VibeTriggerButton';
 import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
-export type NavigationTab = 'feed' | 'explore' | 'timer' | 'analytics' | 'sanctuary' | 'leaderboard' | 'bookshelf' | 'saved' | 'book_details' | 'profile';
+export type NavigationTab =
+  | 'feed'
+  | 'explore'
+  | 'timer'
+  | 'analytics'
+  | 'sanctuary'
+  | 'leaderboard'
+  | 'bookshelf'
+  | 'saved'
+  | 'book_details'
+  | 'profile';
 
 interface SidebarLeftProps {
   activeTab: NavigationTab;
   onTabChange: (tab: NavigationTab) => void;
+  onAdjustGoal?: () => void;
   onGoToLanding?: () => void;
   onGoToLogin?: () => void;
   collapsed?: boolean;
@@ -31,204 +43,206 @@ interface SidebarLeftProps {
 export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   activeTab,
   onTabChange,
-  collapsed = false,
+  onAdjustGoal,
+  onGoToLogin,
 }) => {
-  const { user, isGuest, isAuthenticated } = useAuthStore();
+  const { user, isGuest, isAuthenticated, signOut, openAuthModal } = useAuthStore();
   const { openInfoModal } = useNoticeStore();
 
-  const navSections: Array<{
-    title: string;
-    items: Array<{
-      id: NavigationTab;
-      label: string;
-      icon: LucideIcon;
-      badge?: number;
-    }>;
+  const primaryItems: Array<{
+    id: NavigationTab;
+    label: string;
+    icon: LucideIcon;
+    badge?: number;
   }> = [
+    ...(FEATURE_FLAGS.ENABLE_FEED_UI
+      ? [{ id: 'feed' as NavigationTab, label: 'Feed', icon: MessageSquare }]
+      : []),
+    { id: 'explore', label: 'Explore', icon: Compass },
     {
-      title: 'Discover',
-      items: [
-        ...(FEATURE_FLAGS.ENABLE_FEED_UI
-          ? [{ id: 'feed' as NavigationTab, label: 'Feed', icon: MessageSquare }]
-          : []),
-        { id: 'explore', label: 'Explore', icon: Compass },
-      ],
+      id: 'bookshelf',
+      label: 'Bookshelf',
+      icon: Library,
+      badge: user?.bookshelfCount ?? 0,
     },
-    {
-      title: 'Library',
-      items: [
-        { id: 'bookshelf', label: 'Bookshelf', icon: Library, badge: user?.bookshelfCount ?? 0 },
-        ...(FEATURE_FLAGS.ENABLE_FEED_UI
-          ? [{ id: 'saved' as NavigationTab, label: 'Saved', icon: Bookmark, badge: user?.savedPassagesCount ?? 0 }]
-          : []),
-      ],
-    },
-    {
-      title: 'Habits',
-      items: [
-        { id: 'timer', label: 'Timer', icon: Clock },
-        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-        ...(FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-          ? [{ id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users }]
-          : []),
-      ],
-    },
+    ...(FEATURE_FLAGS.ENABLE_FEED_UI
+      ? [
+          {
+            id: 'saved' as NavigationTab,
+            label: 'Saved',
+            icon: Bookmark,
+            badge: user?.savedPassagesCount ?? 0,
+          },
+        ]
+      : []),
+    { id: 'timer', label: 'Focus Timer', icon: Clock },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    ...(FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+      ? [{ id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users }]
+      : []),
   ];
+
+  const handleAuthAction = async () => {
+    if (isAuthenticated && !isGuest) {
+      await signOut();
+      return;
+    }
+    if (onGoToLogin) {
+      onGoToLogin();
+    } else {
+      openAuthModal('signin');
+    }
+  };
 
   return (
     <aside
-      className={`hidden md:flex flex-col justify-between h-full py-3.5 pb-4 flex-shrink-0 overflow-y-auto overflow-x-hidden overscroll-contain select-none border-r border-vibe-border/60 transition-all duration-300 ease-in-out ${
-        collapsed
-          ? 'w-16 px-1.5'
-          : 'w-52 lg:w-52 xl:w-56 pr-3 pl-1'
-      }`}
+      aria-label="Primary Workspace Navigation"
+      className="hidden md:flex relative z-30 flex-col items-center justify-between w-[72px] lg:w-[76px] flex-shrink-0 pt-1 pb-2 select-none overflow-visible"
     >
-      <div className="flex-shrink-0">
-        {navSections.map((section, idx) => (
-          <nav
-            key={section.title}
-            className={`${
-              idx > 0 ? (collapsed ? 'mt-2.5 pt-2.5 border-t border-vibe-border/50' : 'mt-4 pt-1') : ''
-            } space-y-0.5`}
-          >
-            {!collapsed && (
-              <p className="px-3 text-[10.5px] font-mono font-medium tracking-widest uppercase text-vibe-ink-muted/60 mb-2 truncate">
-                {section.title}
-              </p>
-            )}
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id || (item.id === 'sanctuary' && activeTab === 'leaderboard');
-              const hasBadge = item.badge !== undefined && item.badge > 0;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onTabChange(item.id)}
-                  title={collapsed && hasBadge ? `${item.label} (${item.badge})` : item.label}
-                  aria-label={item.label}
-                  className={`group relative flex items-center text-[13px] transition-all duration-150 cursor-pointer ${
-                    collapsed
-                      ? 'w-10 h-10 mx-auto justify-center px-0 rounded-full'
-                      : 'w-full h-9 justify-between px-2.5 rounded-full'
-                  } ${
-                    isActive
-                      ? collapsed
-                        ? 'bg-vibe-accent text-white shadow-[0_6px_16px_-6px_rgba(45,106,79,0.5)]'
-                        : 'text-vibe-ink font-semibold bg-vibe-card-subtle/80'
-                      : 'text-vibe-ink-secondary font-normal hover:text-vibe-ink hover:bg-vibe-card-subtle/60'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`relative w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isActive && !collapsed
-                          ? 'bg-vibe-accent text-white shadow-xs'
-                          : isActive && collapsed
-                          ? 'text-white'
-                          : 'text-current group-hover:text-vibe-ink'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" strokeWidth={isActive ? 2 : 1.75} />
-                      {collapsed && hasBadge && (
-                        <span
-                          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-vibe-bg"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </div>
-                  {!collapsed && hasBadge && (
-                    <span className={`inline-flex items-center justify-center min-w-[18px] h-4.5 px-1.5 rounded-full font-mono text-[10px] font-medium transition-colors ${
-                      isActive ? 'bg-vibe-accent-subtle text-vibe-accent' : 'bg-vibe-card-subtle text-vibe-ink-muted border border-vibe-border'
-                    }`}>
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        ))}
-
-        {/* Subtle Daily Thought (Integrated, minimal) */}
-        {!collapsed && (
-          <div className="mx-2 mt-4 pt-3 border-t border-vibe-border/50">
-            <div className="flex items-center gap-1.5 text-vibe-accent mb-1">
-              <Quote className="w-3.5 h-3.5 text-vibe-accent" strokeWidth={1.5} />
-              <span className="text-[10px] font-mono uppercase tracking-wider text-vibe-ink-muted/70">Daily Thought</span>
-            </div>
-            <p className="font-display italic text-xs text-vibe-ink/80 leading-relaxed font-normal">
-              "A few pages a day. A whole world within."
-            </p>
-          </div>
-        )}
-      </div>
-
-      {/* Sidebar Footer */}
-      <div className="space-y-1 flex-shrink-0 border-t border-vibe-border pt-3 mt-4">
-        {/* Help */}
-        <button
-          type="button"
-          onClick={() => openInfoModal('help')}
-          title={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
-          aria-label={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
-          className={`h-9 flex items-center text-[13px] font-normal text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle/70 rounded-[3px] transition-colors cursor-pointer ${
-            collapsed ? 'w-10 mx-auto justify-center px-0' : 'w-full justify-start gap-2.5 px-3'
-          }`}
+      {/* Top & Mid Pods */}
+      <div className="flex flex-col items-center gap-3.5">
+        {/* Pod 1: Core Workspace Navigation (No category headers, spacious 48px pill buttons) */}
+        <nav
+          aria-label="Main Tabs"
+          className="bento-pill-pod rounded-full p-2 flex flex-col items-center gap-2"
         >
-          <div className="w-5 h-5 flex items-center justify-center shrink-0">
-            <HelpCircle className="w-4 h-4" strokeWidth={1.6} />
-          </div>
-          {!collapsed && (
-            <span className="truncate">
+          {primaryItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              activeTab === item.id ||
+              (item.id === 'sanctuary' && activeTab === 'leaderboard');
+            const hasBadge = item.badge !== undefined && item.badge > 0;
+            const tooltipText = hasBadge ? `${item.label} (${item.badge})` : item.label;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onTabChange(item.id)}
+                title={tooltipText}
+                aria-label={tooltipText}
+                aria-current={isActive ? 'page' : undefined}
+                className={`group relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-[0_10px_22px_-8px_rgba(24,26,28,0.45)] scale-[1.02]'
+                    : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
+                }`}
+              >
+                <Icon
+                  className={`w-[19px] h-[19px] transition-transform duration-150 ${
+                    isActive ? 'text-amber-300 dark:text-[#064E3B]' : 'group-hover:scale-105'
+                  }`}
+                  strokeWidth={isActive ? 2.1 : 1.75}
+                />
+
+                {hasBadge && (
+                  <span
+                    className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono text-[10px] font-semibold flex items-center justify-center ring-2 ring-vibe-card ${
+                      isActive
+                        ? 'bg-vibe-accent text-white dark:bg-[#181A1C] dark:text-white'
+                        : 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+
+                <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                  {tooltipText}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Pod 2: Utility Controls (Goal, Help & Guide, Account Settings) */}
+        <div className="bento-pill-pod rounded-full p-2 flex flex-col items-center gap-2">
+          {onAdjustGoal && (
+            <button
+              type="button"
+              onClick={onAdjustGoal}
+              title="Daily reading goal"
+              aria-label="Adjust daily reading goal"
+              className="group relative w-11 h-11 rounded-full flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                Daily Goal
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => openInfoModal('help')}
+            title={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+            aria-label={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+            className="group relative w-11 h-11 rounded-full flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+          >
+            <HelpCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
               {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onTabChange('profile')}
+            title="Profile & Settings"
+            aria-label="Profile & Settings"
+            className={`group relative w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              activeTab === 'profile'
+                ? 'bg-vibe-accent-subtle text-vibe-accent'
+                : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
+            }`}
+          >
+            <Settings className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+              Profile & Settings
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Pod: Sign Out / Sign In + Reader Avatar */}
+      <div className="bento-pill-pod rounded-full p-2 flex flex-col items-center gap-2 mt-3">
+        <button
+          type="button"
+          onClick={handleAuthAction}
+          title={isAuthenticated && !isGuest ? 'Sign out' : 'Sign in or create account'}
+          aria-label={isAuthenticated && !isGuest ? 'Sign out' : 'Sign in or create account'}
+          className="group relative w-11 h-11 rounded-full flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+        >
+          {isAuthenticated && !isGuest ? (
+            <LogOut className="w-[18px] h-[18px]" strokeWidth={1.75} />
+          ) : (
+            <LogIn className="w-[18px] h-[18px]" strokeWidth={1.75} />
           )}
+          <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+            {isAuthenticated && !isGuest ? 'Sign Out' : 'Sign In'}
+          </span>
         </button>
 
-        {/* Theme Toggle */}
-        <VibeTriggerButton variant="sidebar" collapsed={collapsed} />
-
-        {/* Profile Card */}
-        <div
+        <button
+          type="button"
           onClick={() => onTabChange('profile')}
-          role="button"
-          tabIndex={0}
-          title={`${user?.fullName ?? 'Guest Explorer'} — Reader profile & settings`}
-          className={`flex items-center rounded-[3px] transition-colors cursor-pointer group select-none mt-1 ${
-            collapsed
-              ? 'w-10 h-10 mx-auto justify-center p-0'
-              : 'justify-between px-3 py-2'
-          } ${
+          title={`${user?.fullName ?? 'Guest Explorer'} — Profile`}
+          aria-label="Open Reader Profile"
+          className={`group relative w-11 h-11 rounded-full p-0.5 transition-all cursor-pointer ${
             activeTab === 'profile'
-              ? 'bg-vibe-card text-vibe-accent font-medium border border-vibe-border shadow-soft'
-              : 'hover:bg-vibe-card-subtle/70'
+              ? 'ring-2 ring-vibe-accent ring-offset-2 ring-offset-vibe-card'
+              : 'hover:ring-2 hover:ring-vibe-border'
           }`}
-          onKeyDown={(e) => e.key === 'Enter' && onTabChange('profile')}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src={getUserAvatar(user)}
-              alt={user?.fullName ?? 'Guest'}
-              className="w-7 h-7 rounded-[3px] object-cover flex-shrink-0 ring-1 ring-vibe-border"
-            />
-            {!collapsed && (
-              <div className="text-left min-w-0">
-                <p className="text-xs font-medium text-vibe-ink leading-tight truncate">
-                  {user?.fullName ?? 'Guest Explorer'}
-                </p>
-                <p className="text-[11px] text-vibe-ink-muted mt-0.5 truncate">
-                  {(isGuest || !isAuthenticated || !user || user.id === 'guest-user') ? 'Browsing as guest' : (user.subtitle || (user.username ? `@${user.username}` : user.rankTier || 'Reader'))}
-                </p>
-              </div>
-            )}
-          </div>
-          {!collapsed && (
-            <ChevronsUpDown className="w-3.5 h-3.5 text-vibe-ink-muted group-hover:text-vibe-ink transition-colors flex-shrink-0" strokeWidth={1.75} />
-          )}
-        </div>
+          <img
+            src={getUserAvatar(user)}
+            alt={user?.fullName ?? 'Guest'}
+            className="w-full h-full rounded-full object-cover"
+          />
+          <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full bottom-1 ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+            {user?.fullName ?? 'Guest Explorer'}
+          </span>
+        </button>
       </div>
     </aside>
   );

@@ -66,6 +66,10 @@ export const FloatingTimerBar: React.FC = () => {
   const bookInitial = bookTitle ? bookTitle.slice(0, 3).toUpperCase() : 'LIR';
   const isIdle = !isRunning && seconds === 0;
 
+  if (isIdle) {
+    return null;
+  }
+
   return (
     <div 
       onClick={() => setFullScreenOpen(true)}

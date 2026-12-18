@@ -797,7 +797,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
       {/* =========================================================================
           GALLERY MONOGRAPH SHEET (Hero Showcase + Right Vertical Bookshelf Rail)
           ========================================================================= */}
-      <section className="editorial-card rounded-[4px] overflow-hidden transition-colors duration-300">
+      <section className="editorial-card overflow-hidden transition-colors duration-300">
         {/* Top Editorial Sub-Header Bar */}
         <div className="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-vibe-border/80 bg-vibe-card text-xs">
           {/* Left: Back Navigation */}
@@ -1652,7 +1652,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="editorial-card rounded-[4px] p-10 text-center space-y-4">
+              <div className="editorial-card p-10 text-center space-y-4">
                 <BookOpen className="w-9 h-9 mx-auto text-vibe-accent opacity-60" strokeWidth={1.5} />
                 <div className="space-y-1">
                   <p className="font-display font-normal text-lg text-vibe-ink">

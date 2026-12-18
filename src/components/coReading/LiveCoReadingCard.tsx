@@ -70,38 +70,40 @@ export const LiveCoReadingCard: React.FC<LiveCoReadingCardProps> = ({
 
   return (
     <div className={wrapperClass}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2 flex-shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2 flex-shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            {variant === 'embedded' ? (
+              <h3 className="font-display text-lg sm:text-[20px] font-normal text-[#1E2022] dark:text-slate-100">
+                Live Co-Reading
+              </h3>
+            ) : (
+              <h2 className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink">
+                Live Co-Reading
+              </h2>
+            )}
+          </div>
+          <span className="font-mono text-[10px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2.5 py-0.5 rounded-full flex-shrink-0">
+            {effectiveCoReaders.length} active
           </span>
-          {variant === 'embedded' ? (
-            <h3 className="font-display text-lg sm:text-[20px] font-normal text-[#1E2022] dark:text-slate-100">
-              Live Co-Reading
-            </h3>
-          ) : (
-            <h2 className="font-sans text-[11px] font-medium uppercase tracking-wider text-vibe-ink">
-              Live Co-Reading
-            </h2>
-          )}
         </div>
-        <span className="font-mono text-[10px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px] flex-shrink-0">
-          {effectiveCoReaders.length} active
-        </span>
+
+        <p className="text-[11px] text-vibe-ink-muted">
+          Readers currently in quiet focus sessions
+        </p>
       </div>
 
-      <p className="text-[11px] text-vibe-ink-muted">
-        Readers currently in quiet focus sessions
-      </p>
-
-      <div className="relative pl-4 space-y-2.5 pt-1 before:content-[''] before:absolute before:left-[11px] before:top-2.5 before:bottom-2.5 before:border-l before:border-dashed before:border-vibe-border">
-        {effectiveCoReaders.length === 0 ? (
-          <p className="text-xs text-vibe-ink-muted py-1.5 italic">
-            No readers co-reading right now. Start your timer to appear here.
-          </p>
-        ) : (
-          effectiveCoReaders.slice(0, maxItems).map((reader) => (
+      {effectiveCoReaders.length === 0 ? (
+        <div className="rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 text-xs text-vibe-ink-muted leading-relaxed">
+          No readers co-reading right now. Start your focus timer to appear here live.
+        </div>
+      ) : (
+        <div className="relative pl-4 space-y-2.5 pt-1 before:content-[''] before:absolute before:left-[11px] before:top-2.5 before:bottom-2.5 before:border-l before:border-dashed before:border-vibe-border">
+          {effectiveCoReaders.slice(0, maxItems).map((reader) => (
             <div
               key={reader.userId}
               onClick={() => canOpenProfile && reader.userId && onViewUserProfile?.(reader.userId)}
@@ -134,9 +136,9 @@ export const LiveCoReadingCard: React.FC<LiveCoReadingCardProps> = ({
                 </p>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -9,16 +9,16 @@
 /* 1. LIGHT MODE (Default) */
 :root,
 [data-theme="light"] {
-  --vibe-bg: #FAF9F6;
+  --vibe-bg: #F4F1EA;
   --vibe-card: #FFFFFF;
-  --vibe-card-subtle: #F5F4EE;
-  --vibe-card-hover: #ECEAE3;
-  --vibe-border: #E6E4DD;
-  --vibe-border-subtle: #ECEAE4;
-  --vibe-ink: #1E2022;
+  --vibe-card-subtle: #F7F5EE;
+  --vibe-card-hover: #EFECE3;
+  --vibe-border: #E5E1D8;
+  --vibe-border-subtle: #EDEAE1;
+  --vibe-ink: #181A1C;
   --vibe-ink-secondary: #5A5E66;
   --vibe-ink-muted: #767980;
-  --studio-stage: #F2F2F2;
+  --studio-stage: #F2EFE7;
   --vibe-accent: #2D6A4F;
   --vibe-accent-hover: #22533D;
   --vibe-accent-text: #FFFFFF;
@@ -211,6 +211,15 @@
 /* Ambient Background Glow */
 .ambient-vibe-bg {
   background-image: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom Scrollbar */
@@ -682,14 +691,30 @@
    ============================================================================== */
 .editorial-card {
   background-color: var(--vibe-card);
-  border: 1px solid var(--vibe-border);
-  border-radius: 4px;
-  box-shadow: var(--vibe-shadow);
+  border: 1px solid rgba(24, 26, 28, 0.055);
+  border-radius: 22px;
+  box-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.06);
+}
+
+.dark .editorial-card,
+[data-theme="dark"] .editorial-card {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.bento-pill-pod {
+  background-color: var(--vibe-card);
+  border: 1px solid rgba(24, 26, 28, 0.05);
+  box-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.07);
+}
+
+.dark .bento-pill-pod,
+[data-theme="dark"] .bento-pill-pod {
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
 .editorial-studio-tile {
   background-color: var(--studio-stage);
-  border-radius: 2px;
+  border-radius: 16px;
 }
 
 .editorial-book-shadow {
