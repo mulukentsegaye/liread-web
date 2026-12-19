@@ -1611,12 +1611,55 @@ function trimTrailingIncompleteSentence(raw: string): string {
   return cleaned;
 }
 
+function stripEditorialNoiseAndBullets(raw: string): string {
+  const promotionalLinePattern =
+    /^(?:\s*(?:[*•▪‣◦●○■□▸►★☆\-–—]+|\d+\.)\s*)?(?:#?\d*\s*(?:major\s+|instant\s+|international\s+|national\s+|global\s+)?(?:new york times|ny times|wall street journal|usa today|sunday times|amazon|washington post|los angeles times)\s+bestseller|more than\s+[\d.,]+\s*(?:million|thousand)\s+copies|over\s+[\d.,]+\s*(?:million|thousand)\s+copies|one of\s+(?:the\s+)?(?:new york times|time|economist|wall street journal|financial times|npr|amazon|guardian|washington post).*best\s+books|named\s+one\s+of\s+the\s+best|selected\s+by\s+.*(?:best|top)\s+(?:nonfiction|fiction|books)|presidential medal|pulitzer prize|nobel prize\s+recipient|national book award|booker prize|praise\s+for\b|winner\s+of\s+the\s+|shortlisted\s+for\s+|finalist\s+for\s+|a\s+must[- ]read\b|instant\s+bestseller\b|bestseller\s*$|coming\s+soon\b|now\s+a\s+major\s+motion\s+picture\b|the\s+subject\s+of\s+.*best[- ]?selling)/i;
+
+  const normalizedLines = raw.replace(/\r\n/g, '\n').split('\n');
+  const keptLines: string[] = [];
+
+  for (const rawLine of normalizedLines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      if (keptLines.length > 0 && keptLines[keptLines.length - 1] !== '') {
+        keptLines.push('');
+      }
+      continue;
+    }
+
+    // Drop bulleted hype/accolade lines (e.g. "*Major New York Times Bestseller", "*More than 2.6 million copies sold")
+    const startsWithBullet = /^(?:[*•▪‣◦●○■□▸►★☆]+|[-–—]\s+)/.test(trimmed);
+    if (startsWithBullet || promotionalLinePattern.test(trimmed)) {
+      continue;
+    }
+
+    // Remove stray markdown asterisks and clean spacing left behind by HTML tag stripping
+    const cleanedLine = trimmed
+      .replace(/\*+/g, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\s+([,.;:!?])/g, '$1')
+      .replace(/([(\[])\s+/g, '$1')
+      .replace(/\s+([)\]])/g, '$1')
+      .trim();
+
+    if (cleanedLine) {
+      keptLines.push(cleanedLine);
+    }
+  }
+
+  return keptLines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/^\n+|\n+$/g, '')
+    .trim();
+}
+
 function cleanCatalogDescription(raw?: string): string | undefined {
   if (!raw) return undefined;
   const decoded = raw
     .replace(/<\s*br\s*\/?>/gi, '\n')
     .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, '\n\n')
-    .replace(/<\s*li\s*>/gi, '• ')
+    .replace(/<\s*li\s*>/gi, '\n* ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
@@ -1628,7 +1671,8 @@ function cleanCatalogDescription(raw?: string): string | undefined {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  const finalized = trimTrailingIncompleteSentence(decoded);
+  const stripped = stripEditorialNoiseAndBullets(decoded);
+  const finalized = trimTrailingIncompleteSentence(stripped);
   return finalized || undefined;
 }
 
@@ -2503,14 +2547,23 @@ async function autoFillBookDraft(baseDraft: BookDraft, captionHint?: string): Pr
     }
   }
 
-  // Step C: AI Synthesis (crafts formal editorial description, genres, rating, and canonical title/author)
+  // Step C: AI Synthesis (crafts clean two-paragraph editorial description, genres, rating, and canonical title/author)
   const synthResp = await callAiJson<SynthesizedMetaJson>(
-    `You are the senior literary editor for @LireadOfficial, a curated book channel. Given book details and catalog metadata, return ONLY valid JSON with keys:
+    `You are the literary editor for @LireadOfficial, a curated book channel. Given book details and catalog metadata, return ONLY valid JSON with keys:
 {"title": string, "author": string|null, "description": string, "genres": string[], "rating": string}.
 Rules:
 - "title": exact canonical title of the primary book itself (never switch to a companion guide, history, or analysis book).
 - "author": clean canonical author name(s) (never include companion book editors).
-- "description": Write 2 to 4 formal, well-structured sentences in polished third-person editorial prose summarizing the book's central premise, themes, and literary value. Do NOT sound casual or conversational (never write as if talking to a friend, no slang, no second-person "you", no hype slogans like "#1 Bestseller!", no spoilers, no URLs, no HTML tags, and NEVER end with "..." or "...."). Write fresh formal copy if catalogDescription contains informal/truncated blurbs.
+- "description": Write EXACTLY TWO concise, well-crafted paragraphs (separated by a single blank line "\\n\\n") that clearly explain what the book is about — its core premise, story or thesis, and what the reader discovers inside.
+  Follow the direct, vivid, no-hype style of these reference descriptions (expanding each idea naturally into two short paragraphs, ~2 sentences per paragraph, keeping BOTH paragraphs combined under 680 characters so they fit cleanly in a Telegram photo caption without truncation):
+  • Atomic Habits style: "True behavioral change is not the result of massive, once-in-a-lifetime transformations, but the compounding effect of hundreds of tiny, 1% daily decisions governed by identity and systems."
+  • Deep Work style: "Deep work is the ability to focus without distraction on a cognitively demanding task. It's a skill that allows you to quickly master complicated information and produce better results in less time."
+  • The Hobbit style: "The Hobbit is a tale of high adventure, undertaken by a company of dwarves in search of dragon-guarded gold. A reluctant partner in this perilous quest is Bilbo Baggins, a comfort-loving unambitious hobbit, who surprises even himself by his resourcefulness and skill as a burglar."
+  STRICTLY FORBIDDEN in "description":
+  - NO asterisks (*), bullet points (•, -), numbered lists, or markdown formatting.
+  - NO bestseller claims, sales figures, awards, medals, Nobel Prizes, reviews, or blurb accolades (e.g., never include "Major New York Times Bestseller", "More than X million copies sold", "Winner of...", "Selected by...", etc.).
+  - Do NOT copy promotional lines from catalogDescription; always write clean original prose describing what the book itself is about.
+  - NO spoilers, NO URLs, NO HTML tags, and NEVER end with "..." or "....".
 - "genres": 1 to 3 accurate genres, preferring exact items from: ${JSON.stringify(GENRE_PRESETS)}.
 - "rating": score out of 5 formatted like "4.5/5". Use catalogAverageRating when accurate for this exact primary book; otherwise provide a realistic reader rating between "3.8" and "4.9".`,
     JSON.stringify({
@@ -2525,7 +2578,7 @@ Rules:
       catalogAverageRating: matched?.averageRating ?? null,
       catalogDescription: matched?.description ? matched.description.slice(0, 1500) : null,
     }),
-    7000
+    9500
   );
 
   if (synthResp.provider) aiProvider = synthResp.provider;
@@ -2541,7 +2594,8 @@ Rules:
       nextDraft.author = undefined;
     }
     if (typeof aiData.description === 'string' && aiData.description.trim()) {
-      const cleanedAiDesc = trimTrailingIncompleteSentence(aiData.description);
+      const strippedAiDesc = stripEditorialNoiseAndBullets(aiData.description);
+      const cleanedAiDesc = trimTrailingIncompleteSentence(strippedAiDesc);
       if (cleanedAiDesc) {
         nextDraft.description = normalizeDescriptionInput(cleanedAiDesc);
       }
