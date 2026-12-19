@@ -453,6 +453,617 @@ async function lookupVaultBookByTitle(rawTitle: string): Promise<VaultBookRow | 
   return scored[0].row;
 }
 
+type StatsPeriod = 'day' | 'week' | 'month' | 'year' | 'all';
+
+interface StatsPeriodSummary {
+  requests: number;
+  delivered: number;
+  failed: number;
+  unique_users: number;
+}
+
+interface BotStatsSnapshot {
+  period: StatsPeriod;
+  generated_at: string;
+  eventsTableReady: boolean;
+  periods: Record<StatsPeriod, StatsPeriodSummary>;
+  selected: {
+    requests_total: number;
+    requests_website: number;
+    requests_chat: number;
+    requests_vault_matched: number;
+    requests_librarian: number;
+    delivered_total: number;
+    delivered_vault_request: number;
+    delivered_channel_cta: number;
+    delivered_admin_manual: number;
+    failed_total: number;
+    unique_users: number;
+    gate_shown: number;
+    gate_verified: number;
+  };
+  top_books: Array<{ title: string; count: number }>;
+  vault: {
+    total_books: number;
+    added_in_period: number;
+    added_day: number;
+    added_week: number;
+    added_month: number;
+    added_year: number;
+    channel_posts: number;
+    total_size_bytes: number;
+    formats: Array<{ format: string; count: number }>;
+  };
+}
+
+function normalizeStatsPeriod(raw?: string | null): StatsPeriod {
+  const val = (raw || '').toLowerCase().trim();
+  if (val === 'week' || val === '7d') return 'week';
+  if (val === 'month' || val === '30d') return 'month';
+  if (val === 'year' || val === '365d') return 'year';
+  if (val === 'all' || val === 'alltime' || val === 'lifetime') return 'all';
+  return 'day';
+}
+
+function getStatsSinceIso(period: StatsPeriod, nowMs = Date.now()): string {
+  switch (period) {
+    case 'day':
+      return new Date(nowMs - 24 * 60 * 60 * 1000).toISOString();
+    case 'week':
+      return new Date(nowMs - 7 * 24 * 60 * 60 * 1000).toISOString();
+    case 'month':
+      return new Date(nowMs - 30 * 24 * 60 * 60 * 1000).toISOString();
+    case 'year':
+      return new Date(nowMs - 365 * 24 * 60 * 60 * 1000).toISOString();
+    case 'all':
+      return '1970-01-01T00:00:00.000Z';
+  }
+}
+
+function formatBytesCompact(bytes?: number): string {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return '0 MB';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+function formatInt(n: number): string {
+  return Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '0';
+}
+
+async function supabaseRpc<T = any>(
+  fnName: string,
+  params: Record<string, any>
+): Promise<{ ok: boolean; data: T | null; status?: number; error?: string }> {
+  const { url, serviceKey } = getSupabaseConfig();
+  if (!url || !serviceKey) {
+    return { ok: false, data: null, error: 'Supabase service credentials not configured' };
+  }
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/${fnName}`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(serviceKey),
+      body: JSON.stringify(params),
+    });
+    const text = await res.text();
+    let parsed: any = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!res.ok) {
+      return {
+        ok: false,
+        data: null,
+        status: res.status,
+        error: parsed?.message || text || `HTTP ${res.status}`,
+      };
+    }
+    return { ok: true, data: parsed as T, status: res.status };
+  } catch (err) {
+    return { ok: false, data: null, error: String(err) };
+  }
+}
+
+async function supabaseCountExact(
+  path: string
+): Promise<{ ok: boolean; count: number; status?: number; missingTable?: boolean }> {
+  const { url, serviceKey } = getSupabaseConfig();
+  if (!url || !serviceKey) return { ok: false, count: 0 };
+  try {
+    const res = await fetch(`${url}/rest/v1/${path}`, {
+      method: 'HEAD',
+      headers: buildSupabaseHeaders(serviceKey, 'count=exact'),
+    });
+    if (!res.ok) {
+      const missingTable = res.status === 404;
+      return { ok: false, count: 0, status: res.status, missingTable };
+    }
+    const contentRange = res.headers.get('content-range') || '';
+    const slashIdx = contentRange.lastIndexOf('/');
+    if (slashIdx !== -1) {
+      const total = Number(contentRange.slice(slashIdx + 1));
+      if (Number.isFinite(total)) {
+        return { ok: true, count: total, status: res.status };
+      }
+    }
+    return { ok: true, count: 0, status: res.status };
+  } catch {
+    return { ok: false, count: 0 };
+  }
+}
+
+async function logBotEvent(params: {
+  botKind?: 'delivery' | 'assistant';
+  eventType:
+    | 'book_request'
+    | 'book_delivered'
+    | 'delivery_failed'
+    | 'channel_gate_shown'
+    | 'channel_verified'
+    | 'book_published';
+  source?: string;
+  telegramUserId: string | number;
+  telegramUsername?: string;
+  telegramFirstName?: string;
+  bookTitle?: string | null;
+  bookFormat?: string | null;
+  vaultMessageId?: number | null;
+  deliveryMode?: 'vault_auto' | 'admin_manual' | 'librarian_queue' | null;
+  metadata?: Record<string, any>;
+}): Promise<void> {
+  try {
+    const cleanUsername =
+      params.telegramUsername && params.telegramUsername !== 'no_username'
+        ? params.telegramUsername.replace(/^@/, '')
+        : null;
+    const cleanTitle = params.bookTitle ? stripFormatSuffix(params.bookTitle).trim() : null;
+    await supabaseRest('telegram_bot_events', {
+      method: 'POST',
+      prefer: 'return=minimal',
+      body: {
+        bot_kind: params.botKind || 'delivery',
+        event_type: params.eventType,
+        source: params.source || null,
+        telegram_user_id: String(params.telegramUserId),
+        telegram_username: cleanUsername,
+        telegram_first_name: params.telegramFirstName || null,
+        book_title: cleanTitle || null,
+        book_title_normalized: cleanTitle ? normalizeBookTitle(cleanTitle) : null,
+        book_format: params.bookFormat ? params.bookFormat.toUpperCase() : null,
+        vault_message_id: params.vaultMessageId ?? null,
+        delivery_mode: params.deliveryMode || null,
+        metadata: params.metadata || {},
+      },
+    });
+  } catch (err) {
+    console.warn('[telegram-webhook] Non-fatal logBotEvent failure:', err);
+  }
+}
+
+async function fetchAllVaultCatalogForStats(sinceIso: string, nowMs: number) {
+  const { url, serviceKey } = getSupabaseConfig();
+  const dayIso = getStatsSinceIso('day', nowMs);
+  const weekIso = getStatsSinceIso('week', nowMs);
+  const monthIso = getStatsSinceIso('month', nowMs);
+  const yearIso = getStatsSinceIso('year', nowMs);
+
+  const emptyVault = {
+    total_books: 0,
+    added_in_period: 0,
+    added_day: 0,
+    added_week: 0,
+    added_month: 0,
+    added_year: 0,
+    channel_posts: 0,
+    total_size_bytes: 0,
+    formats: [] as Array<{ format: string; count: number }>,
+  };
+
+  if (!url || !serviceKey) return emptyVault;
+
+  const rows: Array<{
+    format?: string | null;
+    file_size?: number | null;
+    channel_post_message_id?: number | null;
+    created_at?: string | null;
+  }> = [];
+
+  for (let offset = 0; offset < 5000; offset += 1000) {
+    const res = await fetch(
+      `${url}/rest/v1/telegram_vault_books?select=format,file_size,channel_post_message_id,created_at&order=created_at.desc&limit=1000&offset=${offset}`,
+      { headers: buildSupabaseHeaders(serviceKey) }
+    );
+    if (!res.ok) break;
+    const chunk = (await res.json().catch(() => null)) as typeof rows | null;
+    if (!Array.isArray(chunk) || chunk.length === 0) break;
+    rows.push(...chunk);
+    if (chunk.length < 1000) break;
+  }
+
+  const formatMap = new Map<string, number>();
+  let totalSize = 0;
+  let channelPosts = 0;
+  let addedInPeriod = 0;
+  let addedDay = 0;
+  let addedWeek = 0;
+  let addedMonth = 0;
+  let addedYear = 0;
+
+  for (const r of rows) {
+    const fmt = (r.format || 'FILE').toUpperCase().trim() || 'FILE';
+    formatMap.set(fmt, (formatMap.get(fmt) || 0) + 1);
+    if (typeof r.file_size === 'number' && Number.isFinite(r.file_size)) {
+      totalSize += r.file_size;
+    }
+    if (r.channel_post_message_id != null) channelPosts++;
+    const ts = r.created_at || '';
+    if (ts >= sinceIso) addedInPeriod++;
+    if (ts >= dayIso) addedDay++;
+    if (ts >= weekIso) addedWeek++;
+    if (ts >= monthIso) addedMonth++;
+    if (ts >= yearIso) addedYear++;
+  }
+
+  const formats = Array.from(formatMap.entries())
+    .map(([format, count]) => ({ format, count }))
+    .sort((a, b) => b.count - a.count || a.format.localeCompare(b.format))
+    .slice(0, 6);
+
+  return {
+    total_books: rows.length,
+    added_in_period: addedInPeriod,
+    added_day: addedDay,
+    added_week: addedWeek,
+    added_month: addedMonth,
+    added_year: addedYear,
+    channel_posts: channelPosts,
+    total_size_bytes: totalSize,
+    formats,
+  };
+}
+
+async function fetchBotStats(period: StatsPeriod): Promise<BotStatsSnapshot> {
+  const rpcRes = await supabaseRpc<any>('get_telegram_bot_stats', { p_period: period });
+  if (rpcRes.ok && rpcRes.data && rpcRes.data.periods && rpcRes.data.selected && rpcRes.data.vault) {
+    return {
+      period,
+      generated_at: rpcRes.data.generated_at || new Date().toISOString(),
+      eventsTableReady: true,
+      periods: rpcRes.data.periods,
+      selected: rpcRes.data.selected,
+      top_books: Array.isArray(rpcRes.data.top_books) ? rpcRes.data.top_books : [],
+      vault: rpcRes.data.vault,
+    };
+  }
+
+  // Fallback to direct REST queries (works even if RPC wasn't run yet, or if only vault table exists)
+  const nowMs = Date.now();
+  const sinceIso = getStatsSinceIso(period, nowMs);
+  const probe = await supabaseCountExact('telegram_bot_events?select=id');
+  const vault = await fetchAllVaultCatalogForStats(sinceIso, nowMs);
+
+  const emptyPeriodSummary = (): StatsPeriodSummary => ({
+    requests: 0,
+    delivered: 0,
+    failed: 0,
+    unique_users: 0,
+  });
+
+  if (!probe.ok) {
+    return {
+      period,
+      generated_at: new Date(nowMs).toISOString(),
+      eventsTableReady: false,
+      periods: {
+        day: emptyPeriodSummary(),
+        week: emptyPeriodSummary(),
+        month: emptyPeriodSummary(),
+        year: emptyPeriodSummary(),
+        all: emptyPeriodSummary(),
+      },
+      selected: {
+        requests_total: 0,
+        requests_website: 0,
+        requests_chat: 0,
+        requests_vault_matched: 0,
+        requests_librarian: 0,
+        delivered_total: 0,
+        delivered_vault_request: 0,
+        delivered_channel_cta: 0,
+        delivered_admin_manual: 0,
+        failed_total: 0,
+        unique_users: 0,
+        gate_shown: 0,
+        gate_verified: 0,
+      },
+      top_books: [],
+      vault,
+    };
+  }
+
+  const allPeriods: StatsPeriod[] = ['day', 'week', 'month', 'year', 'all'];
+  const periodsResult: Record<StatsPeriod, StatsPeriodSummary> = {
+    day: emptyPeriodSummary(),
+    week: emptyPeriodSummary(),
+    month: emptyPeriodSummary(),
+    year: emptyPeriodSummary(),
+    all: emptyPeriodSummary(),
+  };
+
+  await Promise.all(
+    allPeriods.map(async (p) => {
+      const pFilter = p === 'all' ? '' : `&created_at=gte.${encodeURIComponent(getStatsSinceIso(p, nowMs))}`;
+      const [reqC, delC, failC] = await Promise.all([
+        supabaseCountExact(`telegram_bot_events?select=id&event_type=eq.book_request${pFilter}`),
+        supabaseCountExact(`telegram_bot_events?select=id&event_type=eq.book_delivered${pFilter}`),
+        supabaseCountExact(`telegram_bot_events?select=id&event_type=eq.delivery_failed${pFilter}`),
+      ]);
+      periodsResult[p] = {
+        requests: reqC.count,
+        delivered: delC.count,
+        failed: failC.count,
+        unique_users: 0,
+      };
+    })
+  );
+
+  // Pull up to 3,000 events for selected window breakdown, unique readers & top books
+  const { url, serviceKey } = getSupabaseConfig();
+  const events: Array<{
+    event_type: string;
+    source?: string | null;
+    telegram_user_id: string;
+    book_title?: string | null;
+    book_title_normalized?: string | null;
+    delivery_mode?: string | null;
+  }> = [];
+
+  if (url && serviceKey) {
+    const pFilter = period === 'all' ? '' : `&created_at=gte.${encodeURIComponent(sinceIso)}`;
+    for (let offset = 0; offset < 3000; offset += 1000) {
+      const r = await fetch(
+        `${url}/rest/v1/telegram_bot_events?select=event_type,source,telegram_user_id,book_title,book_title_normalized,delivery_mode${pFilter}&order=created_at.desc&limit=1000&offset=${offset}`,
+        { headers: buildSupabaseHeaders(serviceKey) }
+      );
+      if (!r.ok) break;
+      const chunk = (await r.json().catch(() => null)) as typeof events | null;
+      if (!Array.isArray(chunk) || chunk.length === 0) break;
+      events.push(...chunk);
+      if (chunk.length < 1000) break;
+    }
+  }
+
+  let requestsWebsite = 0;
+  let requestsChat = 0;
+  let requestsVaultMatched = 0;
+  let requestsLibrarian = 0;
+  let deliveredVaultRequest = 0;
+  let deliveredChannelCta = 0;
+  let deliveredAdminManual = 0;
+  let gateShown = 0;
+  let gateVerified = 0;
+  const uniqueReaders = new Set<string>();
+  const bookCounts = new Map<string, { title: string; count: number }>();
+
+  for (const ev of events) {
+    if (
+      ev.event_type === 'book_request' ||
+      ev.event_type === 'book_delivered' ||
+      ev.event_type === 'channel_gate_shown' ||
+      ev.event_type === 'channel_verified'
+    ) {
+      uniqueReaders.add(ev.telegram_user_id);
+    }
+
+    if (ev.event_type === 'book_request') {
+      if (ev.source === 'website_deeplink') requestsWebsite++;
+      else requestsChat++;
+
+      if (ev.delivery_mode === 'vault_auto') requestsVaultMatched++;
+      else if (ev.delivery_mode === 'librarian_queue') requestsLibrarian++;
+    } else if (ev.event_type === 'book_delivered') {
+      if (ev.delivery_mode === 'admin_manual') {
+        deliveredAdminManual++;
+      } else if (ev.source === 'request_vault_match') {
+        deliveredVaultRequest++;
+      } else {
+        deliveredChannelCta++;
+      }
+    } else if (ev.event_type === 'channel_gate_shown') {
+      gateShown++;
+    } else if (ev.event_type === 'channel_verified') {
+      gateVerified++;
+    }
+
+    if (
+      ev.book_title &&
+      ev.book_title.trim() &&
+      (ev.event_type === 'book_request' ||
+        (ev.event_type === 'book_delivered' &&
+          (ev.source === 'channel_cta' || ev.source === 'verify_join_vault')))
+    ) {
+      const key = (ev.book_title_normalized || ev.book_title).toLowerCase().trim();
+      const prev = bookCounts.get(key);
+      bookCounts.set(key, {
+        title: prev?.title || ev.book_title.trim(),
+        count: (prev?.count || 0) + 1,
+      });
+    }
+  }
+
+  // Also get all-time unique reader estimate from recent sample if needed
+  const topBooks = Array.from(bookCounts.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  const selectedPeriodCounts = periodsResult[period];
+  selectedPeriodCounts.unique_users = uniqueReaders.size;
+
+  return {
+    period,
+    generated_at: new Date(nowMs).toISOString(),
+    eventsTableReady: true,
+    periods: periodsResult,
+    selected: {
+      requests_total: selectedPeriodCounts.requests,
+      requests_website: requestsWebsite,
+      requests_chat: requestsChat,
+      requests_vault_matched: requestsVaultMatched,
+      requests_librarian: requestsLibrarian,
+      delivered_total: selectedPeriodCounts.delivered,
+      delivered_vault_request: deliveredVaultRequest,
+      delivered_channel_cta: deliveredChannelCta,
+      delivered_admin_manual: deliveredAdminManual,
+      failed_total: selectedPeriodCounts.failed,
+      unique_users: uniqueReaders.size,
+      gate_shown: gateShown,
+      gate_verified: gateVerified,
+    },
+    top_books: topBooks,
+    vault,
+  };
+}
+
+function getStatsPeriodLabel(period: StatsPeriod): string {
+  switch (period) {
+    case 'day':
+      return 'Day (Last 24 Hours)';
+    case 'week':
+      return 'Week (Last 7 Days)';
+    case 'month':
+      return 'Month (Last 30 Days)';
+    case 'year':
+      return 'Year (Last 365 Days)';
+    case 'all':
+      return 'All Time';
+  }
+}
+
+function formatBotStatsHtml(stats: BotStatsSnapshot): string {
+  const { selected, periods, top_books, vault } = stats;
+  const periodShortMap: Record<StatsPeriod, string> = {
+    day: 'Day',
+    week: 'Week',
+    month: 'Month',
+    year: 'Year',
+    all: 'All Time',
+  };
+  const activeTag = periodShortMap[stats.period];
+
+  const requestFulfilled = selected.delivered_vault_request + selected.delivered_admin_manual;
+  const fulfillmentRate =
+    selected.requests_total > 0
+      ? `${Math.min(100, Math.round((requestFulfilled / selected.requests_total) * 100))}%`
+      : '—';
+
+  const gateRate =
+    selected.gate_shown > 0
+      ? `${Math.min(100, Math.round((selected.gate_verified / selected.gate_shown) * 100))}%`
+      : '—';
+
+  const topBooksSection =
+    top_books.length > 0
+      ? top_books
+          .map((b, i) => `  ${i + 1}. ${escapeHtml(b.title)} <i>(${formatInt(b.count)})</i>`)
+          .join('\n')
+      : `  <i>No book activity recorded in this window yet.</i>`;
+
+  const formatBreakdown =
+    vault.formats.length > 0
+      ? vault.formats.map((f) => `${escapeHtml(f.format)} <code>${formatInt(f.count)}</code>`).join(' · ')
+      : '<i>No files archived yet</i>';
+
+  const utcTime = stats.generated_at.slice(11, 19);
+
+  const showAllTimeReaders =
+    stats.period !== 'all' &&
+    periods.all.unique_users > 0 &&
+    periods.all.unique_users >= selected.unique_users;
+  const readersLine = showAllTimeReaders
+    ? `• <b>Unique Active Readers:</b> <code>${formatInt(selected.unique_users)}</code> (<code>${formatInt(periods.all.unique_users)}</code> all-time)`
+    : `• <b>Unique Active Readers:</b> <code>${formatInt(selected.unique_users)}</code>`;
+
+  const telemetryNotice = stats.eventsTableReady
+    ? ''
+    : `\n\n⚠️ <i>Run <code>supabase/add_telegram_bot_events_table.sql</code> in Supabase SQL Editor to enable live request &amp; delivery tracking.</i>`;
+
+  return (
+    `📊 <b>LiRead Bot Statistics</b>\n` +
+    `🗓️ Active Window: <b>${escapeHtml(getStatsPeriodLabel(stats.period))}</b>\n\n` +
+    `<b>━━━ 📩 Requests &amp; Deliveries (${escapeHtml(activeTag)}) ━━━</b>\n` +
+    `• <b>Requests Made:</b> <code>${formatInt(selected.requests_total)}</code>\n` +
+    `  ↳ Website links: <code>${formatInt(selected.requests_website)}</code> · Bot chat: <code>${formatInt(selected.requests_chat)}</code>\n` +
+    `  ↳ Vault instant hits: <code>${formatInt(selected.requests_vault_matched)}</code> · Sent to Librarian: <code>${formatInt(selected.requests_librarian)}</code>\n` +
+    `• <b>Books Delivered:</b> <code>${formatInt(selected.delivered_total)}</code>\n` +
+    `  ↳ ⚡ Vault Request Auto: <code>${formatInt(selected.delivered_vault_request)}</code>\n` +
+    `  ↳ 📢 Channel CTA Downloads: <code>${formatInt(selected.delivered_channel_cta)}</code>\n` +
+    `  ↳ 👩‍💼 Admin Manual Replies: <code>${formatInt(selected.delivered_admin_manual)}</code>\n` +
+    `• <b>Request Fulfillment Rate:</b> <code>${fulfillmentRate}</code> · <b>Failed:</b> <code>${formatInt(selected.failed_total)}</code>\n\n` +
+    `<blockquote><b>📅 Timeframe Comparison (Requests · Delivered)</b>\n` +
+    `• <b>Day (24h):</b> <code>${formatInt(periods.day.requests)}</code> reqs · <code>${formatInt(periods.day.delivered)}</code> delivered\n` +
+    `• <b>Week (7d):</b> <code>${formatInt(periods.week.requests)}</code> reqs · <code>${formatInt(periods.week.delivered)}</code> delivered\n` +
+    `• <b>Month (30d):</b> <code>${formatInt(periods.month.requests)}</code> reqs · <code>${formatInt(periods.month.delivered)}</code> delivered\n` +
+    `• <b>Year (365d):</b> <code>${formatInt(periods.year.requests)}</code> reqs · <code>${formatInt(periods.year.delivered)}</code> delivered</blockquote>\n\n` +
+    `<b>━━━ 👥 Readers &amp; Top Books (${escapeHtml(activeTag)}) ━━━</b>\n` +
+    `${readersLine}\n` +
+    `• <b>Channel Gate (${escapeHtml(REQUIRED_CHANNEL_HANDLE)}):</b> <code>${formatInt(selected.gate_shown)}</code> shown · <code>${formatInt(selected.gate_verified)}</code> verified (<code>${gateRate}</code>)\n` +
+    `• <b>Top Books (${escapeHtml(activeTag)}):</b>\n${topBooksSection}\n\n` +
+    `<b>━━━ 📦 Vault Library &amp; Channel ━━━</b>\n` +
+    `• <b>Archived Books:</b> <code>${formatInt(vault.total_books)}</code> total (<code>+${formatInt(vault.added_in_period)}</code> in ${escapeHtml(activeTag)})\n` +
+    `• <b>Channel Posts:</b> <code>${formatInt(vault.channel_posts)}</code> published to ${escapeHtml(REQUIRED_CHANNEL_HANDLE)}\n` +
+    `• <b>Formats:</b> ${formatBreakdown}\n` +
+    `• <b>Archive Storage:</b> <code>${escapeHtml(formatBytesCompact(vault.total_size_bytes))}</code>` +
+    telemetryNotice +
+    `\n\n🕒 <i>Updated ${utcTime} UTC</i>`
+  );
+}
+
+function buildDeliveryBotStatsKeyboard(activePeriod: StatsPeriod): Record<string, any> {
+  const btn = (p: StatsPeriod, label: string) => ({
+    text: activePeriod === p ? `• ${label} •` : label,
+    callback_data: `admin:stats:${p}`,
+  });
+  return {
+    inline_keyboard: [
+      [btn('day', 'Day'), btn('week', 'Week'), btn('month', 'Month'), btn('year', 'Year')],
+      [
+        btn('all', 'All Time'),
+        { text: '🔄 Refresh', callback_data: `admin:stats:${activePeriod}` },
+      ],
+      [{ text: '🏠 Bot Status', callback_data: 'admin:home' }],
+    ],
+  };
+}
+
+async function sendOrEditAdminStats(
+  botToken: string,
+  chatId: number | string,
+  period: StatsPeriod,
+  editMessageId?: number
+): Promise<'ok' | 'not_modified' | 'failed'> {
+  const stats = await fetchBotStats(period);
+  const text = formatBotStatsHtml(stats);
+  const keyboard = buildDeliveryBotStatsKeyboard(period);
+
+  if (editMessageId) {
+    const edited = await editTelegramMessageDetailed(
+      botToken,
+      chatId,
+      editMessageId,
+      text,
+      'HTML',
+      keyboard
+    );
+    if (edited.ok) return 'ok';
+    if (edited.notModified) return 'not_modified';
+  }
+
+  const sent = await sendTelegramMessage(botToken, chatId, text, 'HTML', keyboard);
+  return sent ? 'ok' : 'failed';
+}
+
 async function saveVaultBookFromBot(params: {
   title: string;
   format: string;
@@ -523,14 +1134,14 @@ async function sendTelegramMessage(
   }
 }
 
-async function editTelegramMessage(
+async function editTelegramMessageDetailed(
   token: string,
   chatId: number | string,
   messageId: number,
   text: string,
   parseMode?: string,
   replyMarkup?: Record<string, any>
-): Promise<boolean> {
+): Promise<{ ok: boolean; notModified?: boolean }> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
       method: 'POST',
@@ -544,7 +1155,10 @@ async function editTelegramMessage(
       }),
     });
     const data = await res.json().catch(() => null);
-    if (data && data.ok) return true;
+    if (data && data.ok) return { ok: true };
+    if (data && /message is not modified/i.test(String(data.description || ''))) {
+      return { ok: false, notModified: true };
+    }
 
     if (parseMode) {
       const retryRes = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
@@ -558,13 +1172,36 @@ async function editTelegramMessage(
         }),
       });
       const retryData = await retryRes.json().catch(() => null);
-      return Boolean(retryData && retryData.ok);
+      if (retryData && retryData.ok) return { ok: true };
+      if (retryData && /message is not modified/i.test(String(retryData.description || ''))) {
+        return { ok: false, notModified: true };
+      }
+      return { ok: false };
     }
-    return false;
+    return { ok: false };
   } catch (err) {
     console.error('[telegram-webhook] Error in editMessageText:', err);
-    return false;
+    return { ok: false };
   }
+}
+
+async function editTelegramMessage(
+  token: string,
+  chatId: number | string,
+  messageId: number,
+  text: string,
+  parseMode?: string,
+  replyMarkup?: Record<string, any>
+): Promise<boolean> {
+  const res = await editTelegramMessageDetailed(
+    token,
+    chatId,
+    messageId,
+    text,
+    parseMode,
+    replyMarkup
+  );
+  return res.ok;
 }
 
 async function answerCallbackQuery(
@@ -697,6 +1334,9 @@ async function submitBookRequestToLibrarian({
   editMessageId,
   channelCheckNote,
   vaultDiagnosticNote,
+  requestSource,
+  bookFormat,
+  skipEventLog,
 }: {
   botToken: string;
   adminIds: string[];
@@ -707,6 +1347,9 @@ async function submitBookRequestToLibrarian({
   editMessageId?: number;
   channelCheckNote?: string;
   vaultDiagnosticNote?: string;
+  requestSource?: string;
+  bookFormat?: string | null;
+  skipEventLog?: boolean;
 }): Promise<void> {
   const userReply = BOT_TEXTS.userRequestReceived(bookTitle);
   if (editMessageId) {
@@ -733,6 +1376,20 @@ async function submitBookRequestToLibrarian({
     adminNotice += `\n\n${vaultDiagnosticNote}`;
   }
   await notifyAdmins(botToken, adminIds, adminNotice);
+
+  if (!skipEventLog) {
+    await logBotEvent({
+      botKind: 'delivery',
+      eventType: 'book_request',
+      source: requestSource || 'direct_chat',
+      telegramUserId: String(chatId),
+      telegramUsername: username,
+      telegramFirstName: firstName,
+      bookTitle,
+      bookFormat: bookFormat ?? extractFormatPreference(bookTitle),
+      deliveryMode: 'librarian_queue',
+    });
+  }
 }
 
 async function deliverVaultMessageOrFallback({
@@ -746,6 +1403,9 @@ async function deliverVaultMessageOrFallback({
   firstName,
   username,
   editMessageId,
+  deliverySource,
+  bookFormat,
+  skipFallbackRequestLog,
 }: {
   botToken: string;
   vaultChannelId: string;
@@ -757,6 +1417,9 @@ async function deliverVaultMessageOrFallback({
   firstName: string;
   username: string;
   editMessageId?: number;
+  deliverySource?: 'channel_cta' | 'verify_join_vault' | 'request_vault_match';
+  bookFormat?: string | null;
+  skipFallbackRequestLog?: boolean;
 }): Promise<void> {
   let copiedOk = false;
   let lastCopyError = '';
@@ -793,6 +1456,10 @@ async function deliverVaultMessageOrFallback({
     }
   }
 
+  const resolvedTitle = bookTitle || `Catalog ID #${messageId}`;
+  const resolvedFormat = bookFormat ?? (bookTitle ? extractFormatPreference(bookTitle) : null);
+  const effectiveSource = deliverySource || 'channel_cta';
+
   if (copiedOk) {
     if (editMessageId) {
       await editTelegramMessage(
@@ -806,8 +1473,34 @@ async function deliverVaultMessageOrFallback({
         { inline_keyboard: [] }
       );
     }
+    await logBotEvent({
+      botKind: 'delivery',
+      eventType: 'book_delivered',
+      source: effectiveSource,
+      telegramUserId: String(chatId),
+      telegramUsername: username,
+      telegramFirstName: firstName,
+      bookTitle: resolvedTitle,
+      bookFormat: resolvedFormat,
+      vaultMessageId: messageId,
+      deliveryMode: 'vault_auto',
+    });
     return;
   }
+
+  await logBotEvent({
+    botKind: 'delivery',
+    eventType: 'delivery_failed',
+    source: effectiveSource,
+    telegramUserId: String(chatId),
+    telegramUsername: username,
+    telegramFirstName: firstName,
+    bookTitle: resolvedTitle,
+    bookFormat: resolvedFormat,
+    vaultMessageId: messageId,
+    deliveryMode: 'vault_auto',
+    metadata: { error: lastCopyError },
+  });
 
   const vaultDiagnosticNote = lastCopyError
     ? `⚠️ Vault Auto-Delivery Diagnostic:\nBook matched Vault #${messageId}, but Telegram copyMessage failed: "${lastCopyError}".\nCheck: 1) Disable "Restrict Saving Content" in your Vault channel if protected, 2) Ensure @lireadbooksbot is Admin in that channel.`
@@ -817,11 +1510,14 @@ async function deliverVaultMessageOrFallback({
     botToken,
     adminIds,
     chatId,
-    bookTitle: bookTitle || `Catalog ID #${messageId}`,
+    bookTitle: resolvedTitle,
     firstName,
     username,
     editMessageId,
     vaultDiagnosticNote,
+    requestSource: effectiveSource,
+    bookFormat: resolvedFormat,
+    skipEventLog: skipFallbackRequestLog,
   });
 }
 
@@ -1023,6 +1719,40 @@ export default async function handler(req: any, res?: any) {
       const vaultTableProbe = await supabaseRest<VaultBookRow[]>(
         'telegram_vault_books?select=id,title,format,vault_channel_id,vault_message_id&order=created_at.desc&limit=3'
       );
+      const eventsProbe = await supabaseCountExact('telegram_bot_events?select=id');
+      const statsRpcProbe = await supabaseRpc('get_telegram_bot_stats', { p_period: 'day' });
+
+      // Register scoped /stats command for admin chats and clean default commands for users
+      await fetch(`https://api.telegram.org/bot${botToken}/setMyCommands`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          commands: [
+            { command: 'start', description: 'Welcome & quick start guide' },
+            { command: 'request', description: 'Request any book by title' },
+            { command: 'help', description: 'How to request or download books' },
+          ],
+        }),
+      }).catch(() => {});
+
+      for (const adminId of adminIds) {
+        const numericId = Number(adminId);
+        if (!Number.isFinite(numericId)) continue;
+        await fetch(`https://api.telegram.org/bot${botToken}/setMyCommands`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scope: { type: 'chat', chat_id: numericId },
+            commands: [
+              { command: 'start', description: 'Open Admin Bot Status & Stats button' },
+              { command: 'stats', description: 'View Day/Week/Month/Year bot stats' },
+              { command: 'request', description: 'Test requesting a book' },
+              { command: 'help', description: 'Admin bot help & configuration' },
+            ],
+          }),
+        }).catch(() => {});
+      }
+
       const alreadyActive = currentInfo?.result?.url === webhookUrl;
 
       return respondJson(res, {
@@ -1035,6 +1765,12 @@ export default async function handler(req: any, res?: any) {
         vaultReady,
         vaultNote,
         supabaseCatalogReady: vaultTableProbe.ok,
+        eventsTrackingReady: eventsProbe.ok,
+        statsRpcReady: statsRpcProbe.ok,
+        statsNote:
+          eventsProbe.ok && statsRpcProbe.ok
+            ? 'Live request & delivery analytics enabled (telegram_bot_events + get_telegram_bot_stats).'
+            : 'Run supabase/add_telegram_bot_events_table.sql in Supabase SQL Editor to enable full request & delivery tracking.',
         latestVaultSamples: vaultTableProbe.ok && Array.isArray(vaultTableProbe.data)
           ? vaultTableProbe.data.map((b) => ({
               title: b.title,
@@ -1118,7 +1854,7 @@ export default async function handler(req: any, res?: any) {
     }
 
     // =========================================================================
-    // CALLBACK QUERY HANDLER: "Verify & Send Request / Download / Membership"
+    // CALLBACK QUERY HANDLER: Admin Stats + Channel Verification
     // =========================================================================
     if (update.callback_query) {
       const cb = update.callback_query;
@@ -1127,6 +1863,57 @@ export default async function handler(req: any, res?: any) {
       const cbChatId = cb.message?.chat?.id ?? userId;
       const cbMsgId = cb.message?.message_id;
       const cbMsgText = cb.message?.text || '';
+      const isAdminCb =
+        adminIds.includes(String(cbChatId)) || adminIds.includes(String(userId));
+
+      if (cbData.startsWith('admin:stats:')) {
+        if (!isAdminCb) {
+          await answerCallbackQuery(botToken, cb.id, '🔒 Admin only.', true);
+          return respondOk(res);
+        }
+        const period = normalizeStatsPeriod(cbData.slice('admin:stats:'.length));
+        const status = await sendOrEditAdminStats(botToken, cbChatId, period, cbMsgId);
+        await answerCallbackQuery(
+          botToken,
+          cb.id,
+          status === 'not_modified'
+            ? 'Already up to date ✓'
+            : `Showing ${getStatsPeriodLabel(period)}`
+        );
+        return respondOk(res);
+      }
+
+      if (cbData === 'admin:home') {
+        if (!isAdminCb) {
+          await answerCallbackQuery(botToken, cb.id, '🔒 Admin only.', true);
+          return respondOk(res);
+        }
+        await answerCallbackQuery(botToken, cb.id);
+        const adminGreeting = BOT_TEXTS.adminStatusGreeting({
+          username: cb.from.username || 'admin',
+          adminChatId: adminIds[0] || String(userId),
+          vaultChannelId,
+        });
+        const homeMarkup = {
+          inline_keyboard: [[{ text: '📊 Stats', callback_data: 'admin:stats:day' }]],
+        };
+        if (cbMsgId) {
+          const edited = await editTelegramMessage(
+            botToken,
+            cbChatId,
+            cbMsgId,
+            adminGreeting,
+            undefined,
+            homeMarkup
+          );
+          if (!edited) {
+            await sendTelegramMessage(botToken, cbChatId, adminGreeting, undefined, homeMarkup);
+          }
+        } else {
+          await sendTelegramMessage(botToken, cbChatId, adminGreeting, undefined, homeMarkup);
+        }
+        return respondOk(res);
+      }
 
       if (cbData.startsWith('verify_join')) {
         const membership = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, userId);
@@ -1150,6 +1937,15 @@ export default async function handler(req: any, res?: any) {
 
         await answerCallbackQuery(botToken, cb.id, 'Verified! Processing...');
 
+        await logBotEvent({
+          botKind: 'delivery',
+          eventType: 'channel_verified',
+          source: cbData,
+          telegramUserId: userId,
+          telegramUsername: username,
+          telegramFirstName: firstName,
+        });
+
         if (cbData.startsWith('verify_join:vault:')) {
           const vaultMsgId = Number(cbData.replace('verify_join:vault:', '').trim());
           if (vaultMsgId) {
@@ -1165,6 +1961,8 @@ export default async function handler(req: any, res?: any) {
               firstName,
               username,
               editMessageId: cbMsgId,
+              deliverySource: 'verify_join_vault',
+              bookFormat: vaultBook?.format,
             });
             return respondOk(res);
           }
@@ -1176,6 +1974,18 @@ export default async function handler(req: any, res?: any) {
           if (pendingTitle) {
             const vaultBook = await lookupVaultBookByTitle(pendingTitle);
             if (vaultBook) {
+              await logBotEvent({
+                botKind: 'delivery',
+                eventType: 'book_request',
+                source: 'verified_request',
+                telegramUserId: cbChatId,
+                telegramUsername: username,
+                telegramFirstName: firstName,
+                bookTitle: vaultBook.title,
+                bookFormat: vaultBook.format || extractFormatPreference(pendingTitle),
+                vaultMessageId: vaultBook.vault_message_id,
+                deliveryMode: 'vault_auto',
+              });
               await deliverVaultMessageOrFallback({
                 botToken,
                 vaultChannelId,
@@ -1187,6 +1997,9 @@ export default async function handler(req: any, res?: any) {
                 firstName,
                 username,
                 editMessageId: cbMsgId,
+                deliverySource: 'request_vault_match',
+                bookFormat: vaultBook.format,
+                skipFallbackRequestLog: true,
               });
               return respondOk(res);
             }
@@ -1200,6 +2013,8 @@ export default async function handler(req: any, res?: any) {
               username,
               editMessageId: cbMsgId,
               channelCheckNote,
+              requestSource: 'verified_request',
+              bookFormat: extractFormatPreference(pendingTitle),
             });
             return respondOk(res);
           }
@@ -1248,6 +2063,7 @@ export default async function handler(req: any, res?: any) {
 
         // 1. Send the file directly to the specific user who requested it
         const deliveryCaption = BOT_TEXTS.userDeliveryCaption(bookTitle);
+        const docFormat = inferBookFormat(message.document.file_name, message.document.mime_type);
 
         const delivered = await sendTelegramDocument(
           botToken,
@@ -1257,6 +2073,7 @@ export default async function handler(req: any, res?: any) {
         );
 
         // 2. Back up to Vault Channel and index in Supabase for automatic future delivery
+        let backupMessageId: number | null = null;
         if (vaultChannelId) {
           const backup = await backupToVault(
             botToken,
@@ -1267,17 +2084,42 @@ export default async function handler(req: any, res?: any) {
             message.message_id
           );
           if (backup.ok && backup.messageId && backup.usedChatId) {
+            backupMessageId = backup.messageId;
             await saveVaultBookFromBot({
               title: bookTitle,
-              format: inferBookFormat(message.document.file_name, message.document.mime_type),
+              format: docFormat,
               fileName: message.document.file_name,
               fileSize: message.document.file_size,
               vaultChannelId: backup.usedChatId,
               vaultMessageId: backup.messageId,
               adminId: message.from?.id || message.chat.id,
             });
+            await logBotEvent({
+              botKind: 'delivery',
+              eventType: 'book_published',
+              source: 'admin_reply_backup',
+              telegramUserId: senderUserId,
+              telegramUsername: message.from?.username,
+              telegramFirstName: message.from?.first_name,
+              bookTitle,
+              bookFormat: docFormat,
+              vaultMessageId: backup.messageId,
+              metadata: { file_size: message.document.file_size },
+            });
           }
         }
+
+        await logBotEvent({
+          botKind: 'delivery',
+          eventType: delivered.ok ? 'book_delivered' : 'delivery_failed',
+          source: 'admin_reply',
+          telegramUserId: targetUserId,
+          bookTitle,
+          bookFormat: docFormat,
+          vaultMessageId: backupMessageId,
+          deliveryMode: 'admin_manual',
+          metadata: { fulfilled_by_admin: String(senderUserId) },
+        });
 
         // 3. Reply directly to Admin confirming which user and book were fulfilled
         const confirmationMessage = delivered.ok
@@ -1316,14 +2158,27 @@ export default async function handler(req: any, res?: any) {
           message.message_id
         );
         if (backup.ok && backup.messageId && backup.usedChatId) {
+          const docFormat = inferBookFormat(message.document.file_name, message.document.mime_type);
           await saveVaultBookFromBot({
             title: derivedTitle,
-            format: inferBookFormat(message.document.file_name, message.document.mime_type),
+            format: docFormat,
             fileName: message.document.file_name,
             fileSize: message.document.file_size,
             vaultChannelId: backup.usedChatId,
             vaultMessageId: backup.messageId,
             adminId: message.from?.id || message.chat.id,
+          });
+          await logBotEvent({
+            botKind: 'delivery',
+            eventType: 'book_published',
+            source: 'admin_direct_upload',
+            telegramUserId: senderUserId,
+            telegramUsername: message.from?.username,
+            telegramFirstName: message.from?.first_name,
+            bookTitle: derivedTitle,
+            bookFormat: docFormat,
+            vaultMessageId: backup.messageId,
+            metadata: { file_size: message.document.file_size },
           });
           vaultNote = `\n\n✅ Indexed as "${derivedTitle}" (Vault #${backup.messageId}) for instant auto-delivery.`;
         }
@@ -1337,16 +2192,47 @@ export default async function handler(req: any, res?: any) {
     }
 
     // =========================================================================
+    // ADMIN COMMAND: /stats [day|week|month|year|all]
+    // =========================================================================
+    const statsCmdMatch = rawText.match(/^\/stats(?:@\w+)?(?:\s+(day|week|month|year|all|24h|7d|30d|365d|alltime|lifetime))?$/i);
+    if (statsCmdMatch) {
+      if (!isAdmin) {
+        await sendTelegramMessage(
+          botToken,
+          chatId,
+          '🔒 Statistics are only available to LiRead admins.'
+        );
+        return respondOk(res);
+      }
+      const period = normalizeStatsPeriod(statsCmdMatch[1]);
+      await sendOrEditAdminStats(botToken, chatId, period);
+      return respondOk(res);
+    }
+
+    // =========================================================================
     // CASE C: VAULT PAYLOAD (e.g., /start book_101 from @lireadofficial or /start 101)
     // =========================================================================
     const vaultMatch = rawText.match(/^\/start(?:@\w+)?\s+(?:book_|v_)?(\d+)$/i);
     if (vaultMatch) {
       const messageId = Number(vaultMatch[1]);
       const vaultBook = await lookupVaultBookByMessageId(messageId);
+      const firstName = message.from?.first_name || '';
+      const username = message.from?.username ? `@${message.from.username}` : 'no_username';
 
       if (!isAdmin) {
         const membership = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, senderUserId);
         if (membership.status === 'not_joined') {
+          await logBotEvent({
+            botKind: 'delivery',
+            eventType: 'channel_gate_shown',
+            source: 'channel_cta',
+            telegramUserId: senderUserId,
+            telegramUsername: username,
+            telegramFirstName: firstName,
+            bookTitle: vaultBook?.title || `Catalog ID #${messageId}`,
+            bookFormat: vaultBook?.format,
+            vaultMessageId: messageId,
+          });
           await sendChannelJoinPrompt(botToken, chatId, {
             kind: 'vault',
             messageId,
@@ -1356,8 +2242,6 @@ export default async function handler(req: any, res?: any) {
         }
       }
 
-      const firstName = message.from?.first_name || '';
-      const username = message.from?.username ? `@${message.from.username}` : 'no_username';
       await deliverVaultMessageOrFallback({
         botToken,
         vaultChannelId,
@@ -1368,6 +2252,8 @@ export default async function handler(req: any, res?: any) {
         bookTitle: vaultBook?.title,
         firstName,
         username,
+        deliverySource: 'channel_cta',
+        bookFormat: vaultBook?.format,
       });
 
       return respondOk(res);
@@ -1377,10 +2263,12 @@ export default async function handler(req: any, res?: any) {
     // CASE B: USER REQUESTS A BOOK (via website deep-link or by typing text)
     // =========================================================================
     let requestedBookTitle: string | null = null;
+    let requestSource: 'website_deeplink' | 'slash_command' | 'direct_chat' = 'direct_chat';
     let isStartWelcomeOnly = false;
 
     if (/^\/start(?:@\w+)?\s+req_/i.test(rawText)) {
       // 1. Deep link: /start req_Atomic_Habits or /start req_pdf_Meditations
+      requestSource = 'website_deeplink';
       let slug = rawText.replace(/^\/start(?:@\w+)?\s+req_/i, '').trim();
       let formatTag = '';
       if (/^pdf_/i.test(slug)) {
@@ -1391,8 +2279,8 @@ export default async function handler(req: any, res?: any) {
         slug = slug.replace(/^epub_/i, '');
       }
       requestedBookTitle = slug.replace(/_+/g, ' ').trim() + formatTag;
-    } else if (/^\/start(?:@\w+)?$/i.test(rawText) || (!isAdmin && /^\/help(?:@\w+)?$/i.test(rawText))) {
-      // 2. /start or /help with no book payload
+    } else if (/^\/(?:start|menu|help)(?:@\w+)?$/i.test(rawText)) {
+      // 2. /start, /menu, or /help with no payload
       if (!isAdmin) {
         isStartWelcomeOnly = true;
       } else {
@@ -1401,29 +2289,45 @@ export default async function handler(req: any, res?: any) {
           adminChatId,
           vaultChannelId,
         });
-        await sendTelegramMessage(botToken, message.chat.id, adminGreeting);
+        await sendTelegramMessage(botToken, message.chat.id, adminGreeting, undefined, {
+          inline_keyboard: [[{ text: '📊 Stats', callback_data: 'admin:stats:day' }]],
+        });
         return respondOk(res);
       }
     } else if (/^\/(?:request|book)(?:@\w+)?\s+(.+)/i.test(rawText)) {
       // 3. Explicit slash request command: /request Atomic Habits (works for readers & admins)
+      requestSource = 'slash_command';
       requestedBookTitle = rawText.replace(/^\/(?:request|book)(?:@\w+)?\s+/i, '').trim();
     } else if (!isAdmin && rawText && !rawText.startsWith('/')) {
       // 4. Normal text typed directly in chat from non-admin user
+      requestSource = 'direct_chat';
       requestedBookTitle = rawText.trim();
-    } else if (isAdmin && /^\/help|^\/start/i.test(rawText)) {
-      // Admin greeting / status
+    } else if (isAdmin && /^\/(?:help|start|menu)/i.test(rawText)) {
+      // Admin greeting / status fallback
       const adminGreeting = BOT_TEXTS.adminStatusGreeting({
         username: message.from?.username || 'admin',
         adminChatId,
         vaultChannelId,
       });
-      await sendTelegramMessage(botToken, message.chat.id, adminGreeting);
+      await sendTelegramMessage(botToken, message.chat.id, adminGreeting, undefined, {
+        inline_keyboard: [[{ text: '📊 Stats', callback_data: 'admin:stats:day' }]],
+      });
       return respondOk(res);
     }
 
     if (isStartWelcomeOnly) {
+      const firstName = message.from?.first_name || '';
+      const username = message.from?.username ? `@${message.from.username}` : 'no_username';
       const membership = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, senderUserId);
       if (membership.status === 'not_joined') {
+        await logBotEvent({
+          botKind: 'delivery',
+          eventType: 'channel_gate_shown',
+          source: 'welcome',
+          telegramUserId: senderUserId,
+          telegramUsername: username,
+          telegramFirstName: firstName,
+        });
         await sendChannelJoinPrompt(botToken, chatId, { kind: 'welcome' });
         return respondOk(res);
       }
@@ -1433,11 +2337,24 @@ export default async function handler(req: any, res?: any) {
 
     if (requestedBookTitle) {
       const vaultBook = await lookupVaultBookByTitle(requestedBookTitle);
+      const firstName = message.from?.first_name || '';
+      const username = message.from?.username ? `@${message.from.username}` : 'no_username';
       let channelCheckNote: string | undefined;
 
       if (!isAdmin) {
         const membership = await checkChannelMembership(botToken, REQUIRED_CHANNEL_HANDLE, senderUserId);
         if (membership.status === 'not_joined') {
+          await logBotEvent({
+            botKind: 'delivery',
+            eventType: 'channel_gate_shown',
+            source: vaultBook ? 'request_gate_vault' : requestSource,
+            telegramUserId: senderUserId,
+            telegramUsername: username,
+            telegramFirstName: firstName,
+            bookTitle: vaultBook?.title || requestedBookTitle,
+            bookFormat: vaultBook?.format || extractFormatPreference(requestedBookTitle),
+            vaultMessageId: vaultBook?.vault_message_id,
+          });
           if (vaultBook) {
             await sendChannelJoinPrompt(botToken, chatId, {
               kind: 'vault',
@@ -1457,10 +2374,19 @@ export default async function handler(req: any, res?: any) {
         }
       }
 
-      const firstName = message.from?.first_name || '';
-      const username = message.from?.username ? `@${message.from.username}` : 'no_username';
-
       if (vaultBook) {
+        await logBotEvent({
+          botKind: 'delivery',
+          eventType: 'book_request',
+          source: requestSource,
+          telegramUserId: chatId,
+          telegramUsername: username,
+          telegramFirstName: firstName,
+          bookTitle: vaultBook.title,
+          bookFormat: vaultBook.format || extractFormatPreference(requestedBookTitle),
+          vaultMessageId: vaultBook.vault_message_id,
+          deliveryMode: 'vault_auto',
+        });
         await deliverVaultMessageOrFallback({
           botToken,
           vaultChannelId,
@@ -1471,6 +2397,9 @@ export default async function handler(req: any, res?: any) {
           bookTitle: vaultBook.title,
           firstName,
           username,
+          deliverySource: 'request_vault_match',
+          bookFormat: vaultBook.format,
+          skipFallbackRequestLog: true,
         });
         return respondOk(res);
       }
@@ -1483,6 +2412,8 @@ export default async function handler(req: any, res?: any) {
         firstName,
         username,
         channelCheckNote,
+        requestSource,
+        bookFormat: extractFormatPreference(requestedBookTitle),
       });
       return respondOk(res);
     }

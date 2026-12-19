@@ -762,6 +762,596 @@ async function listRecentVaultBooks(limit = 10): Promise<{
   return { ok: true, books: res.data };
 }
 
+type StatsPeriod = 'day' | 'week' | 'month' | 'year' | 'all';
+
+interface StatsPeriodSummary {
+  requests: number;
+  delivered: number;
+  failed: number;
+  unique_users: number;
+}
+
+interface BotStatsSnapshot {
+  period: StatsPeriod;
+  generated_at: string;
+  eventsTableReady: boolean;
+  periods: Record<StatsPeriod, StatsPeriodSummary>;
+  selected: {
+    requests_total: number;
+    requests_website: number;
+    requests_chat: number;
+    requests_vault_matched: number;
+    requests_librarian: number;
+    delivered_total: number;
+    delivered_vault_request: number;
+    delivered_channel_cta: number;
+    delivered_admin_manual: number;
+    failed_total: number;
+    unique_users: number;
+    gate_shown: number;
+    gate_verified: number;
+  };
+  top_books: Array<{ title: string; count: number }>;
+  vault: {
+    total_books: number;
+    added_in_period: number;
+    added_day: number;
+    added_week: number;
+    added_month: number;
+    added_year: number;
+    channel_posts: number;
+    total_size_bytes: number;
+    formats: Array<{ format: string; count: number }>;
+  };
+}
+
+function normalizeStatsPeriod(raw?: string | null): StatsPeriod {
+  const val = (raw || '').toLowerCase().trim();
+  if (val === 'week' || val === '7d') return 'week';
+  if (val === 'month' || val === '30d') return 'month';
+  if (val === 'year' || val === '365d') return 'year';
+  if (val === 'all' || val === 'alltime' || val === 'lifetime') return 'all';
+  return 'day';
+}
+
+function getStatsSinceIso(period: StatsPeriod, nowMs = Date.now()): string {
+  switch (period) {
+    case 'day':
+      return new Date(nowMs - 24 * 60 * 60 * 1000).toISOString();
+    case 'week':
+      return new Date(nowMs - 7 * 24 * 60 * 60 * 1000).toISOString();
+    case 'month':
+      return new Date(nowMs - 30 * 24 * 60 * 60 * 1000).toISOString();
+    case 'year':
+      return new Date(nowMs - 365 * 24 * 60 * 60 * 1000).toISOString();
+    case 'all':
+      return '1970-01-01T00:00:00.000Z';
+  }
+}
+
+function formatBytesCompact(bytes?: number): string {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return '0 MB';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+function formatInt(n: number): string {
+  return Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '0';
+}
+
+async function supabaseRpc<T = any>(
+  fnName: string,
+  params: Record<string, any>
+): Promise<{ ok: boolean; data: T | null; status?: number; error?: string }> {
+  const { url, serviceKey } = getSupabaseConfig();
+  if (!url || !serviceKey) {
+    return { ok: false, data: null, error: 'Missing Supabase service credentials' };
+  }
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/${fnName}`, {
+      method: 'POST',
+      headers: buildSupabaseHeaders(serviceKey),
+      body: JSON.stringify(params),
+    });
+    const text = await res.text();
+    let parsed: any = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!res.ok) {
+      return {
+        ok: false,
+        data: null,
+        status: res.status,
+        error: parsed?.message || text || `HTTP ${res.status}`,
+      };
+    }
+    return { ok: true, data: parsed as T, status: res.status };
+  } catch (err) {
+    return { ok: false, data: null, error: String(err) };
+  }
+}
+
+async function supabaseCountExact(
+  path: string
+): Promise<{ ok: boolean; count: number; status?: number }> {
+  const { url, serviceKey } = getSupabaseConfig();
+  if (!url || !serviceKey) return { ok: false, count: 0 };
+  try {
+    const res = await fetch(`${url}/rest/v1/${path}`, {
+      method: 'HEAD',
+      headers: buildSupabaseHeaders(serviceKey, 'count=exact'),
+    });
+    if (!res.ok) {
+      return { ok: false, count: 0, status: res.status };
+    }
+    const contentRange = res.headers.get('content-range') || '';
+    const slashIdx = contentRange.lastIndexOf('/');
+    if (slashIdx !== -1) {
+      const total = Number(contentRange.slice(slashIdx + 1));
+      if (Number.isFinite(total)) {
+        return { ok: true, count: total, status: res.status };
+      }
+    }
+    return { ok: true, count: 0, status: res.status };
+  } catch {
+    return { ok: false, count: 0 };
+  }
+}
+
+async function logAssistantBookPublished(params: {
+  userId: string;
+  title: string;
+  format: string;
+  vaultMessageId: number;
+  channelPostMessageId?: number;
+  fileSize?: number;
+}): Promise<void> {
+  try {
+    await supabaseRequest('telegram_bot_events', {
+      method: 'POST',
+      prefer: 'return=minimal',
+      body: {
+        bot_kind: 'assistant',
+        event_type: 'book_published',
+        source: 'assistant_publish',
+        telegram_user_id: String(params.userId),
+        book_title: params.title,
+        book_title_normalized: normalizeTitle(params.title),
+        book_format: params.format.toUpperCase(),
+        vault_message_id: params.vaultMessageId,
+        metadata: {
+          channel_post_message_id: params.channelPostMessageId ?? null,
+          file_size: params.fileSize ?? null,
+        },
+      },
+    });
+  } catch (err) {
+    console.warn('[telegram-assistant] Non-fatal logAssistantBookPublished error:', err);
+  }
+}
+
+async function fetchAllVaultCatalogForStats(sinceIso: string, nowMs: number) {
+  const { url, serviceKey } = getSupabaseConfig();
+  const dayIso = getStatsSinceIso('day', nowMs);
+  const weekIso = getStatsSinceIso('week', nowMs);
+  const monthIso = getStatsSinceIso('month', nowMs);
+  const yearIso = getStatsSinceIso('year', nowMs);
+
+  const emptyVault = {
+    total_books: 0,
+    added_in_period: 0,
+    added_day: 0,
+    added_week: 0,
+    added_month: 0,
+    added_year: 0,
+    channel_posts: 0,
+    total_size_bytes: 0,
+    formats: [] as Array<{ format: string; count: number }>,
+  };
+
+  if (!url || !serviceKey) return emptyVault;
+
+  const rows: Array<{
+    format?: string | null;
+    file_size?: number | null;
+    channel_post_message_id?: number | null;
+    created_at?: string | null;
+  }> = [];
+
+  for (let offset = 0; offset < 5000; offset += 1000) {
+    const res = await fetch(
+      `${url}/rest/v1/telegram_vault_books?select=format,file_size,channel_post_message_id,created_at&order=created_at.desc&limit=1000&offset=${offset}`,
+      { headers: buildSupabaseHeaders(serviceKey) }
+    );
+    if (!res.ok) break;
+    const chunk = (await res.json().catch(() => null)) as typeof rows | null;
+    if (!Array.isArray(chunk) || chunk.length === 0) break;
+    rows.push(...chunk);
+    if (chunk.length < 1000) break;
+  }
+
+  const formatMap = new Map<string, number>();
+  let totalSize = 0;
+  let channelPosts = 0;
+  let addedInPeriod = 0;
+  let addedDay = 0;
+  let addedWeek = 0;
+  let addedMonth = 0;
+  let addedYear = 0;
+
+  for (const r of rows) {
+    const fmt = (r.format || 'FILE').toUpperCase().trim() || 'FILE';
+    formatMap.set(fmt, (formatMap.get(fmt) || 0) + 1);
+    if (typeof r.file_size === 'number' && Number.isFinite(r.file_size)) {
+      totalSize += r.file_size;
+    }
+    if (r.channel_post_message_id != null) channelPosts++;
+    const ts = r.created_at || '';
+    if (ts >= sinceIso) addedInPeriod++;
+    if (ts >= dayIso) addedDay++;
+    if (ts >= weekIso) addedWeek++;
+    if (ts >= monthIso) addedMonth++;
+    if (ts >= yearIso) addedYear++;
+  }
+
+  const formats = Array.from(formatMap.entries())
+    .map(([format, count]) => ({ format, count }))
+    .sort((a, b) => b.count - a.count || a.format.localeCompare(b.format))
+    .slice(0, 6);
+
+  return {
+    total_books: rows.length,
+    added_in_period: addedInPeriod,
+    added_day: addedDay,
+    added_week: addedWeek,
+    added_month: addedMonth,
+    added_year: addedYear,
+    channel_posts: channelPosts,
+    total_size_bytes: totalSize,
+    formats,
+  };
+}
+
+async function fetchBotStats(period: StatsPeriod): Promise<BotStatsSnapshot> {
+  const rpcRes = await supabaseRpc<any>('get_telegram_bot_stats', { p_period: period });
+  if (rpcRes.ok && rpcRes.data && rpcRes.data.periods && rpcRes.data.selected && rpcRes.data.vault) {
+    return {
+      period,
+      generated_at: rpcRes.data.generated_at || new Date().toISOString(),
+      eventsTableReady: true,
+      periods: rpcRes.data.periods,
+      selected: rpcRes.data.selected,
+      top_books: Array.isArray(rpcRes.data.top_books) ? rpcRes.data.top_books : [],
+      vault: rpcRes.data.vault,
+    };
+  }
+
+  const nowMs = Date.now();
+  const sinceIso = getStatsSinceIso(period, nowMs);
+  const probe = await supabaseCountExact('telegram_bot_events?select=id');
+  const vault = await fetchAllVaultCatalogForStats(sinceIso, nowMs);
+
+  const emptyPeriodSummary = (): StatsPeriodSummary => ({
+    requests: 0,
+    delivered: 0,
+    failed: 0,
+    unique_users: 0,
+  });
+
+  if (!probe.ok) {
+    return {
+      period,
+      generated_at: new Date(nowMs).toISOString(),
+      eventsTableReady: false,
+      periods: {
+        day: emptyPeriodSummary(),
+        week: emptyPeriodSummary(),
+        month: emptyPeriodSummary(),
+        year: emptyPeriodSummary(),
+        all: emptyPeriodSummary(),
+      },
+      selected: {
+        requests_total: 0,
+        requests_website: 0,
+        requests_chat: 0,
+        requests_vault_matched: 0,
+        requests_librarian: 0,
+        delivered_total: 0,
+        delivered_vault_request: 0,
+        delivered_channel_cta: 0,
+        delivered_admin_manual: 0,
+        failed_total: 0,
+        unique_users: 0,
+        gate_shown: 0,
+        gate_verified: 0,
+      },
+      top_books: [],
+      vault,
+    };
+  }
+
+  const allPeriods: StatsPeriod[] = ['day', 'week', 'month', 'year', 'all'];
+  const periodsResult: Record<StatsPeriod, StatsPeriodSummary> = {
+    day: emptyPeriodSummary(),
+    week: emptyPeriodSummary(),
+    month: emptyPeriodSummary(),
+    year: emptyPeriodSummary(),
+    all: emptyPeriodSummary(),
+  };
+
+  await Promise.all(
+    allPeriods.map(async (p) => {
+      const pFilter = p === 'all' ? '' : `&created_at=gte.${encodeURIComponent(getStatsSinceIso(p, nowMs))}`;
+      const [reqC, delC, failC] = await Promise.all([
+        supabaseCountExact(`telegram_bot_events?select=id&event_type=eq.book_request${pFilter}`),
+        supabaseCountExact(`telegram_bot_events?select=id&event_type=eq.book_delivered${pFilter}`),
+        supabaseCountExact(`telegram_bot_events?select=id&event_type=eq.delivery_failed${pFilter}`),
+      ]);
+      periodsResult[p] = {
+        requests: reqC.count,
+        delivered: delC.count,
+        failed: failC.count,
+        unique_users: 0,
+      };
+    })
+  );
+
+  const { url, serviceKey } = getSupabaseConfig();
+  const events: Array<{
+    event_type: string;
+    source?: string | null;
+    telegram_user_id: string;
+    book_title?: string | null;
+    book_title_normalized?: string | null;
+    delivery_mode?: string | null;
+  }> = [];
+
+  if (url && serviceKey) {
+    const pFilter = period === 'all' ? '' : `&created_at=gte.${encodeURIComponent(sinceIso)}`;
+    for (let offset = 0; offset < 3000; offset += 1000) {
+      const r = await fetch(
+        `${url}/rest/v1/telegram_bot_events?select=event_type,source,telegram_user_id,book_title,book_title_normalized,delivery_mode${pFilter}&order=created_at.desc&limit=1000&offset=${offset}`,
+        { headers: buildSupabaseHeaders(serviceKey) }
+      );
+      if (!r.ok) break;
+      const chunk = (await r.json().catch(() => null)) as typeof events | null;
+      if (!Array.isArray(chunk) || chunk.length === 0) break;
+      events.push(...chunk);
+      if (chunk.length < 1000) break;
+    }
+  }
+
+  let requestsWebsite = 0;
+  let requestsChat = 0;
+  let requestsVaultMatched = 0;
+  let requestsLibrarian = 0;
+  let deliveredVaultRequest = 0;
+  let deliveredChannelCta = 0;
+  let deliveredAdminManual = 0;
+  let gateShown = 0;
+  let gateVerified = 0;
+  const uniqueReaders = new Set<string>();
+  const bookCounts = new Map<string, { title: string; count: number }>();
+
+  for (const ev of events) {
+    if (
+      ev.event_type === 'book_request' ||
+      ev.event_type === 'book_delivered' ||
+      ev.event_type === 'channel_gate_shown' ||
+      ev.event_type === 'channel_verified'
+    ) {
+      uniqueReaders.add(ev.telegram_user_id);
+    }
+
+    if (ev.event_type === 'book_request') {
+      if (ev.source === 'website_deeplink') requestsWebsite++;
+      else requestsChat++;
+
+      if (ev.delivery_mode === 'vault_auto') requestsVaultMatched++;
+      else if (ev.delivery_mode === 'librarian_queue') requestsLibrarian++;
+    } else if (ev.event_type === 'book_delivered') {
+      if (ev.delivery_mode === 'admin_manual') {
+        deliveredAdminManual++;
+      } else if (ev.source === 'request_vault_match') {
+        deliveredVaultRequest++;
+      } else {
+        deliveredChannelCta++;
+      }
+    } else if (ev.event_type === 'channel_gate_shown') {
+      gateShown++;
+    } else if (ev.event_type === 'channel_verified') {
+      gateVerified++;
+    }
+
+    if (
+      ev.book_title &&
+      ev.book_title.trim() &&
+      (ev.event_type === 'book_request' ||
+        (ev.event_type === 'book_delivered' &&
+          (ev.source === 'channel_cta' || ev.source === 'verify_join_vault')))
+    ) {
+      const key = (ev.book_title_normalized || ev.book_title).toLowerCase().trim();
+      const prev = bookCounts.get(key);
+      bookCounts.set(key, {
+        title: prev?.title || ev.book_title.trim(),
+        count: (prev?.count || 0) + 1,
+      });
+    }
+  }
+
+  const topBooks = Array.from(bookCounts.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  const selectedPeriodCounts = periodsResult[period];
+  selectedPeriodCounts.unique_users = uniqueReaders.size;
+
+  return {
+    period,
+    generated_at: new Date(nowMs).toISOString(),
+    eventsTableReady: true,
+    periods: periodsResult,
+    selected: {
+      requests_total: selectedPeriodCounts.requests,
+      requests_website: requestsWebsite,
+      requests_chat: requestsChat,
+      requests_vault_matched: requestsVaultMatched,
+      requests_librarian: requestsLibrarian,
+      delivered_total: selectedPeriodCounts.delivered,
+      delivered_vault_request: deliveredVaultRequest,
+      delivered_channel_cta: deliveredChannelCta,
+      delivered_admin_manual: deliveredAdminManual,
+      failed_total: selectedPeriodCounts.failed,
+      unique_users: uniqueReaders.size,
+      gate_shown: gateShown,
+      gate_verified: gateVerified,
+    },
+    top_books: topBooks,
+    vault,
+  };
+}
+
+function getStatsPeriodLabel(period: StatsPeriod): string {
+  switch (period) {
+    case 'day':
+      return 'Day (Last 24 Hours)';
+    case 'week':
+      return 'Week (Last 7 Days)';
+    case 'month':
+      return 'Month (Last 30 Days)';
+    case 'year':
+      return 'Year (Last 365 Days)';
+    case 'all':
+      return 'All Time';
+  }
+}
+
+function formatBotStatsHtml(stats: BotStatsSnapshot): string {
+  const { selected, periods, top_books, vault } = stats;
+  const periodShortMap: Record<StatsPeriod, string> = {
+    day: 'Day',
+    week: 'Week',
+    month: 'Month',
+    year: 'Year',
+    all: 'All Time',
+  };
+  const activeTag = periodShortMap[stats.period];
+  const publishChannel = getPublishChannel();
+  const deliveryBot = getDeliveryBotUsername();
+
+  const requestFulfilled = selected.delivered_vault_request + selected.delivered_admin_manual;
+  const fulfillmentRate =
+    selected.requests_total > 0
+      ? `${Math.min(100, Math.round((requestFulfilled / selected.requests_total) * 100))}%`
+      : '—';
+
+  const gateRate =
+    selected.gate_shown > 0
+      ? `${Math.min(100, Math.round((selected.gate_verified / selected.gate_shown) * 100))}%`
+      : '—';
+
+  const topBooksSection =
+    top_books.length > 0
+      ? top_books
+          .map((b, i) => `  ${i + 1}. ${escapeHtml(b.title)} <i>(${formatInt(b.count)})</i>`)
+          .join('\n')
+      : `  <i>No book activity recorded in this window yet.</i>`;
+
+  const formatBreakdown =
+    vault.formats.length > 0
+      ? vault.formats.map((f) => `${escapeHtml(f.format)} <code>${formatInt(f.count)}</code>`).join(' · ')
+      : '<i>No files archived yet</i>';
+
+  const utcTime = stats.generated_at.slice(11, 19);
+
+  const showAllTimeReaders =
+    stats.period !== 'all' &&
+    periods.all.unique_users > 0 &&
+    periods.all.unique_users >= selected.unique_users;
+  const readersLine = showAllTimeReaders
+    ? `• <b>Unique Active Readers:</b> <code>${formatInt(selected.unique_users)}</code> (<code>${formatInt(periods.all.unique_users)}</code> all-time)`
+    : `• <b>Unique Active Readers:</b> <code>${formatInt(selected.unique_users)}</code>`;
+
+  const telemetryNotice = stats.eventsTableReady
+    ? ''
+    : `\n\n⚠️ <i>Run <code>supabase/add_telegram_bot_events_table.sql</code> in Supabase SQL Editor to enable live request &amp; delivery tracking.</i>`;
+
+  return (
+    `📊 <b>LiRead Bot &amp; Library Statistics</b>\n` +
+    `🤖 Delivery: <b>@${escapeHtml(deliveryBot)}</b> · 📢 Channel: <b>${escapeHtml(publishChannel)}</b>\n` +
+    `🗓️ Active Window: <b>${escapeHtml(getStatsPeriodLabel(stats.period))}</b>\n\n` +
+    `<b>━━━ 📩 Requests &amp; Deliveries (${escapeHtml(activeTag)}) ━━━</b>\n` +
+    `• <b>Requests Made:</b> <code>${formatInt(selected.requests_total)}</code>\n` +
+    `  ↳ Website links: <code>${formatInt(selected.requests_website)}</code> · Bot chat: <code>${formatInt(selected.requests_chat)}</code>\n` +
+    `  ↳ Vault instant hits: <code>${formatInt(selected.requests_vault_matched)}</code> · Sent to Librarian: <code>${formatInt(selected.requests_librarian)}</code>\n` +
+    `• <b>Books Delivered:</b> <code>${formatInt(selected.delivered_total)}</code>\n` +
+    `  ↳ ⚡ Vault Request Auto: <code>${formatInt(selected.delivered_vault_request)}</code>\n` +
+    `  ↳ 📢 Channel CTA Downloads: <code>${formatInt(selected.delivered_channel_cta)}</code>\n` +
+    `  ↳ 👩‍💼 Admin Manual Replies: <code>${formatInt(selected.delivered_admin_manual)}</code>\n` +
+    `• <b>Request Fulfillment Rate:</b> <code>${fulfillmentRate}</code> · <b>Failed:</b> <code>${formatInt(selected.failed_total)}</code>\n\n` +
+    `<blockquote><b>📅 Timeframe Comparison (Requests · Delivered)</b>\n` +
+    `• <b>Day (24h):</b> <code>${formatInt(periods.day.requests)}</code> reqs · <code>${formatInt(periods.day.delivered)}</code> delivered\n` +
+    `• <b>Week (7d):</b> <code>${formatInt(periods.week.requests)}</code> reqs · <code>${formatInt(periods.week.delivered)}</code> delivered\n` +
+    `• <b>Month (30d):</b> <code>${formatInt(periods.month.requests)}</code> reqs · <code>${formatInt(periods.month.delivered)}</code> delivered\n` +
+    `• <b>Year (365d):</b> <code>${formatInt(periods.year.requests)}</code> reqs · <code>${formatInt(periods.year.delivered)}</code> delivered</blockquote>\n\n` +
+    `<b>━━━ 👥 Readers &amp; Top Books (${escapeHtml(activeTag)}) ━━━</b>\n` +
+    `${readersLine}\n` +
+    `• <b>Channel Gate (${escapeHtml(publishChannel)}):</b> <code>${formatInt(selected.gate_shown)}</code> shown · <code>${formatInt(selected.gate_verified)}</code> verified (<code>${gateRate}</code>)\n` +
+    `• <b>Top Books (${escapeHtml(activeTag)}):</b>\n${topBooksSection}\n\n` +
+    `<b>━━━ 📦 Vault Library &amp; Channel ━━━</b>\n` +
+    `• <b>Archived Books:</b> <code>${formatInt(vault.total_books)}</code> total (<code>+${formatInt(vault.added_in_period)}</code> in ${escapeHtml(activeTag)})\n` +
+    `• <b>Channel Posts:</b> <code>${formatInt(vault.channel_posts)}</code> published to ${escapeHtml(publishChannel)}\n` +
+    `• <b>Formats:</b> ${formatBreakdown}\n` +
+    `• <b>Archive Storage:</b> <code>${escapeHtml(formatBytesCompact(vault.total_size_bytes))}</code>` +
+    telemetryNotice +
+    `\n\n🕒 <i>Updated ${utcTime} UTC</i>`
+  );
+}
+
+function buildStudioStatsKeyboard(activePeriod: StatsPeriod): Record<string, any> {
+  const btn = (p: StatsPeriod, label: string) => ({
+    text: activePeriod === p ? `• ${label} •` : label,
+    callback_data: `wiz:stats:${p}`,
+  });
+  return {
+    inline_keyboard: [
+      [btn('day', 'Day'), btn('week', 'Week'), btn('month', 'Month'), btn('year', 'Year')],
+      [
+        btn('all', 'All Time'),
+        { text: '🔄 Refresh', callback_data: `wiz:stats:${activePeriod}` },
+      ],
+      [
+        { text: '📦 Vault Catalog', callback_data: 'wiz:vault' },
+        { text: '🏠 Main Menu', callback_data: 'wiz:home' },
+      ],
+    ],
+  };
+}
+
+async function sendOrEditStudioStats(
+  token: string,
+  chatId: number | string,
+  period: StatsPeriod,
+  editMessageId?: number
+): Promise<'ok' | 'not_modified' | 'failed'> {
+  const stats = await fetchBotStats(period);
+  const text = formatBotStatsHtml(stats);
+  const keyboard = buildStudioStatsKeyboard(period);
+
+  if (editMessageId) {
+    const edited = await editTextDetailed(token, chatId, editMessageId, text, keyboard);
+    if (edited.ok) return 'ok';
+    if (edited.notModified) return 'not_modified';
+  }
+
+  const sent = await sendText(token, chatId, text, keyboard, true);
+  return sent.ok ? 'ok' : 'failed';
+}
+
 // ============================================================================
 // TELEGRAM BOT API HELPERS
 // ============================================================================
@@ -820,13 +1410,13 @@ async function sendText(
   return resp;
 }
 
-async function editText(
+async function editTextDetailed(
   token: string,
   chatId: number | string,
   messageId: number,
   text: string,
   replyMarkup?: Record<string, any>
-): Promise<boolean> {
+): Promise<{ ok: boolean; notModified?: boolean }> {
   const resp = await tgCall(token, 'editMessageText', {
     chat_id: chatId,
     message_id: messageId,
@@ -835,7 +1425,22 @@ async function editText(
     disable_web_page_preview: true,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
-  return Boolean(resp.ok);
+  if (resp.ok) return { ok: true };
+  if (/message is not modified/i.test(resp.description || '')) {
+    return { ok: false, notModified: true };
+  }
+  return { ok: false };
+}
+
+async function editText(
+  token: string,
+  chatId: number | string,
+  messageId: number,
+  text: string,
+  replyMarkup?: Record<string, any>
+): Promise<boolean> {
+  const res = await editTextDetailed(token, chatId, messageId, text, replyMarkup);
+  return res.ok;
 }
 
 async function answerCallback(
@@ -2043,7 +2648,8 @@ function buildGenrePickerScreen(draft: BookDraft): {
 async function sendHomeMenu(
   token: string,
   chatId: number | string,
-  session: BotSessionRow | null
+  session: BotSessionRow | null,
+  editMessageId?: number
 ): Promise<void> {
   const publishChannel = getPublishChannel();
   const deliveryBot = getDeliveryBotUsername();
@@ -2062,7 +2668,10 @@ async function sendHomeMenu(
     ]);
   }
   keyboard.push([
+    { text: '📊 Stats', callback_data: 'wiz:stats' },
     { text: '📦 Vault Catalog', callback_data: 'wiz:vault' },
+  ]);
+  keyboard.push([
     { text: '❓ Quick Guide', callback_data: 'wiz:guide' },
   ]);
 
@@ -2074,6 +2683,11 @@ async function sendHomeMenu(
       ? `📝 <i>Saved draft:</i> <b>${escapeHtml(session.draft.title)}</b> (at step: <code>${escapeHtml(session.step)}</code>)\n\n`
       : '') +
     `Or tap <b>➕ Publish New Book</b> / send <code>/new</code> to enter details manually.`;
+
+  if (editMessageId) {
+    const edited = await editTextDetailed(token, chatId, editMessageId, text, { inline_keyboard: keyboard });
+    if (edited.ok || edited.notModified) return;
+  }
 
   await sendText(token, chatId, text, { inline_keyboard: keyboard });
 }
@@ -2397,6 +3011,14 @@ async function executePublish(
   if (dbInsert.ok && dbInsert.id) {
     await patchVaultChannelPostId(dbInsert.id, channelPostMessageId);
   }
+  await logAssistantBookPublished({
+    userId,
+    title: draft.title || 'Untitled Book',
+    format,
+    vaultMessageId,
+    channelPostMessageId,
+    fileSize: draft.bookFileSize,
+  });
 
   await clearSession(userId);
 
@@ -2413,8 +3035,9 @@ async function executePublish(
   }
   resultButtons.push([
     { text: '📥 Test Download Bot', url: ctaUrl },
-    { text: '➕ Publish Another Book', callback_data: 'wiz:new' },
+    { text: '📊 Stats', callback_data: 'wiz:stats' },
   ]);
+  resultButtons.push([{ text: '➕ Publish Another Book', callback_data: 'wiz:new' }]);
 
   await sendText(
     token,
@@ -2576,6 +3199,13 @@ async function handleAuthorizedMessage(
 
   if (/^\/vault(?:@\w+)?$/i.test(text)) {
     await sendVaultCatalog(token, chatId);
+    return;
+  }
+
+  const statsCmdMatch = text.match(/^\/stats(?:@\w+)?(?:\s+(day|week|month|year|all|24h|7d|30d|365d|alltime|lifetime))?$/i);
+  if (statsCmdMatch) {
+    const period = normalizeStatsPeriod(statsCmdMatch[1]);
+    await sendOrEditStudioStats(token, chatId, period);
     return;
   }
 
@@ -2849,6 +3479,33 @@ async function handleAuthorizedCallback(
   if (data === 'wiz:vault') {
     await answerCallback(token, cb.id);
     await sendVaultCatalog(token, chatId);
+    return;
+  }
+
+  if (data === 'wiz:stats' || data.startsWith('wiz:stats:')) {
+    const isInitialFromMenu = data === 'wiz:stats';
+    const period = isInitialFromMenu
+      ? 'day'
+      : normalizeStatsPeriod(data.slice('wiz:stats:'.length));
+    const status = await sendOrEditStudioStats(
+      token,
+      chatId,
+      period,
+      isInitialFromMenu ? undefined : cb.message?.message_id
+    );
+    await answerCallback(
+      token,
+      cb.id,
+      status === 'not_modified'
+        ? 'Already up to date ✓'
+        : `Showing ${getStatsPeriodLabel(period)}`
+    );
+    return;
+  }
+
+  if (data === 'wiz:home') {
+    await answerCallback(token, cb.id);
+    await sendHomeMenu(token, chatId, session, cb.message?.message_id);
     return;
   }
 
@@ -3250,6 +3907,7 @@ export default async function handler(req: any, res?: any) {
         commands: [
           { command: 'start', description: 'Open Liread Channel Studio menu' },
           { command: 'new', description: 'Publish a new book to channel & Vault' },
+          { command: 'stats', description: 'View requests, deliveries & library stats' },
           { command: 'vault', description: 'View recent books stored in Vault' },
           { command: 'cancel', description: 'Discard the current book draft' },
           { command: 'help', description: 'Show quick formatting & workflow guide' },
@@ -3311,6 +3969,8 @@ export default async function handler(req: any, res?: any) {
         );
       }
       const vaultTableProbe = await supabaseRequest('telegram_vault_books?select=id&limit=1');
+      const eventsProbe = await supabaseCountExact('telegram_bot_events?select=id');
+      const statsRpcProbe = await supabaseRpc('get_telegram_bot_stats', { p_period: 'day' });
       const supabaseReady = Boolean(
         writeProbe.ok && readProbe.session?.id === sessionKey('setup_probe') && vaultTableProbe.ok
       );
@@ -3333,6 +3993,12 @@ export default async function handler(req: any, res?: any) {
           publish_channel_ready: channelReady,
           publish_channel_note: channelNote,
           supabase_ready: supabaseReady,
+          events_tracking_ready: eventsProbe.ok,
+          stats_rpc_ready: statsRpcProbe.ok,
+          stats_note:
+            eventsProbe.ok && statsRpcProbe.ok
+              ? 'Live request & delivery analytics enabled (telegram_bot_events + get_telegram_bot_stats).'
+              : 'Run supabase/add_telegram_bot_events_table.sql in Supabase SQL Editor to enable full request & delivery tracking.',
           supabase_key_type: keyDiagnostic,
           supabase_note: supabaseReady
             ? 'telegram_bot_sessions write/read round-trip and telegram_vault_books succeeded.'
