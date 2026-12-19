@@ -913,9 +913,40 @@ const MATCH_STOPWORDS = new Set([
 ]);
 
 const DERIVATIVE_BOOK_REGEX =
-  /\b(summary of|summary & analysis|study guide|workbook|reading guide|analysis of|key takeaways|companion to|companion guide|instaread|fastreads|quickread|sparknotes|cliffsnotes|bookrags|box set|boxed set|collection set|books set|omnibus|unofficial guide)\b/i;
+  /\b(summary of|summary & analysis|study guide|reading guide|readers guide|reader's guide|workbook|analysis of|key takeaways|companion to|companion guide|companion|instaread|fastreads|quickread|sparknotes|cliffsnotes|bookrags|box set|boxed set|collection set|books set|omnibus|unofficial guide|graphic novel|trivia|quiz)\b/i;
 
-const DERIVATIVE_PREFIX_REGEX = /^(summary|guide|workbook|notes|review|analysis)\s+(of|to|on|for)\b/i;
+const DERIVATIVE_PREFIX_REGEX =
+  /^(?:the\s+|a\s+|an\s+|complete\s+)?(summary|guide|workbook|notes|review|analysis|history|making|letters|poems|companion|story behind)\s+(of|to|on|for|from|behind)\b/i;
+
+const EXTRA_SECONDARY_TITLE_WORDS = new Set([
+  'history',
+  'making',
+  'letters',
+  'poems',
+  'graphic',
+  'comic',
+  'manga',
+  'companion',
+  'workbook',
+  'summary',
+  'summaries',
+  'guide',
+  'study',
+  'analysis',
+  'takeaways',
+  'quiz',
+  'trivia',
+  'flashcards',
+  'box',
+  'boxed',
+  'collection',
+  'omnibus',
+  'unofficial',
+  'encyclopedia',
+  'handbook',
+  'explained',
+  'decoded',
+]);
 
 function normalizeMatchText(raw: string): string {
   return String(raw || '')
@@ -940,6 +971,41 @@ function tokenizeSignificantWords(raw: string): string[] {
   return significant.length > 0 ? significant : words;
 }
 
+const NON_TERMINAL_ABBREV_REGEX =
+  /(?:^|[\s(“"'(\[])(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Vol|No|Ed|Rev|Gen|Col|Lt|vs|[A-Z])$/;
+
+function findLastRealSentenceEnd(text: string): number {
+  let best = -1;
+  const punctRegex = /[.!?]+(?=\s|$)/g;
+  let match: RegExpExecArray | null;
+  while ((match = punctRegex.exec(text)) !== null) {
+    const idx = match.index;
+    const prefix = text.slice(0, idx);
+    if (NON_TERMINAL_ABBREV_REGEX.test(prefix)) {
+      continue;
+    }
+    best = idx + match[0].length;
+  }
+  return best;
+}
+
+function trimTrailingIncompleteSentence(raw: string): string {
+  const cleaned = raw.trim();
+  if (!cleaned) return '';
+
+  // Remove publisher truncation artifacts like "....", "...", "…." when falling back without AI
+  if (/(?:\.{2,}|…\.?)\s*$/.test(cleaned)) {
+    const withoutDots = cleaned.replace(/(?:\.{2,}|…\.?)\s*$/, '').trim();
+    const lastSentenceEnd = findLastRealSentenceEnd(withoutDots);
+    if (lastSentenceEnd >= Math.max(40, Math.floor(withoutDots.length * 0.3))) {
+      return withoutDots.slice(0, lastSentenceEnd).trim();
+    }
+    return withoutDots ? `${withoutDots.replace(/[,;:\-]+$/, '').trim()}.` : '';
+  }
+
+  return cleaned;
+}
+
 function cleanCatalogDescription(raw?: string): string | undefined {
   if (!raw) return undefined;
   const decoded = raw
@@ -957,7 +1023,8 @@ function cleanCatalogDescription(raw?: string): string | undefined {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  return decoded || undefined;
+  const finalized = trimTrailingIncompleteSentence(decoded);
+  return finalized || undefined;
 }
 
 function extractSeedFromUpload(
@@ -1020,6 +1087,56 @@ function extractSeedFromUpload(
   };
 }
 
+function extractAuthorTokensAndInitials(authorStr: string): {
+  words: string[];
+  initials: string[];
+} {
+  const words = normalizeMatchText(authorStr).split(' ').filter(Boolean);
+  const sigWords = words.filter((w) => w.length > 1 && !MATCH_STOPWORDS.has(w));
+  const initials = words.map((w) => w[0]).filter(Boolean);
+  return { words: sigWords, initials };
+}
+
+function scoreSingleAuthorMatch(queryAuthor: string, candAuthor: string): number {
+  const q = extractAuthorTokensAndInitials(queryAuthor);
+  const c = extractAuthorTokensAndInitials(candAuthor);
+  if (q.words.length === 0 || c.words.length === 0) {
+    // Compare initials even when an author uses initials like "J. R. R."
+    if (q.initials.length >= 2 && c.initials.length >= q.initials.length) {
+      const prefixMatches = q.initials.every((ch, idx) => c.initials[idx] === ch);
+      if (prefixMatches) return 30;
+    }
+    return 0;
+  }
+
+  const candWordSet = new Set(c.words);
+  const matchedWords = q.words.filter((w) => candWordSet.has(w));
+  const qLast = q.words[q.words.length - 1];
+
+  if (matchedWords.length >= q.words.length && qLast && candWordSet.has(qLast)) {
+    return 40;
+  }
+  if (qLast && candWordSet.has(qLast)) {
+    return 28;
+  }
+
+  // Handle "John Ronald Reuel" <-> "J. R. R. Tolkien" or "C. S. Lewis" <-> "Clive Staples Lewis"
+  const qInitStr = q.initials.join('');
+  const cInitStr = c.initials.join('');
+  if (
+    qInitStr.length >= 2 &&
+    cInitStr.length >= 2 &&
+    (cInitStr.startsWith(qInitStr) || qInitStr.startsWith(cInitStr))
+  ) {
+    return 32;
+  }
+
+  if (matchedWords.length > 0 && matchedWords.length === q.words.length) {
+    return 18;
+  }
+  return matchedWords.length > 0 ? 6 : -60;
+}
+
 function scoreBookMatch(
   queryTitle: string,
   queryAuthor: string | undefined,
@@ -1028,18 +1145,6 @@ function scoreBookMatch(
 ): number {
   if (!queryTitle || !candTitle) return -100;
 
-  // Disqualify derivative guides / summaries / box sets unless admin explicitly uploaded one
-  const queryIsDerivative =
-    DERIVATIVE_BOOK_REGEX.test(queryTitle) || DERIVATIVE_PREFIX_REGEX.test(queryTitle);
-  const candIsDerivative =
-    DERIVATIVE_BOOK_REGEX.test(candTitle) ||
-    DERIVATIVE_PREFIX_REGEX.test(candTitle) ||
-    candAuthors.some((a) => /\b(instaread|summary|quickread|sparknotes|cliffsnotes)\b/i.test(a));
-
-  if (!queryIsDerivative && candIsDerivative) {
-    return -150;
-  }
-
   const reqFull = normalizeMatchText(queryTitle);
   const reqCore = extractTitleCore(queryTitle);
   const candFull = normalizeMatchText(candTitle);
@@ -1047,20 +1152,37 @@ function scoreBookMatch(
 
   if (!reqCore || !candCore) return -100;
 
+  const reqWords = tokenizeSignificantWords(reqCore);
+  const candWords = tokenizeSignificantWords(candCore);
+  const reqSet = new Set(reqWords);
+  const candSet = new Set(candWords);
+
+  // Disqualify derivative guides / summaries / companion / box-set books unless requested
+  const queryIsDerivative =
+    DERIVATIVE_BOOK_REGEX.test(queryTitle) || DERIVATIVE_PREFIX_REGEX.test(reqCore);
+  const candIsDerivative =
+    DERIVATIVE_BOOK_REGEX.test(candTitle) ||
+    DERIVATIVE_PREFIX_REGEX.test(candCore) ||
+    candAuthors.some((a) => /\b(instaread|summary|quickread|sparknotes|cliffsnotes)\b/i.test(a));
+
+  const addedSecondaryWord = candWords.some(
+    (w) => EXTRA_SECONDARY_TITLE_WORDS.has(w) && !reqSet.has(w)
+  );
+
+  if ((!queryIsDerivative && candIsDerivative) || addedSecondaryWord) {
+    return -180;
+  }
+
   let titleScore = 0;
   if (reqFull === candFull || reqCore === candCore) {
-    titleScore = 70;
+    titleScore = 85;
   } else if (
     reqCore.length >= 4 &&
     candCore.length >= 4 &&
     (candCore.startsWith(`${reqCore} `) || reqCore.startsWith(`${candCore} `))
   ) {
-    titleScore = 50;
+    titleScore = 52;
   } else {
-    const reqWords = tokenizeSignificantWords(reqCore);
-    const candWords = tokenizeSignificantWords(candCore);
-    const reqSet = new Set(reqWords);
-    const candSet = new Set(candWords);
     const overlap = reqWords.filter((w) => candSet.has(w)).length;
     const reqCoverage = reqWords.length > 0 ? overlap / reqWords.length : 0;
     const candCoverage = candWords.length > 0 ? overlap / candWords.length : 0;
@@ -1068,34 +1190,31 @@ function scoreBookMatch(
     if (overlap === 0 || reqCoverage < 0.6) {
       return -80;
     }
-    titleScore = Math.round(reqCoverage * 34 + candCoverage * 24);
-    if (reqSet.size === 1 && candSet.size > 3) {
-      titleScore -= 15;
-    }
+    const extraWords = Math.max(0, candSet.size - overlap);
+    titleScore = Math.round(reqCoverage * 30 + candCoverage * 22) - extraWords * 8;
+    if (titleScore < 20) return -80;
   }
 
   let authorScore = 0;
   if (queryAuthor) {
-    const reqAuthorWords = tokenizeSignificantWords(queryAuthor);
-    const candAuthorText = normalizeMatchText(candAuthors.join(' '));
-    const candAuthorWords = new Set(tokenizeSignificantWords(candAuthorText));
-    if (candAuthors.length === 0 || candAuthorWords.size === 0) {
+    if (candAuthors.length === 0) {
       authorScore = -5;
     } else {
-      const matched = reqAuthorWords.filter((w) => candAuthorWords.has(w));
-      const lastWord = reqAuthorWords[reqAuthorWords.length - 1];
-      if (matched.length >= reqAuthorWords.length && reqAuthorWords.length > 0) {
-        authorScore = 35;
-      } else if (lastWord && candAuthorWords.has(lastWord)) {
-        authorScore = 22;
-      } else if (matched.length > 0) {
-        authorScore = 10;
-      } else {
-        authorScore = -60;
+      // Primary author gets full weight; prevent wrong co-author first names from masquerading
+      const primaryScore = scoreSingleAuthorMatch(queryAuthor, candAuthors[0] || '');
+      const anyAuthorScores = candAuthors.map((a) => scoreSingleAuthorMatch(queryAuthor, a));
+      const bestAuthorScore = Math.max(primaryScore, ...anyAuthorScores);
+      authorScore = bestAuthorScore;
+
+      // Slight canon bonus for single-author primary editions when multiple co-authored volumes exist
+      if (candAuthors.length === 1 && bestAuthorScore > 0) {
+        authorScore += 10;
+      } else if (candAuthors.length > 1 && primaryScore < 0) {
+        authorScore -= 18;
       }
     }
   } else if (candAuthors.length > 0) {
-    authorScore = 5;
+    authorScore = candAuthors.length === 1 ? 8 : 3;
   }
 
   return titleScore + authorScore;
@@ -1214,6 +1333,43 @@ async function searchGoogleBooks(
     }
 
     results.sort((a, b) => b.matchScore - a.matchScore);
+
+    // If strict inauthor query returned 0 high-confidence hits (e.g., partial author name like "John Ronald Reuel"),
+    // retry once with title-only query and let strict scoreBookMatch (with initials matching) verify the match!
+    if (queryAuthor && results.length === 0) {
+      const titleUrl = new URL('https://www.googleapis.com/books/v1/volumes');
+      titleUrl.searchParams.set('q', `intitle:${queryTitle}`);
+      titleUrl.searchParams.set('printType', 'books');
+      titleUrl.searchParams.set('maxResults', '8');
+      titleUrl.searchParams.set('key', apiKey);
+      const tRes = await fetch(titleUrl.toString(), { signal: controller.signal }).catch(() => null);
+      if (tRes && tRes.ok) {
+        const tData = (await tRes.json().catch(() => null)) as { items?: any[] } | null;
+        for (const item of Array.isArray(tData?.items) ? tData.items : []) {
+          const info = item.volumeInfo;
+          if (!info?.title) continue;
+          const authors = Array.isArray(info.authors) ? info.authors : [];
+          const score = scoreBookMatch(queryTitle, queryAuthor, info.title, authors);
+          if (score < MIN_VERIFIED_BOOK_SCORE) continue;
+          const links = info.imageLinks || {};
+          const highRes = normalizeGoogleImageUrl(links.extraLarge || links.large || links.medium);
+          const thumb = normalizeGoogleImageUrl(links.small || links.thumbnail || links.smallThumbnail);
+          results.push({
+            source: 'Google Books',
+            title: info.title,
+            authors,
+            description: cleanCatalogDescription(info.description),
+            categories: Array.isArray(info.categories) ? info.categories : [],
+            averageRating: typeof info.averageRating === 'number' ? info.averageRating : undefined,
+            coverUrl: highRes || thumb,
+            isHighResCover: Boolean(highRes),
+            googleVolumeId: item.id,
+            matchScore: score,
+          });
+        }
+        results.sort((a, b) => b.matchScore - a.matchScore);
+      }
+    }
 
     // Fetch single volume detail for the top Google Books hit to unlock large/medium high-res cover when available
     const top = results[0];
@@ -1412,17 +1568,17 @@ async function findVerifiedBookMetadata(
     return { bestMatch: null };
   }
 
-  // Pick richest metadata candidate among high-scoring matches
+  // Pick most accurate match strictly first; only use metadata richness to break close ties
   const metadataSorted = [...allHits].sort((a, b) => {
-    const aRich = b.matchScore - a.matchScore;
-    if (Math.abs(aRich) > 10) return aRich;
+    const scoreDiff = b.matchScore - a.matchScore;
+    if (Math.abs(scoreDiff) > 3) return scoreDiff;
     const scoreMeta = (c: BookCatalogCandidate) =>
       (c.description ? 3 : 0) + (c.averageRating ? 2 : 0) + (c.categories.length > 0 ? 1 : 0);
     return scoreMeta(b) - scoreMeta(a);
   });
   const bestMatch = metadataSorted[0] || null;
 
-  // Pick clean, original cover strictly preferring verified high-res Google Books / Apple Books before Open Library
+  // Pick clean, original cover strictly dominated by accuracy first, then source quality
   const coverPriority = (c: BookCatalogCandidate): number => {
     const sourceRank =
       c.source === 'Google Books'
@@ -1432,7 +1588,7 @@ async function findVerifiedBookMetadata(
         : c.source === 'Apple Books'
         ? 25
         : 10;
-    return c.matchScore + sourceRank;
+    return c.matchScore * 10 + sourceRank;
   };
 
   const coverCandidates = allHits
@@ -1527,15 +1683,27 @@ async function callAiJson<T>(
       } | null;
 
       if (!res.ok) {
+        const errMsg = payload?.error?.message || `Gemini HTTP ${res.status}`;
+        console.warn('[telegram-assistant] Gemini API error:', errMsg);
         return {
           ok: false,
           data: null,
           provider: config.provider,
-          error: payload?.error?.message || `Gemini HTTP ${res.status}`,
+          error: errMsg,
         };
       }
 
-      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parts = (payload?.candidates?.[0]?.content?.parts || []) as Array<{
+        text?: string;
+        thought?: boolean;
+      }>;
+      const rawText =
+        parts
+          .filter((p) => !p.thought && typeof p.text === 'string')
+          .map((p) => p.text)
+          .join('') ||
+        parts[0]?.text ||
+        '';
       const parsed = extractJsonObject<T>(rawText);
       return {
         ok: Boolean(parsed),
@@ -1647,17 +1815,17 @@ async function autoFillBookDraft(baseDraft: BookDraft, captionHint?: string): Pr
   let aiProvider: AiProviderKind | undefined;
   let aiError: string | undefined;
 
-  // Step A: Let AI parse messy release filenames into clean { title, author } when no explicit title was set
+  // Step A: Let AI parse messy release filenames into canonical primary { title, author }
   if (!baseDraft.title && (baseDraft.bookFileName || captionHint)) {
     const seedResp = await callAiJson<ParsedSeedJson>(
-      'You identify clean book titles and author names from uploaded ebook filenames or captions. Return ONLY valid JSON with keys: {"title": string, "author": string|null, "recognizable": boolean}. Strip site tags like z-lib, libgen, pdfdrive, retail, years, and file extensions. If the input is purely generic/random (e.g. "doc_123.pdf" or "scan1.pdf") with no identifiable book, set recognizable=false and do NOT guess a random book.',
+      'You identify the exact canonical primary book title and canonical published author pen name from uploaded ebook filenames or captions. Return ONLY valid JSON with keys: {"title": string, "author": string|null, "recognizable": boolean}. Strip site tags (z-lib, libgen, pdfdrive, retail, years, extensions). Expand partial/middle/abbreviated author names to their unmistakable standard published author name when clear from the book (e.g., "The_Hobbit_-_John_Ronald_Reuel.pdf" -> {"title": "The Hobbit", "author": "J. R. R. Tolkien", "recognizable": true}; "1984 - Eric Blair.pdf" -> {"title": "1984", "author": "George Orwell", "recognizable": true}). Never replace a primary book with a companion guide or history book. If generic/random (e.g. "doc_123.pdf", "scan1.pdf"), set recognizable=false and do NOT guess.',
       JSON.stringify({
         filename: baseDraft.bookFileName || '',
         caption: captionHint || '',
         fallbackTitle: heuristic.title,
         fallbackAuthor: heuristic.author || null,
       }),
-      4000
+      6000
     );
 
     if (seedResp.provider) aiProvider = seedResp.provider;
@@ -1696,8 +1864,14 @@ async function autoFillBookDraft(baseDraft: BookDraft, captionHint?: string): Pr
   const catalog = await findVerifiedBookMetadata(queryTitle, queryAuthor);
   const matched = catalog.bestMatch;
 
-  const finalSeedTitle = matched?.title || queryTitle;
-  const finalSeedAuthor = (matched?.authors && matched.authors[0]) || queryAuthor;
+  // Never let a secondary/loose catalog title overwrite the uploaded book's core title
+  const matchedHasExactCore =
+    Boolean(matched?.title) && extractTitleCore(matched!.title) === extractTitleCore(queryTitle);
+  const finalSeedTitle = matchedHasExactCore && matched?.title ? matched.title : queryTitle;
+  const finalSeedAuthor =
+    matched && matched.authors.length > 0 && (matchedHasExactCore || matched.matchScore >= 90)
+      ? matched.authors[0]
+      : queryAuthor;
 
   let nextDraft: BookDraft = {
     ...baseDraft,
@@ -1724,16 +1898,16 @@ async function autoFillBookDraft(baseDraft: BookDraft, captionHint?: string): Pr
     }
   }
 
-  // Step C: AI Synthesis (crafts clean editorial description, genres, rating, and normalized title/author)
+  // Step C: AI Synthesis (crafts formal editorial description, genres, rating, and canonical title/author)
   const synthResp = await callAiJson<SynthesizedMetaJson>(
-    `You are the editorial curator for @LireadOfficial, a calm book channel. Given book details and catalog metadata, return ONLY valid JSON with keys:
+    `You are the senior literary editor for @LireadOfficial, a curated book channel. Given book details and catalog metadata, return ONLY valid JSON with keys:
 {"title": string, "author": string|null, "description": string, "genres": string[], "rating": string}.
 Rules:
-- "title": clean canonical book title without release tags.
-- "author": clean author name(s), or null if genuinely unknown.
-- "description": 2 to 4 engaging sentences summarizing the book clearly for readers without spoilers, promo slogans ("#1 NYT Bestseller!"), URLs, or HTML tags.
-- "genres": 1 to 3 genres, preferring exact items from: ${JSON.stringify(GENRE_PRESETS)}.
-- "rating": score out of 5 formatted like "4.5/5". Use catalogAverageRating when provided; otherwise estimate a realistic reader rating between "3.5" and "4.9".`,
+- "title": exact canonical title of the primary book itself (never switch to a companion guide, history, or analysis book).
+- "author": clean canonical author name(s) (never include companion book editors).
+- "description": Write 2 to 4 formal, well-structured sentences in polished third-person editorial prose summarizing the book's central premise, themes, and literary value. Do NOT sound casual or conversational (never write as if talking to a friend, no slang, no second-person "you", no hype slogans like "#1 Bestseller!", no spoilers, no URLs, no HTML tags, and NEVER end with "..." or "...."). Write fresh formal copy if catalogDescription contains informal/truncated blurbs.
+- "genres": 1 to 3 accurate genres, preferring exact items from: ${JSON.stringify(GENRE_PRESETS)}.
+- "rating": score out of 5 formatted like "4.5/5". Use catalogAverageRating when accurate for this exact primary book; otherwise provide a realistic reader rating between "3.8" and "4.9".`,
     JSON.stringify({
       queryTitle: finalSeedTitle,
       queryAuthor: finalSeedAuthor || null,
@@ -1746,7 +1920,7 @@ Rules:
       catalogAverageRating: matched?.averageRating ?? null,
       catalogDescription: matched?.description ? matched.description.slice(0, 1500) : null,
     }),
-    5500
+    7000
   );
 
   if (synthResp.provider) aiProvider = synthResp.provider;
@@ -1762,7 +1936,10 @@ Rules:
       nextDraft.author = undefined;
     }
     if (typeof aiData.description === 'string' && aiData.description.trim()) {
-      nextDraft.description = normalizeDescriptionInput(aiData.description);
+      const cleanedAiDesc = trimTrailingIncompleteSentence(aiData.description);
+      if (cleanedAiDesc) {
+        nextDraft.description = normalizeDescriptionInput(cleanedAiDesc);
+      }
     }
     if (Array.isArray(aiData.genres) && aiData.genres.length > 0) {
       nextDraft = applySelectedGenres(
