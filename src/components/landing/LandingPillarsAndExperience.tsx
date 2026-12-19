@@ -272,7 +272,7 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
 
                 <button
                   type="button"
-                  onClick={onGoToLogin || onExploreLibrary}
+                  onClick={onExploreLibrary || onGoToLogin}
                   className="group inline-flex items-center gap-4 px-7 py-3.5 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[2px] shadow-[0_10px_24px_-8px_rgba(45,106,79,0.45)] transition-all duration-200 active:scale-95 cursor-pointer"
                 >
                   <span>Explore free books</span>

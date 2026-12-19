@@ -34,11 +34,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenExploreWithQuery,
   onOpenBookFromLanding,
 }) => {
-  const { signInAsGuest } = useAuthStore();
+  const { signInAsGuest, isAuthenticated } = useAuthStore();
   const { prepareTimerForBook } = useTimerStore();
   const [selectedBook, setSelectedBook] = useState<LandingBookItem | null>(null);
 
   const handleContinueAsGuest = () => {
+    if (isAuthenticated) {
+      onEnterApp();
+      return;
+    }
     signInAsGuest();
     if (onGuest) {
       onGuest();

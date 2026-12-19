@@ -118,7 +118,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const applyThemeToDocument = (mode: ThemeMode) => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    const isApp = typeof window !== 'undefined' && window.location.hash === '#app';
+    const isApp = typeof window !== 'undefined' && window.location.hash.startsWith('#app');
 
     // The landing page and login page always stay strictly in Light Mode.
     // Dark mode only applies within the home page/app workspace (#app) when selected.

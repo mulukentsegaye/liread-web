@@ -38,11 +38,31 @@ import { BookDetailsData } from './types';
 import { FEATURE_FLAGS } from './utils/featureFlags';
 import { CuratedCategory } from './data/curatedBooks';
 
+interface AppRouteSnapshot {
+  __lireadNav: true;
+  view: 'landing' | 'login' | 'app';
+  tab: NavigationTab;
+  previousTab: NavigationTab;
+  category: CuratedCategory;
+  searchQuery: string;
+  bookDetails: BookDetailsData | null;
+  viewingProfileUserId: string | null;
+  timerOpen: boolean;
+}
+
+const scrollViewportToTop = (behavior: ScrollBehavior = 'smooth') => {
+  const mainEl = document.getElementById('main-viewport');
+  if (mainEl) {
+    mainEl.scrollTo({ top: 0, behavior });
+  }
+  window.scrollTo({ top: 0, behavior });
+};
+
 export const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<'landing' | 'login' | 'app'>(() => {
     if (typeof window !== 'undefined') {
-      if (window.location.hash === '#app') return 'app';
-      if (window.location.hash === '#login') return 'login';
+      if (window.location.hash.startsWith('#app')) return 'app';
+      if (window.location.hash.startsWith('#login')) return 'login';
     }
     return 'landing';
   });
@@ -76,13 +96,29 @@ export const App: React.FC = () => {
   const [isCreateModalOpen, setCreateModalOpen] = useState(false);
   const [isGuestBannerDismissed, setIsGuestBannerDismissed] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === 'undefined') return true;
     try {
       const saved = localStorage.getItem('liread_sidebar_collapsed');
       if (saved === 'true') return true;
       if (saved === 'false') return false;
     } catch {}
-    return window.innerWidth < 1024;
+    return true;
+  });
+
+  // Authoritative browser history snapshot state for Back-button fidelity
+  const inAppDepthRef = useRef(0);
+  const isApplyingPopStateRef = useRef(false);
+  const skipNextPopStateCountRef = useRef(0);
+  const routeStateRef = useRef<AppRouteSnapshot>({
+    __lireadNav: true,
+    view: currentView,
+    tab: defaultHomeTab,
+    previousTab: defaultHomeTab,
+    category: 'All',
+    searchQuery: '',
+    bookDetails: null,
+    viewingProfileUserId: null,
+    timerOpen: false,
   });
 
   const handleToggleSidebar = () => {
@@ -264,28 +300,125 @@ export const App: React.FC = () => {
     }
   }, [currentView, user?.id]);
 
-  // Auth guard: if user lands on #app without authenticated/guest session, redirect to login
+  const buildRootAppSnapshot = (overrides?: Partial<AppRouteSnapshot>): AppRouteSnapshot => ({
+    __lireadNav: true,
+    view: 'app',
+    tab: defaultHomeTab,
+    previousTab: defaultHomeTab,
+    category: 'All',
+    searchQuery: '',
+    bookDetails: null,
+    viewingProfileUserId: null,
+    timerOpen: false,
+    ...overrides,
+  });
+
+  const applySnapshotState = (snapshot: AppRouteSnapshot, closeTimerIfNeeded = true) => {
+    routeStateRef.current = snapshot;
+    setActiveTab(snapshot.tab);
+    setPreviousTab(snapshot.previousTab);
+    setExploreCategory(snapshot.category);
+    setExploreSearchQuery(snapshot.searchQuery);
+    setSelectedBookDetails(snapshot.bookDetails);
+    setViewingProfileUserId(snapshot.viewingProfileUserId);
+
+    if (closeTimerIfNeeded) {
+      const timerCurrentlyOpen = useTimerStore.getState().isFullScreenOpen;
+      if (snapshot.timerOpen !== timerCurrentlyOpen) {
+        setFullScreenOpen(snapshot.timerOpen);
+      }
+    }
+  };
+
+  const pushInAppSnapshot = (snapshot: AppRouteSnapshot) => {
+    applySnapshotState(snapshot, false);
+    if (typeof window === 'undefined' || isApplyingPopStateRef.current) return;
+    window.history.pushState(snapshot, '', '#app');
+    inAppDepthRef.current += 1;
+  };
+
+  const replaceInAppSnapshot = (snapshot: AppRouteSnapshot) => {
+    applySnapshotState(snapshot, false);
+    if (typeof window === 'undefined' || isApplyingPopStateRef.current) return;
+    window.history.replaceState(snapshot, '', '#app');
+  };
+
+  // Auth guard: protect #app from unauthenticated access and keep signed-in members off #login
   useEffect(() => {
     if (!authReady) return;
     const hasAccess = isAuthenticated || isGuest;
     if (currentView === 'app' && !hasAccess) {
       navigateWithTransition('login');
-    } else if (currentView === 'landing' && hasAccess && window.location.hash === '#app') {
-      // already handled via initial state
+    } else if (currentView === 'login' && isAuthenticated && !isGuest) {
+      navigateWithTransition('app');
     }
-  }, [authReady, isAuthenticated, isGuest]);
+  }, [authReady, isAuthenticated, isGuest, currentView]);
 
-  const navigateWithTransition = (nextView: 'landing' | 'login' | 'app') => {
-    // Guard: cannot enter app without authentication or guest mode
-    if (nextView === 'app') {
-      const hasAccess = useAuthStore.getState().isAuthenticated || useAuthStore.getState().isGuest;
-      if (!hasAccess) {
-        nextView = 'login';
+  // Seed initial root history state when booting directly on #app
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (currentView === 'app' && !window.history.state?.__lireadNav) {
+      const root = buildRootAppSnapshot();
+      routeStateRef.current = root;
+      window.history.replaceState(root, '', '#app');
+    }
+  }, []);
+
+  // Synchronize hardware/browser Back with FullTimerModal overlay
+  useEffect(() => {
+    if (currentView !== 'app') return;
+    if (isApplyingPopStateRef.current) {
+      routeStateRef.current = { ...routeStateRef.current, timerOpen: isFullScreenOpen };
+      return;
+    }
+
+    if (isFullScreenOpen && !routeStateRef.current.timerOpen) {
+      const snap: AppRouteSnapshot = {
+        ...routeStateRef.current,
+        view: 'app',
+        timerOpen: true,
+      };
+      routeStateRef.current = snap;
+      window.history.pushState(snap, '', '#app');
+      inAppDepthRef.current += 1;
+    } else if (!isFullScreenOpen && routeStateRef.current.timerOpen) {
+      routeStateRef.current = { ...routeStateRef.current, timerOpen: false };
+      if (window.history.state?.__lireadNav && window.history.state?.timerOpen === true && inAppDepthRef.current > 0) {
+        skipNextPopStateCountRef.current += 1;
+        inAppDepthRef.current = Math.max(0, inAppDepthRef.current - 1);
+        window.history.back();
       }
     }
+  }, [isFullScreenOpen, currentView]);
 
-    // If already at target view and idle, do nothing
+  const navigateWithTransition = (
+    nextView: 'landing' | 'login' | 'app',
+    options?: {
+      deepSnapshot?: Partial<AppRouteSnapshot>;
+      replaceHistory?: boolean;
+    }
+  ) => {
+    const authState = useAuthStore.getState();
+    const hasAccess = authState.isAuthenticated || authState.isGuest;
+
+    // Guard: cannot enter app without authentication or guest mode
+    if (nextView === 'app' && !hasAccess) {
+      nextView = 'login';
+    }
+    // Guard: already signed-in real users shouldn't land on #login screen
+    if (nextView === 'login' && authState.isAuthenticated && !authState.isGuest) {
+      nextView = 'app';
+    }
+
+    // If already at target view and idle, update any deep in-app snapshot & return
     if (nextView === currentViewRef.current && transitionStage === 'idle') {
+      if (nextView === 'app' && options?.deepSnapshot) {
+        pushInAppSnapshot({
+          ...routeStateRef.current,
+          ...options.deepSnapshot,
+          view: 'app',
+        });
+      }
       return;
     }
 
@@ -307,12 +440,38 @@ export const App: React.FC = () => {
       setCurrentView(nextView);
       currentViewRef.current = nextView;
 
-      const targetHash = nextView === 'app' ? '#app' : (nextView === 'login' ? '#login' : '#landing');
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
-      }
+      const targetHash = nextView === 'app' ? '#app' : nextView === 'login' ? '#login' : '#landing';
 
       if (nextView === 'app') {
+        const rootSnap = buildRootAppSnapshot();
+        inAppDepthRef.current = 0;
+        if (options?.deepSnapshot) {
+          const targetSnap: AppRouteSnapshot = {
+            ...rootSnap,
+            ...options.deepSnapshot,
+            view: 'app',
+          };
+          applySnapshotState(targetSnap, false);
+          window.history.replaceState(rootSnap, '', '#app');
+          window.history.pushState(targetSnap, '', '#app');
+          inAppDepthRef.current = 1;
+        } else {
+          applySnapshotState(
+            {
+              ...rootSnap,
+              tab: activeTab,
+              previousTab,
+              category: exploreCategory,
+              searchQuery: exploreSearchQuery,
+              bookDetails: selectedBookDetails,
+              viewingProfileUserId,
+              timerOpen: useTimerStore.getState().isFullScreenOpen,
+            },
+            false
+          );
+          window.history.replaceState(routeStateRef.current, '', '#app');
+        }
+
         if (theme === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
           document.documentElement.classList.add('dark');
@@ -321,6 +480,16 @@ export const App: React.FC = () => {
           document.documentElement.classList.remove('dark');
         }
       } else {
+        inAppDepthRef.current = 0;
+        const nonAppSnap = buildRootAppSnapshot({ view: nextView });
+        routeStateRef.current = nonAppSnap;
+        if (window.location.hash !== targetHash || options?.replaceHistory) {
+          if (options?.replaceHistory) {
+            window.history.replaceState(nonAppSnap, '', targetHash);
+          } else {
+            window.history.pushState(nonAppSnap, '', targetHash);
+          }
+        }
         document.documentElement.setAttribute('data-theme', 'light');
         document.documentElement.classList.remove('dark');
       }
@@ -346,30 +515,67 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash;
-      const target: 'landing' | 'login' | 'app' =
-        hash === '#app' ? 'app' : (hash === '#login' ? 'login' : 'landing');
+    const handlePopState = (event: PopStateEvent) => {
+      if (skipNextPopStateCountRef.current > 0) {
+        skipNextPopStateCountRef.current -= 1;
+        return;
+      }
 
-      if (target === 'app') {
-        const hasAccess = useAuthStore.getState().isAuthenticated || useAuthStore.getState().isGuest;
-        if (!hasAccess) {
-          navigateWithTransition('login');
+      const state = event.state as AppRouteSnapshot | null;
+      const authState = useAuthStore.getState();
+      const hasAccess = authState.isAuthenticated || authState.isGuest;
+      const hash = window.location.hash;
+
+      // Handle back/forward inside the authenticated workspace
+      if (currentViewRef.current === 'app') {
+        if (state?.__lireadNav && state.view === 'app') {
+          isApplyingPopStateRef.current = true;
+          inAppDepthRef.current = Math.max(0, inAppDepthRef.current - 1);
+          applySnapshotState(state, true);
+          scrollViewportToTop('auto');
+          queueMicrotask(() => {
+            isApplyingPopStateRef.current = false;
+          });
+          return;
+        }
+
+        // Never drop an active workspace session onto #landing or #login via Phone/Browser Back
+        if (hasAccess && (!hash || hash.startsWith('#landing') || hash.startsWith('#login') || !state || state.view !== 'app')) {
+          const homeSnap = buildRootAppSnapshot();
+          inAppDepthRef.current = 0;
+          isApplyingPopStateRef.current = true;
+          applySnapshotState(homeSnap, true);
+          window.history.replaceState(homeSnap, '', '#app');
+          scrollViewportToTop('auto');
+          queueMicrotask(() => {
+            isApplyingPopStateRef.current = false;
+          });
           return;
         }
       }
 
-      // Trigger transition only if target is different from current & not already transitioning there
+      const target: 'landing' | 'login' | 'app' =
+        hash.startsWith('#app') ? 'app' : hash.startsWith('#login') ? 'login' : 'landing';
+
+      if (target === 'app' && !hasAccess) {
+        navigateWithTransition('login', { replaceHistory: true });
+        return;
+      }
+      if (target === 'login' && authState.isAuthenticated && !authState.isGuest) {
+        navigateWithTransition('app', { replaceHistory: true });
+        return;
+      }
+
       if (target !== currentViewRef.current && target !== targetViewRef.current) {
-        navigateWithTransition(target);
+        navigateWithTransition(target, { replaceHistory: true });
       }
     };
 
-    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handlePopState);
     return () => {
-      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handlePopState);
     };
-  }, []);
+  }, [theme]);
 
   const handleEnterApp = () => {
     useFeedStore.getState().setFeedTab('for_you');
@@ -377,8 +583,10 @@ export const App: React.FC = () => {
   };
 
   const handleGuestEnterApp = () => {
-    // signInAsGuest already called by the calling page; just navigate
+    // signInAsGuest already called by the calling page; reset cleanly to Explore root
     useFeedStore.getState().setFeedTab('for_you');
+    const rootSnap = buildRootAppSnapshot();
+    applySnapshotState(rootSnap, false);
     navigateWithTransition('app');
   };
 
@@ -387,7 +595,63 @@ export const App: React.FC = () => {
   };
 
   const handleGoToLogin = () => {
+    const authState = useAuthStore.getState();
+    if (authState.isAuthenticated && !authState.isGuest) {
+      navigateWithTransition('app');
+      return;
+    }
     navigateWithTransition('login');
+  };
+
+  const handleSignOut = () => {
+    const resetRoot = buildRootAppSnapshot({ view: 'login' });
+    inAppDepthRef.current = 0;
+    setFullScreenOpen(false);
+    setSelectedBookDetails(null);
+    setViewingProfileUserId(null);
+    setExploreSearchQuery('');
+    setExploreCategory('All');
+    setPreviousTab(defaultHomeTab);
+    setActiveTab(defaultHomeTab);
+    routeStateRef.current = resetRoot;
+    navigateWithTransition('login', { replaceHistory: true });
+  };
+
+  const handleGoHomeInApp = () => {
+    setViewingProfileUserId(null);
+    if (useTimerStore.getState().isFullScreenOpen) {
+      setFullScreenOpen(false);
+    }
+    const homeSnap = buildRootAppSnapshot();
+    const cur = routeStateRef.current;
+    const isAlreadyHome =
+      cur.tab === defaultHomeTab &&
+      cur.category === 'All' &&
+      cur.searchQuery === '' &&
+      cur.bookDetails === null;
+    if (!isAlreadyHome) {
+      pushInAppSnapshot(homeSnap);
+    }
+    scrollViewportToTop();
+  };
+
+  const handleAppBack = (fallbackTab: NavigationTab = defaultHomeTab) => {
+    if (typeof window !== 'undefined' && inAppDepthRef.current > 0) {
+      window.history.back();
+      return;
+    }
+    const resolvedFallback = fallbackTab === activeTab ? defaultHomeTab : fallbackTab;
+    const cur = routeStateRef.current;
+    replaceInAppSnapshot({
+      ...cur,
+      view: 'app',
+      tab: resolvedFallback,
+      previousTab: defaultHomeTab,
+      bookDetails: resolvedFallback === 'book_details' ? cur.bookDetails : null,
+      viewingProfileUserId: null,
+      timerOpen: false,
+    });
+    scrollViewportToTop();
   };
 
   const handleTabChange = (tab: NavigationTab) => {
@@ -405,30 +669,45 @@ export const App: React.FC = () => {
     if (resolvedTab === 'saved' && !FEATURE_FLAGS.ENABLE_FEED_UI) {
       resolvedTab = 'bookshelf';
     }
-    setPreviousTab(activeTab);
-    if (resolvedTab === 'profile') {
-      // Direct navigation to profile tab defaults to own profile
-      setViewingProfileUserId(null);
-    }
-    setActiveTab(resolvedTab);
-    const mainEl = document.getElementById('main-viewport');
-    if (mainEl) {
-      mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
 
+    const cur = routeStateRef.current;
+    const shouldResetExplore = resolvedTab === 'explore' && cur.tab === 'explore';
+    const nextSnap: AppRouteSnapshot = {
+      ...cur,
+      view: 'app',
+      previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
+      tab: resolvedTab,
+      viewingProfileUserId: resolvedTab === 'profile' ? null : cur.viewingProfileUserId,
+      category: shouldResetExplore ? 'All' : cur.category,
+      searchQuery: shouldResetExplore ? '' : cur.searchQuery,
+      bookDetails: resolvedTab === 'book_details' ? cur.bookDetails : null,
+      timerOpen: false,
+    };
+
+    const changed =
+      cur.tab !== nextSnap.tab ||
+      cur.category !== nextSnap.category ||
+      cur.searchQuery !== nextSnap.searchQuery ||
+      cur.viewingProfileUserId !== nextSnap.viewingProfileUserId;
+
+    if (changed) {
+      pushInAppSnapshot(nextSnap);
+    }
+    scrollViewportToTop();
+  };
 
   const handleViewUserProfile = (userId: string) => {
     if (!userId || !FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI) return;
-    setPreviousTab(activeTab);
-    setViewingProfileUserId(userId);
-    setActiveTab('profile');
-    const mainEl = document.getElementById('main-viewport');
-    if (mainEl) {
-      mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const cur = routeStateRef.current;
+    pushInAppSnapshot({
+      ...cur,
+      view: 'app',
+      previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
+      tab: 'profile',
+      viewingProfileUserId: userId,
+      timerOpen: false,
+    });
+    scrollViewportToTop();
   };
   const handleSelectBookForTimer = (title: string, author: string, cover?: string) => {
     prepareTimerForBook(title, author, cover);
@@ -478,8 +757,8 @@ export const App: React.FC = () => {
     ratingCount?: number;
     telegramMessageId?: number | string;
   }) => {
-    setPreviousTab(activeTab === 'book_details' ? defaultHomeTab : activeTab);
-    setSelectedBookDetails({
+    const cur = routeStateRef.current;
+    const bookData: BookDetailsData = {
       title: book.title,
       author: book.author,
       coverImageUrl: book.coverImageUrl,
@@ -489,29 +768,86 @@ export const App: React.FC = () => {
       ratingAverage: book.ratingAverage,
       ratingCount: book.ratingCount,
       telegramMessageId: book.telegramMessageId,
+    };
+    pushInAppSnapshot({
+      ...cur,
+      view: 'app',
+      previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
+      tab: 'book_details',
+      bookDetails: bookData,
+      timerOpen: false,
     });
-    setActiveTab('book_details');
-    const mainEl = document.getElementById('main-viewport');
-    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollViewportToTop();
   };
 
   const handleSeeAllBooks = (query: string) => {
-    setExploreCategory('All');
-    setExploreSearchQuery(query);
-    setActiveTab('explore');
-    const mainEl = document.getElementById('main-viewport');
-    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const cur = routeStateRef.current;
+    const trimmed = query.trim();
+    const nextSnap: AppRouteSnapshot = {
+      ...cur,
+      view: 'app',
+      previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
+      tab: 'explore',
+      category: 'All',
+      searchQuery: query,
+      bookDetails: null,
+      timerOpen: false,
+    };
+    if (cur.tab === 'explore' && cur.searchQuery !== '' && trimmed !== '') {
+      replaceInAppSnapshot(nextSnap);
+    } else if (cur.tab !== 'explore' || cur.searchQuery !== query || cur.category !== 'All') {
+      pushInAppSnapshot(nextSnap);
+    }
+    scrollViewportToTop();
   };
 
   const handleSelectTopCategory = (category: CuratedCategory) => {
-    setExploreCategory(category);
-    setExploreSearchQuery('');
-    setActiveTab('explore');
-    const mainEl = document.getElementById('main-viewport');
-    if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const cur = routeStateRef.current;
+    const nextSnap: AppRouteSnapshot = {
+      ...cur,
+      view: 'app',
+      previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
+      tab: 'explore',
+      category,
+      searchQuery: '',
+      bookDetails: null,
+      timerOpen: false,
+    };
+    if (cur.tab !== 'explore' || cur.category !== category || cur.searchQuery !== '') {
+      pushInAppSnapshot(nextSnap);
+    }
+    scrollViewportToTop();
+  };
+
+  const handleSelectCategoryInExplore = (category: CuratedCategory) => {
+    const cur = routeStateRef.current;
+    if (cur.category === category) return;
+    pushInAppSnapshot({
+      ...cur,
+      view: 'app',
+      tab: 'explore',
+      category,
+    });
+  };
+
+  const handleSearchInExplore = (query: string) => {
+    const cur = routeStateRef.current;
+    if (cur.tab !== 'explore' || cur.searchQuery === query) return;
+    replaceInAppSnapshot({
+      ...cur,
+      view: 'app',
+      tab: 'explore',
+      searchQuery: query,
+    });
+  };
+
+  const handleClearExploreSearch = () => {
+    const cur = routeStateRef.current;
+    if (cur.searchQuery === '') return;
+    replaceInAppSnapshot({
+      ...cur,
+      searchQuery: '',
+    });
   };
 
   const transitionClass = transitionStage === 'exiting' ? 'page-exit' : (transitionStage === 'entering' ? 'page-enter' : '');
@@ -545,34 +881,52 @@ export const App: React.FC = () => {
             if (!authState.isAuthenticated && !authState.isGuest) {
               authState.signInAsGuest();
             }
-            setExploreSearchQuery(query);
-            setActiveTab('explore');
-            navigateWithTransition('app');
+            navigateWithTransition('app', {
+              deepSnapshot: query.trim()
+                ? {
+                    tab: 'explore',
+                    category: 'All',
+                    searchQuery: query,
+                    bookDetails: null,
+                  }
+                : undefined,
+            });
           }}
           onOpenBookFromLanding={(book) => {
             const authState = useAuthStore.getState();
             if (!authState.isAuthenticated && !authState.isGuest) {
               authState.signInAsGuest();
             }
-            setPreviousTab('explore');
-            setSelectedBookDetails({
-              title: book.title,
-              author: book.author,
-              coverImageUrl: book.coverImageUrl,
-              firstPublishYear: book.firstPublishYear,
-              workKey: book.workKey,
-              description: book.description,
+            navigateWithTransition('app', {
+              deepSnapshot: {
+                tab: 'book_details',
+                previousTab: 'explore',
+                category: 'All',
+                searchQuery: '',
+                bookDetails: {
+                  title: book.title,
+                  author: book.author,
+                  coverImageUrl: book.coverImageUrl,
+                  firstPublishYear: book.firstPublishYear,
+                  workKey: book.workKey,
+                  description: book.description,
+                },
+              },
             });
-            setActiveTab('book_details');
-            navigateWithTransition('app');
           }}
           onOpenTimer={() => {
-            const hasAccess = isAuthenticated || isGuest;
+            const authState = useAuthStore.getState();
+            const hasAccess = authState.isAuthenticated || authState.isGuest;
             if (!hasAccess) {
               navigateWithTransition('login');
               return;
             }
-            handleEnterApp();
+            navigateWithTransition('app', {
+              deepSnapshot: {
+                tab: defaultHomeTab,
+                timerOpen: true,
+              },
+            });
             setFullScreenOpen(true);
           }}
         />
@@ -640,7 +994,7 @@ export const App: React.FC = () => {
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
-              onClick={handleGoToLogin}
+              onClick={() => openAuthModal('signup')}
               className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium text-[11px] transition-colors shadow-2xs cursor-pointer"
             >
               Sign Up Free
@@ -658,20 +1012,18 @@ export const App: React.FC = () => {
       )}
 
       <Header
-        onSearch={(query) => {
-          if (activeTab === 'explore') {
-            setExploreSearchQuery(query);
-          }
-        }}
+        onSearch={handleSearchInExplore}
         onSeeAll={handleSeeAllBooks}
-        onGoToLanding={handleGoToLanding}
-        onGoToLogin={() => openAuthModal('signin')}
+        onGoHome={handleGoHomeInApp}
+        onGoToLogin={() => openAuthModal('signup')}
         onViewProfile={() => handleTabChange('profile')}
         onViewSanctuary={() => handleTabChange('sanctuary')}
         onViewAnalytics={() => handleTabChange('analytics')}
         onSelectBookForTimer={handleSelectBookForTimer}
         onShareBook={(book) => handleOpenCreateModal(book)}
         onViewBookDetails={handleViewBookDetails}
+        isSidebarCollapsed={isSidebarCollapsed}
+        onToggleSidebar={handleToggleSidebar}
         selectedCategory={exploreCategory}
         onSelectCategory={handleSelectTopCategory}
       />
@@ -686,8 +1038,7 @@ export const App: React.FC = () => {
           activeTab={activeTab}
           onTabChange={handleTabChange}
           onAdjustGoal={handleAdjustGoal}
-          onGoToLanding={handleGoToLanding}
-          onGoToLogin={() => openAuthModal('signin')}
+          onSignOut={handleSignOut}
           collapsed={isSidebarCollapsed}
         />
 
@@ -728,9 +1079,9 @@ export const App: React.FC = () => {
                 onViewCommunity={() => handleTabChange('sanctuary')}
                 onAdjustGoal={handleAdjustGoal}
                 selectedCategory={exploreCategory}
-                onSelectCategory={setExploreCategory}
+                onSelectCategory={handleSelectCategoryInExplore}
                 initialSearchQuery={exploreSearchQuery}
-                onClearInitialSearch={() => setExploreSearchQuery('')}
+                onClearInitialSearch={handleClearExploreSearch}
               />
             )}
 
@@ -738,7 +1089,7 @@ export const App: React.FC = () => {
               <BookDetailsView
                 key={`${selectedBookDetails.title}-${selectedBookDetails.author}`}
                 book={selectedBookDetails}
-                onBack={() => handleTabChange(previousTab || defaultHomeTab)}
+                onBack={() => handleAppBack(previousTab || defaultHomeTab)}
                 onStartTimer={handleSelectBookForTimer}
                 onShareBook={handleOpenCreateModal}
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
@@ -750,12 +1101,12 @@ export const App: React.FC = () => {
             )}
 
             {activeTab === 'analytics' && (
-              <AnalyticsView onBack={() => handleTabChange(defaultHomeTab)} />
+              <AnalyticsView onBack={() => handleAppBack(defaultHomeTab)} />
             )}
 
             {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && (activeTab === 'sanctuary' || activeTab === 'leaderboard') && (
               <SanctuaryView
-                onBack={() => handleTabChange(defaultHomeTab)}
+                onBack={() => handleAppBack(defaultHomeTab)}
                 onStartTimer={handleSelectBookForTimer}
                 onAdjustGoal={handleAdjustGoal}
                 onViewUserProfile={handleViewUserProfile}
@@ -765,7 +1116,7 @@ export const App: React.FC = () => {
             {(activeTab === 'bookshelf' || activeTab === 'saved') && (
               <BookshelfView 
                 initialTab={FEATURE_FLAGS.ENABLE_FEED_UI ? activeTab : 'bookshelf'} 
-                onBack={() => handleTabChange(defaultHomeTab)} 
+                onBack={() => handleAppBack(defaultHomeTab)} 
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
                   handleViewBookDetails({ title, author, coverImageUrl: cover })
                 }
@@ -777,10 +1128,8 @@ export const App: React.FC = () => {
               <ProfileView
                 viewingUserId={FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI ? viewingProfileUserId : null}
                 onViewUserProfile={handleViewUserProfile}
-                onBack={() => {
-                  setViewingProfileUserId(null);
-                  handleTabChange(previousTab || defaultHomeTab);
-                }}
+                onBack={() => handleAppBack(previousTab || defaultHomeTab)}
+                onSignedOut={handleSignOut}
                 onStartTimer={(book) => handleSelectBookForTimer(book.title, book.author, book.coverImageUrl)}
                 onAdjustGoal={handleAdjustGoal}
                 onOpenAuthModal={(t) => openAuthModal(t)}

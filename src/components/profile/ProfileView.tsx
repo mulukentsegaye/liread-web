@@ -42,6 +42,7 @@ interface ProfileViewProps {
   viewingUserId?: string | null;
   onViewUserProfile?: (userId: string) => void;
   onBack?: () => void;
+  onSignedOut?: () => void;
   onStartTimer?: (book: { title: string; author: string; coverImageUrl?: string }) => void;
   onAdjustGoal?: () => void;
   onOpenAuthModal?: (tab: 'signin' | 'signup') => void;
@@ -74,6 +75,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   viewingUserId,
   onViewUserProfile,
   onBack, 
+  onSignedOut,
   onStartTimer,
   onAdjustGoal,
   onOpenAuthModal,
@@ -333,7 +335,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const handleSignOut = async () => {
     try {
       await signOut();
-      if (onBack) onBack();
+      if (onSignedOut) {
+        onSignedOut();
+      } else if (onBack) {
+        onBack();
+      }
     } catch {
       setStatusMessage({ type: 'error', text: 'Failed to sign out. Please try again.' });
     }

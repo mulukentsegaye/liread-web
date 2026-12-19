@@ -37,6 +37,7 @@ interface SidebarLeftProps {
   onAdjustGoal?: () => void;
   onGoToLanding?: () => void;
   onGoToLogin?: () => void;
+  onSignOut?: () => void;
   collapsed?: boolean;
 }
 
@@ -44,7 +45,8 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   activeTab,
   onTabChange,
   onAdjustGoal,
-  onGoToLogin,
+  onSignOut,
+  collapsed = true,
 }) => {
   const { user, isGuest, isAuthenticated, signOut, openAuthModal } = useAuthStore();
   const { openInfoModal } = useNoticeStore();
@@ -85,27 +87,35 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   const handleAuthAction = async () => {
     if (isAuthenticated && !isGuest) {
       await signOut();
+      onSignOut?.();
       return;
     }
-    if (onGoToLogin) {
-      onGoToLogin();
-    } else {
-      openAuthModal('signin');
-    }
+    openAuthModal('signin');
   };
+
+  const podContainerClass = `bento-pill-pod flex flex-col transition-all duration-200 ${
+    collapsed
+      ? 'rounded-full p-1.5 items-center gap-1.5'
+      : 'rounded-[22px] p-2 items-stretch gap-1'
+  }`;
+
+  const utilityBtnBase = `group relative flex items-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer ${
+    collapsed
+      ? 'w-9 h-9 rounded-full justify-center'
+      : 'w-full h-9 px-3 rounded-xl justify-start gap-2.5 text-[12.5px] font-medium'
+  }`;
 
   return (
     <aside
       aria-label="Primary Workspace Navigation"
-      className="hidden md:flex relative z-30 flex-col items-center justify-between w-[72px] lg:w-[76px] flex-shrink-0 pt-1 pb-2 select-none overflow-visible"
+      className={`hidden md:flex relative z-30 flex-col justify-between flex-shrink-0 pt-1 pb-2 select-none overflow-visible transition-all duration-200 ${
+        collapsed ? 'w-[60px] lg:w-[64px] items-center' : 'w-[196px] lg:w-[208px] items-stretch'
+      }`}
     >
       {/* Top & Mid Pods */}
-      <div className="flex flex-col items-center gap-3.5">
-        {/* Pod 1: Core Workspace Navigation (No category headers, spacious 48px pill buttons) */}
-        <nav
-          aria-label="Main Tabs"
-          className="bento-pill-pod rounded-full p-2 flex flex-col items-center gap-2"
-        >
+      <div className={`flex flex-col gap-3 ${collapsed ? 'items-center' : 'items-stretch'}`}>
+        {/* Pod 1: Core Workspace Navigation (No category headers) */}
+        <nav aria-label="Main Tabs" className={podContainerClass}>
           {primaryItems.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -119,25 +129,32 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                title={tooltipText}
+                title={collapsed ? tooltipText : undefined}
                 aria-label={tooltipText}
                 aria-current={isActive ? 'page' : undefined}
-                className={`group relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                className={`group relative flex items-center transition-all duration-200 cursor-pointer ${
+                  collapsed
+                    ? 'w-10 h-10 rounded-full justify-center'
+                    : 'w-full h-9 px-3 rounded-xl justify-between gap-2 text-[13px] font-medium'
+                } ${
                   isActive
-                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-[0_10px_22px_-8px_rgba(24,26,28,0.45)] scale-[1.02]'
+                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-[0_8px_18px_-8px_rgba(24,26,28,0.42)]'
                     : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
                 }`}
               >
-                <Icon
-                  className={`w-[19px] h-[19px] transition-transform duration-150 ${
-                    isActive ? 'text-amber-300 dark:text-[#064E3B]' : 'group-hover:scale-105'
-                  }`}
-                  strokeWidth={isActive ? 2.1 : 1.75}
-                />
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Icon
+                    className={`w-[17px] h-[17px] flex-shrink-0 transition-transform duration-150 ${
+                      isActive ? 'text-amber-300 dark:text-[#064E3B]' : 'group-hover:scale-105'
+                    }`}
+                    strokeWidth={isActive ? 2.1 : 1.75}
+                  />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </span>
 
-                {hasBadge && (
+                {hasBadge && collapsed && (
                   <span
-                    className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full font-mono text-[10px] font-semibold flex items-center justify-center ring-2 ring-vibe-card ${
+                    className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full font-mono text-[9.5px] font-semibold flex items-center justify-center ring-2 ring-vibe-card ${
                       isActive
                         ? 'bg-vibe-accent text-white dark:bg-[#181A1C] dark:text-white'
                         : 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
@@ -147,101 +164,157 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   </span>
                 )}
 
-                <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
-                  {tooltipText}
-                </span>
+                {hasBadge && !collapsed && (
+                  <span
+                    className={`min-w-[20px] h-5 px-1.5 rounded-full font-mono text-[10px] font-semibold flex items-center justify-center ${
+                      isActive
+                        ? 'bg-white/20 text-white dark:bg-[#064E3B]/20 dark:text-[#064E3B]'
+                        : 'bg-vibe-card-subtle text-vibe-ink-secondary'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+
+                {collapsed && (
+                  <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                    {tooltipText}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
 
         {/* Pod 2: Utility Controls (Goal, Help & Guide, Account Settings) */}
-        <div className="bento-pill-pod rounded-full p-2 flex flex-col items-center gap-2">
+        <div className={podContainerClass}>
           {onAdjustGoal && (
             <button
               type="button"
               onClick={onAdjustGoal}
-              title="Daily reading goal"
+              title={collapsed ? 'Daily reading goal' : undefined}
               aria-label="Adjust daily reading goal"
-              className="group relative w-11 h-11 rounded-full flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className={utilityBtnBase}
             >
-              <SlidersHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
-              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
-                Daily Goal
-              </span>
+              <SlidersHorizontal className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
+              {!collapsed && <span className="truncate">Daily Goal</span>}
+              {collapsed && (
+                <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                  Daily Goal
+                </span>
+              )}
             </button>
           )}
 
           <button
             type="button"
             onClick={() => openInfoModal('help')}
-            title={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+            title={collapsed ? (FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide') : undefined}
             aria-label={FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
-            className="group relative w-11 h-11 rounded-full flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            className={utilityBtnBase}
           >
-            <HelpCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
-            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
-              {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
-            </span>
+            <HelpCircle className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
+            {!collapsed && (
+              <span className="truncate">
+                {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+              </span>
+            )}
+            {collapsed && (
+              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
+              </span>
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => onTabChange('profile')}
-            title="Profile & Settings"
+            title={collapsed ? 'Profile & Settings' : undefined}
             aria-label="Profile & Settings"
-            className={`group relative w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+            className={`group relative flex items-center transition-colors cursor-pointer ${
+              collapsed
+                ? 'w-9 h-9 rounded-full justify-center'
+                : 'w-full h-9 px-3 rounded-xl justify-start gap-2.5 text-[12.5px] font-medium'
+            } ${
               activeTab === 'profile'
                 ? 'bg-vibe-accent-subtle text-vibe-accent'
                 : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
             }`}
           >
-            <Settings className="w-[18px] h-[18px]" strokeWidth={1.75} />
-            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
-              Profile & Settings
-            </span>
+            <Settings className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
+            {!collapsed && <span className="truncate">Settings</span>}
+            {collapsed && (
+              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                Profile & Settings
+              </span>
+            )}
           </button>
         </div>
       </div>
 
       {/* Bottom Pod: Sign Out / Sign In + Reader Avatar */}
-      <div className="bento-pill-pod rounded-full p-2 flex flex-col items-center gap-2 mt-3">
+      <div className={`${podContainerClass} mt-3`}>
         <button
           type="button"
           onClick={handleAuthAction}
-          title={isAuthenticated && !isGuest ? 'Sign out' : 'Sign in or create account'}
+          title={collapsed ? (isAuthenticated && !isGuest ? 'Sign out' : 'Sign in or create account') : undefined}
           aria-label={isAuthenticated && !isGuest ? 'Sign out' : 'Sign in or create account'}
-          className="group relative w-11 h-11 rounded-full flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+          className={utilityBtnBase}
         >
           {isAuthenticated && !isGuest ? (
-            <LogOut className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            <LogOut className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
           ) : (
-            <LogIn className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            <LogIn className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
           )}
-          <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
-            {isAuthenticated && !isGuest ? 'Sign Out' : 'Sign In'}
-          </span>
+          {!collapsed && (
+            <span className="truncate">{isAuthenticated && !isGuest ? 'Sign Out' : 'Sign In'}</span>
+          )}
+          {collapsed && (
+            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+              {isAuthenticated && !isGuest ? 'Sign Out' : 'Sign In'}
+            </span>
+          )}
         </button>
 
         <button
           type="button"
           onClick={() => onTabChange('profile')}
-          title={`${user?.fullName ?? 'Guest Explorer'} — Profile`}
+          title={collapsed ? `${user?.fullName ?? 'Guest Explorer'} — Profile` : undefined}
           aria-label="Open Reader Profile"
-          className={`group relative w-11 h-11 rounded-full p-0.5 transition-all cursor-pointer ${
-            activeTab === 'profile'
-              ? 'ring-2 ring-vibe-accent ring-offset-2 ring-offset-vibe-card'
-              : 'hover:ring-2 hover:ring-vibe-border'
+          className={`group relative flex items-center transition-all cursor-pointer ${
+            collapsed
+              ? `w-9 h-9 rounded-full p-0.5 justify-center ${
+                  activeTab === 'profile'
+                    ? 'ring-2 ring-vibe-accent ring-offset-2 ring-offset-vibe-card'
+                    : 'hover:ring-2 hover:ring-vibe-border'
+                }`
+              : `w-full px-2 py-1.5 rounded-xl justify-start gap-2.5 text-left ${
+                  activeTab === 'profile'
+                    ? 'bg-vibe-accent-subtle text-vibe-accent'
+                    : 'hover:bg-vibe-card-subtle'
+                }`
           }`}
         >
           <img
             src={getUserAvatar(user)}
             alt={user?.fullName ?? 'Guest'}
-            className="w-full h-full rounded-full object-cover"
+            className={`${collapsed ? 'w-full h-full' : 'w-7 h-7 flex-shrink-0'} rounded-full object-cover`}
           />
-          <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full bottom-1 ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
-            {user?.fullName ?? 'Guest Explorer'}
-          </span>
+          {!collapsed && (
+            <div className="min-w-0 flex-1">
+              <div className="text-[12.5px] font-medium text-vibe-ink truncate">
+                {user?.fullName ?? 'Guest Explorer'}
+              </div>
+              <div className="text-[10.5px] text-vibe-ink-secondary truncate">
+                {isGuest ? 'Guest mode' : 'View profile'}
+              </div>
+            </div>
+          )}
+          {collapsed && (
+            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full bottom-1 ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+              {user?.fullName ?? 'Guest Explorer'}
+            </span>
+          )}
         </button>
       </div>
     </aside>

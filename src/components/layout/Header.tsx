@@ -38,6 +38,7 @@ interface HeaderProps {
   onSearch?: (query: string) => void;
   onSeeAll?: (query: string) => void;
   onGoToLanding?: () => void;
+  onGoHome?: () => void;
   onGoToLogin?: () => void;
   onViewProfile?: () => void;
   onViewSanctuary?: () => void;
@@ -54,17 +55,33 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ 
   onSearch, 
   onSeeAll,
-  onGoToLanding, 
+  onGoHome,
   onGoToLogin,
   onViewProfile,
   onViewSanctuary,
   onViewAnalytics,
   onSelectBookForTimer,
   onViewBookDetails,
+  isSidebarCollapsed = true,
+  onToggleSidebar,
   selectedCategory = 'All',
   onSelectCategory,
 }) => {
   const { user, isAuthenticated, isGuest } = useAuthStore();
+
+  const handleBrandClick = () => {
+    // Desktop: logo toggles sidebar collapse/expand without ever leaving the app.
+    // Mobile (no left sidebar): logo returns to in-app Explore home.
+    if (typeof window !== 'undefined' && window.innerWidth >= 768 && onToggleSidebar) {
+      onToggleSidebar();
+      return;
+    }
+    if (onGoHome) {
+      onGoHome();
+    } else if (onToggleSidebar) {
+      onToggleSidebar();
+    }
+  };
   const [searchVal, setSearchVal] = useState('');
   const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [isNotificationsOpen, setNotificationsOpen] = useState(false);
@@ -456,15 +473,30 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 w-full bg-vibe-bg/92 backdrop-blur-md transition-colors duration-300">
       <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 h-16 md:h-[78px] flex items-center gap-3 sm:gap-4 lg:gap-5">
 
-        {/* Left Brand Column — Strictly Aligned to the 76px Left Sidebar Rail on Desktop */}
+        {/* Left Brand Column — Strictly Aligned to Left Sidebar Width; Click Toggles Sidebar (Desktop) or Returns to Explore (Mobile) */}
         <button
           type="button"
-          onClick={onGoToLanding}
-          className="md:w-[72px] lg:w-[76px] flex items-center md:flex-col md:justify-center gap-2 md:gap-0.5 flex-shrink-0 group outline-none cursor-pointer"
-          title="Liread — Home"
+          onClick={handleBrandClick}
+          className={`flex items-center flex-shrink-0 group outline-none cursor-pointer transition-all duration-200 ${
+            isSidebarCollapsed
+              ? 'md:w-[60px] lg:w-[64px] md:flex-col md:justify-center gap-2 md:gap-0.5'
+              : 'md:w-[196px] lg:w-[208px] md:flex-row md:justify-start gap-2.5 md:px-2.5'
+          }`}
+          title={
+            typeof window !== 'undefined' && window.innerWidth >= 768
+              ? isSidebarCollapsed
+                ? 'Expand sidebar'
+                : 'Collapse sidebar'
+              : 'Return to Explore'
+          }
+          aria-label="Liread — Toggle navigation sidebar or go to Explore"
         >
-          <LireadLogo size="sm" className="sm:w-8 sm:h-8 !rounded-xl shadow-none transition-transform group-hover:scale-105 group-active:scale-95" />
-          <span className="font-display text-[17px] md:text-[11px] font-semibold tracking-tight text-vibe-ink leading-none">
+          <LireadLogo size="sm" className="sm:w-8 sm:h-8 !rounded-xl shadow-none transition-transform group-hover:scale-105 group-active:scale-95 flex-shrink-0" />
+          <span
+            className={`font-display font-semibold tracking-tight text-vibe-ink leading-none transition-all duration-200 ${
+              isSidebarCollapsed ? 'text-[17px] md:text-[11px]' : 'text-[17px]'
+            }`}
+          >
             Liread
           </span>
         </button>
@@ -642,7 +674,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="tabular-nums">
               {isGuest ? (
                 <>
-                  <span className="sm:hidden">{user?.currentStreak ?? 0}</span>
+                  <span className="sm:hidden">Sign Up</span>
                   <span className="hidden sm:inline">Sign Up Free</span>
                 </>
               ) : (
