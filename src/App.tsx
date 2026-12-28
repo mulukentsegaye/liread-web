@@ -1019,6 +1019,8 @@ export const App: React.FC = () => {
         onViewProfile={() => handleTabChange('profile')}
         onViewSanctuary={() => handleTabChange('sanctuary')}
         onViewAnalytics={() => handleTabChange('analytics')}
+        onAdjustGoal={handleAdjustGoal}
+        onSignOut={handleSignOut}
         onSelectBookForTimer={handleSelectBookForTimer}
         onShareBook={(book) => handleOpenCreateModal(book)}
         onViewBookDetails={handleViewBookDetails}

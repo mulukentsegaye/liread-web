@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   Bell,
@@ -13,12 +14,22 @@ import {
   AlertCircle,
   Compass,
   TrendingUp,
+  Menu,
+  Sun,
+  Moon,
+  SlidersHorizontal,
+  Settings,
+  HelpCircle,
+  LogOut,
+  LogIn,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
+import { useNoticeStore } from '../../stores/noticeStore';
+import { useTheme } from '../../context/ThemeContext';
 import { getUserAvatar } from '../../utils/avatar';
 import { VibeTriggerButton } from '../theme/VibeTriggerButton';
 import { LireadLogo } from '../ui/LireadLogo';
-import { bookSearchService, SuggestedBook, isOfflineOrNetworkError } from '../../services/bookSearchService';
+import { bookSearchService, SuggestedBook } from '../../services/bookSearchService';
 import { SmartBookCover } from '../landing/SmartBookCover';
 import { FEATURE_FLAGS } from '../../utils/featureFlags';
 import { CuratedCategory } from '../../data/curatedBooks';
@@ -43,6 +54,8 @@ interface HeaderProps {
   onViewProfile?: () => void;
   onViewSanctuary?: () => void;
   onViewAnalytics?: () => void;
+  onAdjustGoal?: () => void;
+  onSignOut?: () => void;
   onSelectBookForTimer?: (title: string, author: string, cover?: string) => void;
   onShareBook?: (book: { title: string; author: string; coverImageUrl?: string }) => void;
   onViewBookDetails?: (book: SuggestedBook) => void;
@@ -60,6 +73,8 @@ export const Header: React.FC<HeaderProps> = ({
   onViewProfile,
   onViewSanctuary,
   onViewAnalytics,
+  onAdjustGoal,
+  onSignOut,
   onSelectBookForTimer,
   onViewBookDetails,
   isSidebarCollapsed = true,
@@ -67,7 +82,9 @@ export const Header: React.FC<HeaderProps> = ({
   selectedCategory = 'All',
   onSelectCategory,
 }) => {
-  const { user, isAuthenticated, isGuest } = useAuthStore();
+  const { user, todayMinutesRead, isAuthenticated, isGuest, signOut, openAuthModal } = useAuthStore();
+  const { openInfoModal } = useNoticeStore();
+  const { isDark, setTheme } = useTheme();
 
   const handleBrandClick = () => {
     // Desktop: logo toggles sidebar collapse/expand without ever leaving the app.
@@ -84,7 +101,29 @@ export const Header: React.FC<HeaderProps> = ({
   };
   const [searchVal, setSearchVal] = useState('');
   const [isMobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isNotificationsOpen, setNotificationsOpen] = useState(false);
+  const [isMobileNoticesOpen, setMobileNoticesOpen] = useState(false);
+
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMenuOpen]);
+
+  // Auto-close mobile drawer if viewport grows to desktop width
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMobileMenuOpen]);
 
   // Open Library interactive search state
   const [suggestions, setSuggestions] = useState<SuggestedBook[]>([]);
@@ -469,9 +508,35 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
+  const handleMobileStreakClick = () => {
+    setMobileMenuOpen(false);
+    if (FEATURE_FLAGS.ENABLE_COMMUNITY_UI) {
+      (onViewSanctuary || onViewProfile)?.();
+    } else {
+      (onViewAnalytics || onViewProfile)?.();
+    }
+  };
+
+  const handleMobileAuthAction = async () => {
+    setMobileMenuOpen(false);
+    if (isAuthenticated && !isGuest) {
+      await signOut();
+      onSignOut?.();
+      return;
+    }
+    if (onGoToLogin) {
+      onGoToLogin();
+    } else {
+      openAuthModal('signin');
+    }
+  };
+
+  const dailyGoalMinutes = user?.dailyGoalMinutes || 60;
+  const currentStreak = user?.currentStreak ?? 0;
+
   return (
     <header className="sticky top-0 z-40 w-full bg-vibe-bg/92 backdrop-blur-md transition-colors duration-300">
-      <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 h-16 md:h-[78px] flex items-center gap-3 sm:gap-4 lg:gap-5">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-[78px] flex items-center gap-3 sm:gap-4 lg:gap-5">
 
         {/* Left Brand Column — Strictly Aligned to Left Sidebar Width; Click Toggles Sidebar (Desktop) or Returns to Explore (Mobile) */}
         <button
@@ -491,10 +556,10 @@ export const Header: React.FC<HeaderProps> = ({
           }
           aria-label="Liread — Toggle navigation sidebar or go to Explore"
         >
-          <LireadLogo size="sm" className="sm:w-8 sm:h-8 !rounded-xl shadow-none transition-transform group-hover:scale-105 group-active:scale-95 flex-shrink-0" />
+          <LireadLogo size="sm" className="w-7 h-7 md:w-8 md:h-8 !rounded-[10px] md:!rounded-xl shadow-none transition-transform group-hover:scale-105 group-active:scale-95 flex-shrink-0" />
           <span
             className={`font-display font-semibold tracking-tight text-vibe-ink leading-none transition-all duration-200 ${
-              isSidebarCollapsed ? 'text-[17px] md:text-[11px]' : 'text-[17px]'
+              isSidebarCollapsed ? 'text-[16px] md:text-[11px]' : 'text-[16px] md:text-[17px]'
             }`}
           >
             Liread
@@ -593,33 +658,44 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         )}
 
-        {/* Right Section: Segmented Theme Pill + Bell + Obsidian Streak / CTA Pill */}
+        {/* Right Section: Minimal Search + Avatar + Menu on Mobile; Full Controls on Desktop */}
         <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 ml-auto">
 
           {/* Mobile search toggle */}
           <button
             type="button"
             onClick={() => {
-              setMobileSearchOpen(!isMobileSearchOpen);
-              if (!isMobileSearchOpen && searchVal.trim().length >= 2) {
-                setShowDropdown(true);
+              const next = !isMobileSearchOpen;
+              setMobileSearchOpen(next);
+              if (next) {
+                setMobileMenuOpen(false);
+                if (searchVal.trim().length >= 2) {
+                  setShowDropdown(true);
+                }
               }
             }}
-            aria-label="Search"
-            className="md:hidden w-10 h-10 flex items-center justify-center rounded-full bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
+            aria-label={isMobileSearchOpen ? 'Close search' : 'Search books'}
+            aria-expanded={isMobileSearchOpen}
+            className={`md:hidden w-9 h-9 flex items-center justify-center rounded-full transition-colors cursor-pointer active:scale-95 ${
+              isMobileSearchOpen
+                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink'
+            }`}
           >
             {isMobileSearchOpen ? (
-              <X className="w-[18px] h-[18px]" strokeWidth={2} />
+              <X className="w-4 h-4" strokeWidth={2} />
             ) : (
-              <Search className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <Search className="w-[17px] h-[17px]" strokeWidth={1.8} />
             )}
           </button>
 
-          {/* Segmented Theme Toggle */}
-          <VibeTriggerButton variant="header" />
+          {/* Desktop-only Segmented Theme Toggle (lives inside mobile menu on phones) */}
+          <div className="hidden md:flex">
+            <VibeTriggerButton variant="header" />
+          </div>
 
-          {/* Notifications Circle */}
-          <div className="relative">
+          {/* Desktop-only Notifications Circle (lives inside mobile menu on phones) */}
+          <div className="hidden md:block relative">
             <button
               type="button"
               onClick={() => setNotificationsOpen(!isNotificationsOpen)}
@@ -656,7 +732,7 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Primary Right Pill (Streak on signed-in / Streak or Sign Up on guest — Quest dark pill style) */}
+          {/* Desktop-only Primary Right Pill (Streak / Sign Up — lives inside mobile menu on phones) */}
           <button
             type="button"
             onClick={
@@ -666,35 +742,52 @@ export const Header: React.FC<HeaderProps> = ({
                 ? onViewSanctuary || onViewProfile
                 : onViewAnalytics || onViewProfile
             }
-            aria-label={isGuest ? 'Sign in or create free account' : `Current streak: ${user?.currentStreak ?? 0} days`}
-            className="h-10 sm:h-11 px-3.5 sm:px-5 rounded-full bg-[#181A1C] hover:bg-[#2a2d30] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            aria-label={isGuest ? 'Sign in or create free account' : `Current streak: ${currentStreak} days`}
+            className="hidden md:inline-flex h-11 px-5 rounded-full bg-[#181A1C] hover:bg-[#2a2d30] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             title={isGuest ? 'Create free account to sync shelves' : 'View reading streak & analytics'}
           >
             <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
             <span className="tabular-nums">
-              {isGuest ? (
-                <>
-                  <span className="sm:hidden">Sign Up</span>
-                  <span className="hidden sm:inline">Sign Up Free</span>
-                </>
-              ) : (
-                `${user?.currentStreak ?? 0}d Streak`
-              )}
+              {isGuest ? 'Sign Up Free' : `${currentStreak}d Streak`}
             </span>
           </button>
 
-          {/* Mobile Profile Avatar (Sidebar handles desktop avatar cleanly in bottom pod) */}
+          {/* Mobile Profile Avatar (Direct 1-tap access to profile) */}
           <button
             type="button"
-            onClick={onViewProfile || onGoToLogin}
-            className="md:hidden flex items-center p-0.5 rounded-full hover:bg-vibe-card-subtle transition-colors active:scale-95 flex-shrink-0 cursor-pointer"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setMobileSearchOpen(false);
+              (onViewProfile || onGoToLogin)?.();
+            }}
+            aria-label={`${user?.fullName ?? 'Guest'} — View profile`}
+            className="md:hidden flex items-center justify-center rounded-full transition-transform active:scale-95 flex-shrink-0 cursor-pointer"
             title={`${user?.fullName ?? 'Guest'} — View profile`}
           >
             <img
               src={getUserAvatar(user)}
               alt={user?.fullName ?? 'User avatar'}
-              className="w-9 h-9 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
             />
+          </button>
+
+          {/* Mobile Hamburger Menu Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen((prev) => !prev);
+              setMobileSearchOpen(false);
+            }}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-header-menu"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-full bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink active:scale-95 transition-all cursor-pointer flex-shrink-0"
+          >
+            {isMobileMenuOpen ? (
+              <X className="w-[17px] h-[17px]" strokeWidth={2} />
+            ) : (
+              <Menu className="w-[17px] h-[17px]" strokeWidth={1.85} />
+            )}
           </button>
 
         </div>
@@ -702,7 +795,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile search drawer */}
       {isMobileSearchOpen && (
-        <div className="md:hidden px-3.5 pb-3 pt-2 border-t border-vibe-border/60 relative bg-vibe-bg/98 backdrop-blur-md" ref={mobileSearchRef}>
+        <div className="md:hidden px-4 pb-3 pt-2 border-t border-vibe-border/60 relative bg-vibe-bg/98 backdrop-blur-md" ref={mobileSearchRef}>
           <div className="relative flex items-center bg-vibe-card border border-vibe-border rounded-full focus-within:border-vibe-ink-muted/50">
             {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
               <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
@@ -756,6 +849,270 @@ export const Header: React.FC<HeaderProps> = ({
 
           {renderSuggestionsDropdown()}
         </div>
+      )}
+
+      {/* Mobile Slide-Over Menu Drawer (rendered via portal to escape header backdrop-filter containing block) */}
+      {isMobileMenuOpen && typeof document !== 'undefined' && createPortal(
+        <div
+          id="mobile-header-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile menu"
+          className="md:hidden fixed inset-0 z-[70] flex justify-end"
+        >
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-[#181A1C]/35 dark:bg-black/60 backdrop-blur-[2px] animate-in fade-in duration-150"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+
+          {/* Panel */}
+          <div className="relative z-10 w-[86%] max-w-[320px] h-full bg-vibe-bg border-l border-vibe-border shadow-2xl flex flex-col justify-between overflow-y-auto overscroll-contain animate-in slide-in-from-right duration-200 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="p-4 space-y-4">
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2">
+                  <LireadLogo size="sm" className="w-7 h-7 !rounded-[10px] shadow-none" />
+                  <span className="font-display font-semibold text-[16px] tracking-tight text-vibe-ink">
+                    Liread
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="w-9 h-9 rounded-full bento-pill-pod flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink active:scale-95 transition-all cursor-pointer"
+                >
+                  <X className="w-4 h-4" strokeWidth={2} />
+                </button>
+              </div>
+
+              {/* Profile & Reading Momentum Card */}
+              <div className="rounded-[20px] bento-pill-pod p-3.5 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    (onViewProfile || onGoToLogin)?.();
+                  }}
+                  className="w-full flex items-center gap-3 text-left rounded-xl p-1 -m-1 hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                >
+                  <img
+                    src={getUserAvatar(user)}
+                    alt={user?.fullName ?? 'Guest'}
+                    className="w-10 h-10 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13.5px] font-semibold text-vibe-ink truncate">
+                      {user?.fullName ?? 'Guest Explorer'}
+                    </p>
+                    <p className="text-[11px] text-vibe-ink-muted truncate">
+                      {isGuest ? 'Guest mode · Tap to sign in' : `@${user?.username ?? 'reader'}`}
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-vibe-ink-muted flex-shrink-0" />
+                </button>
+
+                {isGuest ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      if (onGoToLogin) {
+                        onGoToLogin();
+                      } else {
+                        openAuthModal('signup');
+                      }
+                    }}
+                    className="w-full h-10 rounded-full bg-[#181A1C] hover:bg-[#2a2d30] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium inline-flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
+                    <span>Sign Up Free</span>
+                  </button>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={handleMobileStreakClick}
+                      className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-left active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                      <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B] flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold tabular-nums leading-tight truncate">
+                          {currentStreak}d Streak
+                        </p>
+                        <p className="text-[10px] opacity-75 leading-tight truncate">
+                          View stats
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        if (onAdjustGoal) {
+                          onAdjustGoal();
+                        } else {
+                          (onViewAnalytics || onViewProfile)?.();
+                        }
+                      }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-vibe-card-subtle hover:bg-vibe-card-hover text-vibe-ink text-left border border-vibe-border/60 active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold tabular-nums leading-tight truncate">
+                          {todayMinutesRead}/{dailyGoalMinutes}m
+                        </p>
+                        <p className="text-[10px] text-vibe-ink-muted leading-tight truncate">
+                          Daily goal
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Appearance Switcher */}
+              <div className="rounded-[20px] bento-pill-pod p-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 pl-1">
+                  {isDark ? (
+                    <Moon className="w-4 h-4 text-vibe-accent" strokeWidth={1.8} />
+                  ) : (
+                    <Sun className="w-4 h-4 text-amber-500" strokeWidth={1.8} />
+                  )}
+                  <span className="text-[13px] font-medium text-vibe-ink">Appearance</span>
+                </div>
+                <div className="inline-flex items-center p-1 rounded-full bg-vibe-card-subtle border border-vibe-border/60 gap-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setTheme('light')}
+                    aria-pressed={!isDark}
+                    className={`h-7 px-2.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1 transition-all cursor-pointer ${
+                      !isDark
+                        ? 'bg-[#181A1C] text-white shadow-xs'
+                        : 'text-vibe-ink-muted hover:text-vibe-ink'
+                    }`}
+                  >
+                    <Sun className="w-3 h-3" strokeWidth={2} />
+                    <span>Light</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTheme('dark')}
+                    aria-pressed={isDark}
+                    className={`h-7 px-2.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1 transition-all cursor-pointer ${
+                      isDark
+                        ? 'bg-vibe-accent text-[#064E3B] shadow-xs'
+                        : 'text-vibe-ink-muted hover:text-vibe-ink'
+                    }`}
+                  >
+                    <Moon className="w-3 h-3" strokeWidth={2} />
+                    <span>Dark</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Utilities & Notifications */}
+              <div className="rounded-[20px] bento-pill-pod p-1.5 space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => setMobileNoticesOpen((prev) => !prev)}
+                  aria-expanded={isMobileNoticesOpen}
+                  className="w-full h-11 px-3 rounded-[14px] flex items-center justify-between text-[13px] font-medium text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Bell className="w-4 h-4 text-vibe-ink-secondary" strokeWidth={1.8} />
+                    <span>Notifications</span>
+                  </span>
+                  <span className="text-[10px] font-medium text-vibe-ink-muted">
+                    {isMobileNoticesOpen ? 'Hide' : 'All caught up'}
+                  </span>
+                </button>
+
+                {isMobileNoticesOpen && (
+                  <div className="mx-2 mb-1.5 p-3 rounded-[14px] bg-vibe-card-subtle border border-vibe-border/60 text-xs">
+                    <p className="font-medium text-vibe-ink">Welcome to Liread</p>
+                    <p className="text-vibe-ink-muted text-[11px] mt-0.5 leading-relaxed">
+                      {FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+                        ? 'Start your reading timer today to log your first streak session and join the Consistent Circle.'
+                        : 'Start your focus timer or explore any book to add it to your reading shelf.'}
+                    </p>
+                  </div>
+                )}
+
+                {isGuest && onAdjustGoal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onAdjustGoal();
+                    }}
+                    className="w-full h-11 px-3 rounded-[14px] flex items-center justify-between text-[13px] font-medium text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <SlidersHorizontal className="w-4 h-4 text-vibe-ink-secondary" strokeWidth={1.8} />
+                      <span>Daily Reading Goal</span>
+                    </span>
+                    <span className="font-mono text-[11px] text-vibe-ink-muted">{dailyGoalMinutes}m</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    (onViewProfile || onGoToLogin)?.();
+                  }}
+                  className="w-full h-11 px-3 rounded-[14px] flex items-center justify-between text-[13px] font-medium text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Settings className="w-4 h-4 text-vibe-ink-secondary" strokeWidth={1.8} />
+                    <span>Profile &amp; Settings</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-vibe-ink-muted" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openInfoModal('help');
+                  }}
+                  className="w-full h-11 px-3 rounded-[14px] flex items-center justify-between text-[13px] font-medium text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <HelpCircle className="w-4 h-4 text-vibe-ink-secondary" strokeWidth={1.8} />
+                    <span>{FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & Community' : 'Help & Guide'}</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-vibe-ink-muted" />
+                </button>
+              </div>
+            </div>
+
+            {/* Footer Auth Action */}
+            <div className="p-4 pt-2 border-t border-vibe-border/60">
+              <button
+                type="button"
+                onClick={handleMobileAuthAction}
+                className="w-full h-11 px-4 rounded-[16px] bento-pill-pod flex items-center justify-center gap-2 text-[13px] font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle active:scale-[0.98] transition-all cursor-pointer"
+              >
+                {isAuthenticated && !isGuest ? (
+                  <>
+                    <LogOut className="w-4 h-4" strokeWidth={1.8} />
+                    <span>Sign Out</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-4 h-4" strokeWidth={1.8} />
+                    <span>Sign In</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </header>
   );
