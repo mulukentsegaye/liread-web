@@ -730,3 +730,20 @@
 .editorial-book-shadow {
   box-shadow: 12px 16px 26px -6px rgba(15, 23, 42, 0.28);
 }
+
+/* Lock document scrolling strictly to #main-viewport while the in-app shell is mounted.
+   Prevents Chrome Android's 100vh vs 100dvh delta from scrolling the top header under the URL bar. */
+html.app-shell-locked,
+body.app-shell-locked {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app-shell-locked #root {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}

@@ -228,18 +228,31 @@ export const App: React.FC = () => {
   }, []);
 
   // Ensure landing and login start in light mode; home page ('app') respects user's theme selection (light/dark)
+  // Also lock document-level scrolling while inside the in-app shell so mobile browsers never shift the top header.
   useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+
     if (currentView === 'landing' || currentView === 'login') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      document.documentElement.classList.remove('dark');
+      html.setAttribute('data-theme', 'light');
+      html.classList.remove('dark', 'app-shell-locked');
+      body.classList.remove('app-shell-locked');
     } else {
-      document.documentElement.setAttribute('data-theme', theme);
+      html.setAttribute('data-theme', theme);
       if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
+        html.classList.add('dark');
       } else {
-        document.documentElement.classList.remove('dark');
+        html.classList.remove('dark');
       }
+      html.classList.add('app-shell-locked');
+      body.classList.add('app-shell-locked');
+      window.scrollTo(0, 0);
     }
+
+    return () => {
+      html.classList.remove('app-shell-locked');
+      body.classList.remove('app-shell-locked');
+    };
   }, [currentView, theme]);
 
   // Boot: handle the Supabase email-confirmation callback, then initialise auth.
@@ -969,7 +982,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="h-[100dvh] max-h-[100dvh] min-h-[100dvh] flex flex-col w-full transition-colors duration-500 overflow-hidden"
+      className="fixed inset-0 flex flex-col w-full transition-colors duration-500 overflow-hidden overscroll-none"
       style={{
         backgroundColor: 'var(--vibe-bg)',
         color: 'var(--vibe-ink)',
@@ -978,14 +991,14 @@ export const App: React.FC = () => {
       {transitionStage !== 'idle' && <div className="peaceful-top-beam" aria-hidden="true" />}
 
       {!isOnline && (
-        <div className="w-full bg-amber-600 dark:bg-amber-700 text-white text-xs font-medium text-center py-1.5 px-4 flex items-center justify-center gap-2 shadow-xs transition-all">
+        <div className="flex-shrink-0 w-full bg-amber-600 dark:bg-amber-700 text-white text-xs font-medium text-center py-1.5 px-4 flex items-center justify-center gap-2 shadow-xs transition-all">
           <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
           <span>You are offline. Reading timer and cached summaries remain accessible.</span>
         </div>
       )}
 
       {isGuest && !isGuestBannerDismissed && (
-        <div className="w-full bg-amber-500/10 dark:bg-amber-500/15 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs py-2 px-3 sm:px-6 flex items-center justify-between gap-3 shadow-2xs transition-all animate-in fade-in duration-200 select-none">
+        <div className="flex-shrink-0 w-full bg-amber-500/10 dark:bg-amber-500/15 border-b border-amber-500/20 text-amber-900 dark:text-amber-200 text-xs py-2 px-3 sm:px-6 flex items-center justify-between gap-3 shadow-2xs transition-all animate-in fade-in duration-200 select-none">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0 animate-pulse" />
             <span className="truncate">

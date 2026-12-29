@@ -535,7 +535,7 @@ export const Header: React.FC<HeaderProps> = ({
   const currentStreak = user?.currentStreak ?? 0;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-vibe-bg/92 backdrop-blur-md transition-colors duration-300">
+    <header className="relative flex-shrink-0 z-40 w-full bg-vibe-bg pt-[env(safe-area-inset-top)] transition-colors duration-300">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-[78px] flex items-center gap-3 sm:gap-4 lg:gap-5">
 
         {/* Left Brand Column — Strictly Aligned to Left Sidebar Width; Click Toggles Sidebar (Desktop) or Returns to Explore (Mobile) */}
@@ -795,7 +795,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile search drawer */}
       {isMobileSearchOpen && (
-        <div className="md:hidden px-4 pb-3 pt-2 border-t border-vibe-border/60 relative bg-vibe-bg/98 backdrop-blur-md" ref={mobileSearchRef}>
+        <div className="md:hidden px-4 pb-3 pt-2 border-t border-vibe-border/60 relative bg-vibe-bg" ref={mobileSearchRef}>
           <div className="relative flex items-center bg-vibe-card border border-vibe-border rounded-full focus-within:border-vibe-ink-muted/50">
             {isOffline && typeof navigator !== 'undefined' && !navigator.onLine ? (
               <WifiOff className="absolute left-3.5 w-4 h-4 text-amber-500 pointer-events-none" strokeWidth={1.75} />
