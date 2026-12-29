@@ -24,12 +24,10 @@ import {
   AlertCircle,
   MoreHorizontal,
   Check,
-  Play,
   Plus,
   Clock,
   Star,
-  ArrowUpRight,
-  SlidersHorizontal
+  ArrowUpRight
 } from 'lucide-react';
 import { 
   CURATED_CATEGORIES, 
@@ -584,9 +582,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [popularBooks, setPopularBooks] = useState<SuggestedBook[]>([]);
   const [loadingPopular, setLoadingPopular] = useState(true);
 
-  // Curated Collections paired series index
-  const [collectionIdx, setCollectionIdx] = useState(0);
-
   // Weekly Schedule Reading state
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDateIso, setSelectedDateIso] = useState(() => new Date().toISOString().split('T')[0]);
@@ -690,7 +685,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   }, [weekOffset, minutesByDate]);
 
   const selectedDayMinutes = minutesByDate[selectedDateIso] || 0;
-  const activeCollection = CATEGORY_CONFIGS[collectionIdx % CATEGORY_CONFIGS.length];
 
   // Search state
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery || '');
@@ -1078,10 +1072,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <div className="space-y-6">
           {/* Top 12-Column Aligned Bento Workspace Grid */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-            {/* LEFT 8 COLUMNS: Greeting + Active Focus Bar + Book Spotlight + Quick Shelves */}
+            {/* LEFT 8 COLUMNS: Greeting + Book Spotlight + Quick Shelves */}
             <div className="xl:col-span-8 flex flex-col gap-5 min-w-0">
-              {/* Row 1: Greeting Header + Active Book Focus Player Strip */}
-              <div className="editorial-card p-5 sm:p-6 space-y-4">
+              {/* Row 1: Greeting Header */}
+              <div className="editorial-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h1 className="font-display text-2xl sm:text-[28px] font-normal tracking-tight text-vibe-ink leading-tight">
@@ -1113,107 +1107,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         <span>Add Your Goal</span>
                       </button>
                     )}
-                  </div>
-                </div>
-
-                {/* Recessed Inner Strip: Book of the Week Quick Focus Bar + Mini Action Tiles */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                  <div className="md:col-span-8 bg-[#F5F2EA] dark:bg-vibe-card-subtle rounded-[18px] p-2.5 px-3 flex items-center justify-between gap-3 min-w-0">
-                    <div
-                      onClick={() =>
-                        onViewBookDetails({
-                          title: bookOfTheWeek.title,
-                          author: bookOfTheWeek.author,
-                          coverImageUrl: bookOfTheWeek.coverImageUrl,
-                          firstPublishYear: bookOfTheWeek.firstPublishYear,
-                          workKey: bookOfTheWeek.workKey,
-                          description: bookOfTheWeek.description || bookOfTheWeek.tagline,
-                        })
-                      }
-                      className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group"
-                    >
-                      <div className="w-11 h-12 rounded-[10px] overflow-hidden shadow-xs flex-shrink-0 border border-black/10">
-                        <SmartBookCover
-                          title={bookOfTheWeek.title}
-                          author={bookOfTheWeek.author}
-                          src={bookOfTheWeek.coverImageUrl}
-                          showSpineLight={false}
-                          className="w-full h-full"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
-                          {bookOfTheWeek.title}
-                        </p>
-                        <p className="text-[11px] text-vibe-ink-muted truncate">
-                          {bookOfTheWeek.author}
-                        </p>
-                        {/* Calm decorative rhythm indicator */}
-                        <div className="hidden sm:flex items-center gap-[3px] mt-1.5" aria-hidden="true">
-                          {[35, 65, 90, 50, 80, 45, 95, 60, 40, 75, 55, 85, 45, 70, 35, 60].map((h, i) => (
-                            <span
-                              key={i}
-                              className={`w-[2px] rounded-full ${
-                                i < 9 ? 'bg-[#181A1C] dark:bg-vibe-accent' : 'bg-vibe-border'
-                              }`}
-                              style={{ height: `${Math.round(h / 9)}px` }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 flex-shrink-0">
-                      <span className="hidden sm:inline font-mono text-[11px] text-vibe-ink-muted">
-                        {bookOfTheWeek.readTimeMinutes}m brief
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onStartTimer(
-                            bookOfTheWeek.title,
-                            bookOfTheWeek.author,
-                            bookOfTheWeek.coverImageUrl
-                          )
-                        }
-                        title={`Start reading timer for ${bookOfTheWeek.title}`}
-                        aria-label={`Start reading ${bookOfTheWeek.title}`}
-                        className="w-9 h-9 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-4 grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setCollectionIdx((prev) => (prev + 1) % CATEGORY_CONFIGS.length)}
-                      className="rounded-[18px] bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover p-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer"
-                      title="Cycle curated shelf"
-                    >
-                      <SlidersHorizontal className="w-4 h-4 text-vibe-ink" />
-                      <span className="text-[11px] font-medium text-vibe-ink">Next Shelf</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory(activeCollection.name)}
-                      className="rounded-[18px] bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover p-2.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer"
-                      title={`Open ${activeCollection.shelfTitle}`}
-                    >
-                      <div className="flex items-center -space-x-1.5">
-                        <span className="w-4 h-4 rounded-full bg-vibe-accent text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-[#F5F2EA] dark:ring-vibe-card-subtle">
-                          B
-                        </span>
-                        <span className="w-4 h-4 rounded-full bg-amber-400 text-[#181A1C] text-[9px] font-bold flex items-center justify-center ring-2 ring-[#F5F2EA] dark:ring-vibe-card-subtle">
-                          S
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-medium text-vibe-ink truncate max-w-full px-1">
-                        Collections
-                      </span>
-                    </button>
                   </div>
                 </div>
               </div>
