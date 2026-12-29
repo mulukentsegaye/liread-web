@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   TrendingUp, 
   Flame, 
-  Filter,
   Search,
   Loader2,
   X,
@@ -16,6 +15,7 @@ import {
   User,
   Briefcase,
   Atom,
+  Cpu,
   Palette,
   Feather,
   ShieldAlert,
@@ -560,11 +560,24 @@ const CategoryBrowseView: React.FC<{
   );
 };
 
-const POPULAR_SHELF_OPTIONS = [
-  { label: 'Popular', slug: 'fiction', category: 'Masterpiece Fiction' as CuratedCategory },
-  { label: 'Philosophy', slug: 'philosophy', category: 'Philosophy' as CuratedCategory },
-  { label: 'Habits', slug: 'self-help', category: 'Habits & Focus' as CuratedCategory },
-  { label: 'Sci-Fi', slug: 'science_fiction', category: 'Sci-Fi & Fantasy' as CuratedCategory },
+interface ShelfTabOption {
+  id: string;
+  label: string;
+  slug: string;
+  category: CuratedCategory;
+}
+
+const POPULAR_SHELF_OPTIONS: ShelfTabOption[] = [
+  { id: 'popular', label: 'Popular', slug: 'fiction', category: 'Masterpiece Fiction' },
+  ...CURATED_CATEGORIES.filter((cat): cat is Exclude<CuratedCategory, 'All'> => cat !== 'All').map((cat) => {
+    const cfg = CATEGORY_CONFIGS.find((c) => c.name === cat);
+    return {
+      id: cfg?.id ?? cat.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      label: cat,
+      slug: cfg?.subjectSlug ?? cat.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+      category: cat,
+    };
+  }),
 ];
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
@@ -1378,29 +1391,18 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           </div>
 
-          {/* Popular Now: 4 Aligned Quest-Inspired Horizontal Book Bento Cards */}
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h2 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
-                  Popular Now
+          {/* Unified Discovery Bar: Popular Now + All 13 Genres */}
+          <section id="explore-categories-bar" className="space-y-4 pt-1">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <h2 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink truncate">
+                  {(POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).id === 'popular'
+                    ? 'Popular Now'
+                    : (POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).label}
                 </h2>
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-                  {POPULAR_SHELF_OPTIONS.map((opt, idx) => (
-                    <button
-                      key={opt.slug}
-                      type="button"
-                      onClick={() => setPopularShelfIdx(idx)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-                        popularShelfIdx === idx
-                          ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
-                          : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <span className="text-[11px] text-vibe-ink-muted font-mono flex-shrink-0">
+                  · {CURATED_CATEGORIES.length - 1} Genres
+                </span>
               </div>
 
               <button
@@ -1410,10 +1412,37 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     (POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).category
                   )
                 }
-                className="text-xs font-medium text-vibe-accent hover:underline cursor-pointer"
+                className="text-xs font-medium text-vibe-accent hover:underline cursor-pointer flex-shrink-0"
               >
                 See full shelf →
               </button>
+            </div>
+
+            {/* Single Horizontal Scrollable Pill Bar: Popular + all 13 genres */}
+            <div
+              role="tablist"
+              aria-label="Explore genres"
+              className="flex items-center gap-2 overflow-x-auto pb-1 pr-2 sm:pr-0 scrollbar-none"
+            >
+              {POPULAR_SHELF_OPTIONS.map((opt, idx) => {
+                const isActive = popularShelfIdx === idx;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setPopularShelfIdx(idx)}
+                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                        : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
 
             {loadingPopular ? (
@@ -1507,164 +1536,133 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 Could not load shelf previews right now.
               </div>
             )}
-          </section>
 
-          {/* Discovery Bar: Search Input + Category Filter Pills */}
-          <div id="explore-categories-bar" className="space-y-4 pt-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-vibe-ink">
-                <Filter className="w-3.5 h-3.5 text-vibe-accent" />
-                <span>Explore by Category</span>
-                <span className="text-[11px] text-vibe-ink-muted font-mono">
-                  · {CURATED_CATEGORIES.length - 1} Genres
-                </span>
+            {/* Inline Catalog Search */}
+            <div ref={searchContainerRef} className="w-full sm:w-80 relative text-left pt-2">
+              <div className="relative flex items-center">
+                <Search className="w-3.5 h-3.5 text-vibe-ink-muted absolute left-3.5 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSearchQuery(val);
+                    pageCacheRef.current.clear();
+                    setCurrentPage(1);
+                    setShowResults(true);
+                  }}
+                  onFocus={() => {
+                    if (searchQuery.trim().length >= 2) setShowResults(true);
+                  }}
+                  placeholder="Search catalog by title or author..."
+                  className="w-full h-9 pl-9 pr-9 rounded-full bg-vibe-card border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent transition-colors"
+                />
+                {isSearching ? (
+                  <Loader2 className="w-3.5 h-3.5 text-vibe-accent animate-spin absolute right-3 pointer-events-none" />
+                ) : searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 p-1 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
               </div>
 
-              {/* Clean Borderless Inline Catalog Search */}
-              <div ref={searchContainerRef} className="w-full sm:w-72 md:w-80 relative text-left">
-                <div className="relative flex items-center">
-                  <Search className="w-3.5 h-3.5 text-vibe-ink-muted absolute left-3.5 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setSearchQuery(val);
-                      pageCacheRef.current.clear();
-                      setCurrentPage(1);
-                      setShowResults(true);
-                    }}
-                    onFocus={() => {
-                      if (searchQuery.trim().length >= 2) setShowResults(true);
-                    }}
-                    placeholder="Search catalog by title or author..."
-                    className="w-full h-9 pl-9 pr-9 rounded-full bg-vibe-card border border-vibe-border text-xs text-vibe-ink placeholder:text-vibe-ink-muted focus:outline-none focus:border-vibe-accent transition-colors"
-                  />
-                  {isSearching ? (
-                    <Loader2 className="w-3.5 h-3.5 text-vibe-accent animate-spin absolute right-3 pointer-events-none" />
-                  ) : searchQuery ? (
-                    <button
-                      type="button"
-                      onClick={handleClearSearch}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 p-1 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  ) : null}
-                </div>
-
-                {/* Quick Dropdown preview */}
-                {showResults && searchQuery.trim().length >= 2 && (
-                  <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-[20px] border border-black/[0.06] dark:border-white/[0.08] bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-80 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-4 py-2.5 bg-[#F5F2EA] dark:bg-vibe-card-subtle border-b border-vibe-border/60 flex items-center justify-between text-xs text-vibe-ink-muted font-medium">
-                      {isOffline ? (
-                        <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
-                          <WifiOff className="w-3.5 h-3.5" />
-                          Offline Search
-                        </span>
-                      ) : (
-                        <span className="flex items-center gap-1.5 text-vibe-ink font-semibold">
-                          <BookOpen className="w-4 h-4 text-vibe-accent" />
-                          Quick Results
-                        </span>
-                      )}
-                      {totalFound > 0 && (
-                        <span className="text-[11px] text-vibe-ink-muted tabular-nums">
-                          {totalFound.toLocaleString()} {totalFound === 1 ? 'book' : 'books'} found
-                        </span>
-                      )}
-                    </div>
-
-                    {isSearching && suggestions.length === 0 ? (
-                      <div className="p-2 space-y-1">
-                        {[1, 2, 3].map((i) => (
-                          <div key={i} className="p-2.5 flex items-center gap-3 animate-pulse">
-                            <div className="w-9 aspect-[2/3] rounded-[6px] bg-vibe-border/60 flex-shrink-0" />
-                            <div className="flex-1 min-w-0 space-y-2">
-                              <div className="h-3.5 bg-vibe-border/60 rounded-full w-3/5" />
-                              <div className="h-2.5 bg-vibe-border/40 rounded-full w-2/5" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : suggestions.length > 0 ? (
-                      <div className="divide-y divide-vibe-border/40">
-                        {suggestions.map((book) => (
-                          <div
-                            key={book.id}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => handleSelectBook(book)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                handleSelectBook(book);
-                              }
-                            }}
-                            className="p-3 px-4 hover:bg-[#F5F2EA]/70 dark:hover:bg-vibe-card-subtle/80 flex items-center justify-between gap-3 transition-colors group cursor-pointer outline-none focus-visible:bg-vibe-card-subtle text-left"
-                            title={`View book details for "${book.title}"`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <div className="w-9 aspect-[2/3] rounded-[6px] overflow-hidden flex-shrink-0 shadow-sm border border-black/[0.08] dark:border-white/10">
-                                <SmartBookCover
-                                  title={book.title}
-                                  author={book.author}
-                                  src={book.coverThumbnailUrl || book.coverImageUrl}
-                                  showSpineLight={false}
-                                  className="w-full h-full"
-                                />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-xs sm:text-sm font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
-                                  {book.title}
-                                </p>
-                                <p className="text-[11px] text-vibe-ink-muted truncate">
-                                  {book.author}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex-shrink-0 pr-1 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
-                              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+              {/* Quick Dropdown preview */}
+              {showResults && searchQuery.trim().length >= 2 && (
+                <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-[20px] border border-black/[0.06] dark:border-white/[0.08] bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-80 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+                  <div className="px-4 py-2.5 bg-[#F5F2EA] dark:bg-vibe-card-subtle border-b border-vibe-border/60 flex items-center justify-between text-xs text-vibe-ink-muted font-medium">
+                    {isOffline ? (
+                      <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
+                        <WifiOff className="w-3.5 h-3.5" />
+                        Offline Search
+                      </span>
                     ) : (
-                      <div className="p-6 text-center text-xs text-vibe-ink-muted space-y-1">
-                        <p className="font-semibold text-vibe-ink">No books found for "{searchQuery}"</p>
-                        <p className="text-[11px] text-vibe-ink-muted/80">Try checking the spelling or searching another title or author.</p>
-                      </div>
+                      <span className="flex items-center gap-1.5 text-vibe-ink font-semibold">
+                        <BookOpen className="w-4 h-4 text-vibe-accent" />
+                        Quick Results
+                      </span>
+                    )}
+                    {totalFound > 0 && (
+                      <span className="text-[11px] text-vibe-ink-muted tabular-nums">
+                        {totalFound.toLocaleString()} {totalFound === 1 ? 'book' : 'books'} found
+                      </span>
                     )}
                   </div>
-                )}
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 pr-1 sm:pr-0 scrollbar-none">
-              {CURATED_CATEGORIES.map((cat) => {
-                const isSelected = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
-                        : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
+                  {isSearching && suggestions.length === 0 ? (
+                    <div className="p-2 space-y-1">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="p-2.5 flex items-center gap-3 animate-pulse">
+                          <div className="w-9 aspect-[2/3] rounded-[6px] bg-vibe-border/60 flex-shrink-0" />
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <div className="h-3.5 bg-vibe-border/60 rounded-full w-3/5" />
+                            <div className="h-2.5 bg-vibe-border/40 rounded-full w-2/5" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : suggestions.length > 0 ? (
+                    <div className="divide-y divide-vibe-border/40">
+                      {suggestions.map((book) => (
+                        <div
+                          key={book.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => handleSelectBook(book)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleSelectBook(book);
+                            }
+                          }}
+                          className="p-3 px-4 hover:bg-[#F5F2EA]/70 dark:hover:bg-vibe-card-subtle/80 flex items-center justify-between gap-3 transition-colors group cursor-pointer outline-none focus-visible:bg-vibe-card-subtle text-left"
+                          title={`View book details for "${book.title}"`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="w-9 aspect-[2/3] rounded-[6px] overflow-hidden flex-shrink-0 shadow-sm border border-black/[0.08] dark:border-white/10">
+                              <SmartBookCover
+                                title={book.title}
+                                author={book.author}
+                                src={book.coverThumbnailUrl || book.coverImageUrl}
+                                showSpineLight={false}
+                                className="w-full h-full"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs sm:text-sm font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
+                                {book.title}
+                              </p>
+                              <p className="text-[11px] text-vibe-ink-muted truncate">
+                                {book.author}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex-shrink-0 pr-1 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
+                            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-6 text-center text-xs text-vibe-ink-muted space-y-1">
+                      <p className="font-semibold text-vibe-ink">No books found for "{searchQuery}"</p>
+                      <p className="text-[11px] text-vibe-ink-muted/80">Try checking the spelling or searching another title or author.</p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
+          </section>
 
           {/* Curated Global Shelves */}
           <div className="space-y-12 sm:space-y-14">
-            {CATEGORY_CONFIGS.slice(0, 4).map((config) => {
+            {CATEGORY_CONFIGS.filter((c) =>
+              ['philosophy', 'psychology', 'habits', 'fiction'].includes(c.id)
+            ).map((config) => {
               return (
                 <HorizontalBookShelf
                   key={config.id}

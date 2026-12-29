@@ -58,7 +58,7 @@ export interface CategoryConfig {
   subjectSlug: string;
   shelfTitle: string;
   tagline: string;
-  iconName: 'Compass' | 'Brain' | 'TrendingUp' | 'BookOpen' | 'Flame' | 'Landmark' | 'User' | 'Briefcase' | 'Atom' | 'Palette' | 'Feather' | 'ShieldAlert';
+  iconName: 'Compass' | 'Brain' | 'TrendingUp' | 'BookOpen' | 'Flame' | 'Landmark' | 'User' | 'Briefcase' | 'Atom' | 'Cpu' | 'Palette' | 'Feather' | 'ShieldAlert';
   badgeLabel: string;
 }
 
@@ -71,6 +71,15 @@ export const CATEGORY_CONFIGS: CategoryConfig[] = [
     tagline: 'Stoicism, existential ethics, ancient dialogues, and timeless questions on the good life.',
     iconName: 'Compass',
     badgeLabel: 'Deep Thought',
+  },
+  {
+    id: 'technology',
+    name: 'Technology',
+    subjectSlug: 'technology',
+    shelfTitle: 'Technology & Computing',
+    tagline: 'Software craftsmanship, computing history, artificial intelligence, and digital systems.',
+    iconName: 'Cpu',
+    badgeLabel: 'Systems & Code',
   },
   {
     id: 'psychology',
