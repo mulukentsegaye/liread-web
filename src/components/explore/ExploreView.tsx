@@ -26,11 +26,9 @@ import {
   Check,
   Plus,
   Clock,
-  Star,
   ArrowUpRight
 } from 'lucide-react';
 import { 
-  CURATED_CATEGORIES, 
   CuratedCategory, 
   CATEGORY_CONFIGS, 
   CategoryConfig 
@@ -560,26 +558,6 @@ const CategoryBrowseView: React.FC<{
   );
 };
 
-interface ShelfTabOption {
-  id: string;
-  label: string;
-  slug: string;
-  category: CuratedCategory;
-}
-
-const POPULAR_SHELF_OPTIONS: ShelfTabOption[] = [
-  { id: 'popular', label: 'Popular', slug: 'fiction', category: 'Masterpiece Fiction' },
-  ...CURATED_CATEGORIES.filter((cat): cat is Exclude<CuratedCategory, 'All'> => cat !== 'All').map((cat) => {
-    const cfg = CATEGORY_CONFIGS.find((c) => c.name === cat);
-    return {
-      id: cfg?.id ?? cat.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      label: cat,
-      slug: cfg?.subjectSlug ?? cat.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-      category: cat,
-    };
-  }),
-];
-
 export const ExploreView: React.FC<ExploreViewProps> = ({
   onViewBookDetails,
   onStartTimer,
@@ -600,11 +578,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [bookOfTheWeek, setBookOfTheWeek] = useState(() => getBookOfTheWeek());
   const daysRemainingInWeek = useMemo(() => getDaysRemainingInWeek(), []);
 
-  // Popular Now shelf state (4 borderless floating volumes in split showcase)
-  const [popularShelfIdx, setPopularShelfIdx] = useState(0);
-  const [popularBooks, setPopularBooks] = useState<SuggestedBook[]>([]);
-  const [loadingPopular, setLoadingPopular] = useState(true);
-
   // Weekly Schedule Reading state
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedDateIso, setSelectedDateIso] = useState(() => new Date().toISOString().split('T')[0]);
@@ -620,29 +593,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       active = false;
     };
   }, []);
-
-  // Ensure Popular Now books load dynamically from Open Library shelf API
-  useEffect(() => {
-    let active = true;
-    setLoadingPopular(true);
-    const activeOption = POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0];
-    bookSearchService
-      .getShelfBooks(activeOption.slug, 8)
-      .then((res) => {
-        if (active) {
-          setPopularBooks(res || []);
-        }
-      })
-      .catch(() => {
-        if (active) setPopularBooks([]);
-      })
-      .finally(() => {
-        if (active) setLoadingPopular(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [popularShelfIdx]);
 
   // Ensure Reader Friends feed has recent community insights when Community UI is enabled
   useEffect(() => {
@@ -1391,154 +1341,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           </div>
 
-          {/* Unified Discovery Bar: Popular Now + All 13 Genres */}
-          <section id="explore-categories-bar" className="space-y-4 pt-1">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-baseline gap-2 min-w-0">
-                <h2 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink truncate">
-                  {(POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).id === 'popular'
-                    ? 'Popular Now'
-                    : (POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).label}
-                </h2>
-                <span className="text-[11px] text-vibe-ink-muted font-mono flex-shrink-0">
-                  · {CURATED_CATEGORIES.length - 1} Genres
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setSelectedCategory(
-                    (POPULAR_SHELF_OPTIONS[popularShelfIdx] || POPULAR_SHELF_OPTIONS[0]).category
-                  )
-                }
-                className="text-xs font-medium text-vibe-accent hover:underline cursor-pointer flex-shrink-0"
-              >
-                See full shelf →
-              </button>
-            </div>
-
-            {/* Single Horizontal Scrollable Pill Bar: Popular + all 13 genres */}
-            <div
-              role="tablist"
-              aria-label="Explore genres"
-              className="flex items-center gap-2 overflow-x-auto pb-1 pr-2 sm:pr-0 scrollbar-none"
-            >
-              {POPULAR_SHELF_OPTIONS.map((opt, idx) => {
-                const isActive = popularShelfIdx === idx;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setPopularShelfIdx(idx)}
-                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
-                        : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {loadingPopular ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="editorial-card p-4 h-32 animate-pulse flex items-center gap-3">
-                    <div className="flex-1 space-y-2">
-                      <div className="h-3.5 bg-vibe-border/60 rounded w-3/4" />
-                      <div className="h-2.5 bg-vibe-border/50 rounded w-1/2" />
-                    </div>
-                    <div className="w-16 h-24 rounded-[8px] bg-vibe-border/60 flex-shrink-0" />
-                  </div>
-                ))}
-              </div>
-            ) : popularBooks.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                {popularBooks.slice(0, 4).map((b) => (
-                  <div
-                    key={b.id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() =>
-                      onViewBookDetails({
-                        title: b.title,
-                        author: b.author,
-                        coverImageUrl: b.coverImageUrl,
-                        firstPublishYear: b.firstPublishYear,
-                        workKey: b.workKey,
-                        ratingAverage: b.ratingAverage,
-                        ratingCount: b.ratingCount,
-                      })
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onViewBookDetails({
-                          title: b.title,
-                          author: b.author,
-                          coverImageUrl: b.coverImageUrl,
-                          firstPublishYear: b.firstPublishYear,
-                          workKey: b.workKey,
-                          ratingAverage: b.ratingAverage,
-                          ratingCount: b.ratingCount,
-                        });
-                      }
-                    }}
-                    className="editorial-card p-4 flex items-center justify-between gap-3.5 hover:border-vibe-accent/40 hover:-translate-y-0.5 transition-all cursor-pointer group"
-                  >
-                    <div className="min-w-0 flex-1 flex flex-col justify-between h-full space-y-2">
-                      <div>
-                        <h3 className="font-display text-[15px] font-medium text-vibe-ink group-hover:text-vibe-accent transition-colors leading-snug line-clamp-2">
-                          {b.title}
-                        </h3>
-                        <p className="text-[11px] text-vibe-ink-muted truncate mt-0.5">
-                          By {b.author}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {typeof b.ratingAverage === 'number' && b.ratingAverage > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500">
-                            <Star className="w-3 h-3 fill-current" />
-                            <span>{b.ratingAverage.toFixed(1)}</span>
-                          </span>
-                        ) : null}
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-[10px] font-medium">
-                          Explore
-                        </span>
-                        {b.firstPublishYear && (
-                          <span className="px-2 py-0.5 rounded-full bg-vibe-card-subtle text-vibe-ink-muted text-[10px] font-mono">
-                            {b.firstPublishYear}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="w-16 h-24 rounded-[10px] overflow-hidden shadow-md flex-shrink-0 border border-black/10">
-                      <SmartBookCover
-                        title={b.title}
-                        author={b.author}
-                        src={sanitizeOpenLibraryCover(b.title, b.author, b.coverImageUrl || b.coverThumbnailUrl)}
-                        showSpineLight={false}
-                        className="w-full h-full group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="editorial-card p-8 text-center text-xs text-vibe-ink-muted">
-                Could not load shelf previews right now.
-              </div>
-            )}
-
+          {/* Inline Catalog Search & Book Exploration Anchor */}
+          <section id="explore-categories-bar" className="pt-1">
             {/* Inline Catalog Search */}
-            <div ref={searchContainerRef} className="w-full sm:w-80 relative text-left pt-2">
+            <div ref={searchContainerRef} className="w-full sm:w-80 relative text-left">
               <div className="relative flex items-center">
                 <Search className="w-3.5 h-3.5 text-vibe-ink-muted absolute left-3.5 pointer-events-none" />
                 <input
