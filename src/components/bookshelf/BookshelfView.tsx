@@ -238,7 +238,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
       {effectiveSubTab === 'bookshelf' ? (
         <div className="space-y-5">
           {/* Bookshelf Category Filter Pills (Explore Bento Pill Pod style) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 pr-1 sm:pr-0 scrollbar-none">
             {[
               { id: 'all' as const, label: 'All Books', count: countAll },
               { id: 'want_to_read' as const, label: 'Want to Read', count: countWant },

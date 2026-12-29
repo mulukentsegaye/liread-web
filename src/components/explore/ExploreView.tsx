@@ -258,7 +258,7 @@ const HorizontalBookShelf: React.FC<{
       {/* Horizontal Scroll Track */}
       <div
         ref={scrollRef}
-        className="flex gap-5 sm:gap-6 overflow-x-auto scroll-smooth py-3 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none snap-x snap-mandatory"
+        className="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth py-3 pr-2 sm:pr-0 scrollbar-none snap-x snap-proximity"
       >
         {isLoading && books.length === 0 ? (
           Array.from({ length: 6 }).map((_, i) => (
@@ -1681,7 +1681,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scrollbar-none">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 pr-1 sm:pr-0 scrollbar-none">
               {CURATED_CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat;
                 return (
