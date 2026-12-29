@@ -1126,10 +1126,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 </div>
               </div>
 
-              {/* Row 2: Featured Spotlight Card + 3 Stacked Genre Bento Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 flex-1">
-                {/* Featured Volume Bento Card (7/12) */}
-                <div className="md:col-span-7 editorial-card p-5 flex flex-col justify-between gap-4">
+              {/* Row 2: Featured Spotlight Card (Full Width) */}
+              <div className="editorial-card p-5 flex flex-col justify-between gap-4 flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-vibe-accent font-medium">
@@ -1254,44 +1252,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     </div>
                   </div>
                 </div>
-
-                {/* Stacked Genre Shortcut Cards (5/12 — matching Quest middle stack) */}
-                <div className="md:col-span-5 flex flex-col gap-3.5 justify-between">
-                  {[
-                    CATEGORY_CONFIGS[0], // Philosophy
-                    CATEGORY_CONFIGS[2], // Habits & Focus
-                    CATEGORY_CONFIGS[3], // Masterpiece Fiction
-                  ].map((catConfig, idx) => (
-                    <button
-                      key={catConfig.id}
-                      type="button"
-                      onClick={() => setSelectedCategory(catConfig.name)}
-                      className="flex-1 editorial-card px-4 py-3.5 flex items-center justify-between gap-3 hover:border-vibe-accent/40 hover:-translate-y-0.5 transition-all cursor-pointer group text-left"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div
-                          className={`w-11 h-11 rounded-[14px] flex items-center justify-center flex-shrink-0 transition-colors ${
-                            idx === 0
-                              ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
-                              : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink'
-                          }`}
-                        >
-                          {getCategoryIcon(catConfig.iconName)}
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[11px] text-vibe-ink-muted block truncate">
-                            {catConfig.badgeLabel}
-                          </span>
-                          <p className="text-sm font-semibold text-vibe-ink group-hover:text-vibe-accent transition-colors truncate">
-                            {catConfig.name}
-                          </p>
-                        </div>
-                      </div>
-                      <ArrowUpRight className="w-4 h-4 text-vibe-ink-muted group-hover:text-vibe-accent flex-shrink-0 transition-colors" />
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
 
             {/* RIGHT 4 COLUMNS: Weekly Calendar Card + Live Co-Reading Widget */}
