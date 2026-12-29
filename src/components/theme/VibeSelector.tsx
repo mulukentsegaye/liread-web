@@ -38,7 +38,7 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
     {
       id: 'light',
       name: 'Light Mode',
-      desc: 'Whitey-Silver (#F3F4F6) with Forest Botanical (#2D6A4F) accents',
+      desc: 'Warm Cream (#F4F1EA) with Forest Botanical (#2D6A4F) accents',
       icon: Sun,
     },
     {
@@ -58,11 +58,11 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
     >
       <div 
         ref={popoverRef}
-        className="relative w-full max-w-sm rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-5 text-vibe-ink animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-sm rounded-[22px] bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] shadow-vibe-elevated p-5 sm:p-6 text-vibe-ink animate-in zoom-in-95 duration-200"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-vibe-border mb-4">
+        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.08] mb-4">
           <div>
-            <h2 id="theme-selector-title" className="font-display text-lg font-normal text-vibe-ink">
+            <h2 id="theme-selector-title" className="font-display text-xl font-normal text-vibe-ink">
               Appearance
             </h2>
             <p className="text-xs text-vibe-ink-muted">
@@ -73,13 +73,13 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-[3px] flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {themes.map((t) => {
             const Icon = t.icon;
             const isSelected = theme === t.id;
@@ -91,15 +91,17 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
                   setTheme(t.id);
                   onClose();
                 }}
-                className={`w-full min-h-[56px] p-3 rounded-[3px] flex items-center justify-between text-left transition-colors border cursor-pointer ${
+                className={`w-full min-h-[60px] p-3.5 rounded-[16px] flex items-center justify-between text-left transition-colors border cursor-pointer ${
                   isSelected
-                    ? 'bg-vibe-accent-subtle border-vibe-accent'
-                    : 'bg-vibe-card-subtle border-vibe-border hover:border-vibe-ink-muted/30'
+                    ? 'bg-[#F5F2EA] dark:bg-vibe-accent-subtle border-[#181A1C]/25 dark:border-vibe-accent/50'
+                    : 'bg-[#F5F2EA]/60 dark:bg-vibe-card-subtle border-transparent hover:bg-[#ECE8DD]/80 dark:hover:bg-vibe-card-hover'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-9 h-9 rounded-[3px] flex items-center justify-center flex-shrink-0 ${
-                    isSelected ? 'bg-vibe-accent text-white' : 'bg-vibe-card text-vibe-ink-muted'
+                  <div className={`w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0 ${
+                    isSelected
+                      ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
+                      : 'bg-vibe-card text-vibe-ink-muted'
                   }`}>
                     <Icon className="w-5 h-5" />
                   </div>
@@ -114,7 +116,7 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
                 </div>
 
                 {isSelected && (
-                  <Check className="w-4 h-4 text-vibe-accent flex-shrink-0 ml-2" />
+                  <Check className="w-4 h-4 text-vibe-ink dark:text-vibe-accent flex-shrink-0 ml-2" />
                 )}
               </button>
             );

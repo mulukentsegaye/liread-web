@@ -251,26 +251,28 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
       onClick={handleClose}
     >
       <div 
-        className="w-full max-w-lg rounded-[4px] p-5 sm:p-7 bg-vibe-card border border-vibe-border text-vibe-ink shadow-vibe-elevated flex flex-col justify-between overflow-y-auto max-h-[92vh] transition-all duration-300"
+        className="w-full max-w-lg rounded-[22px] p-5 sm:p-7 bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] text-vibe-ink shadow-vibe-elevated flex flex-col justify-between overflow-y-auto max-h-[92vh] transition-all duration-300"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-4">
           
           {/* Header */}
-          <div className="flex items-center justify-between pb-3.5 border-b border-vibe-border/80">
+          <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleClose}
                 aria-label="Back"
-                className="w-8 h-8 flex items-center justify-center rounded-[3px] border border-vibe-border bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover transition-colors cursor-pointer"
                 title="Back"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
               </button>
 
-              <div className="flex items-center gap-2 text-vibe-accent">
-                <Quote className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[10px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
+                  <Quote className="w-3.5 h-3.5" strokeWidth={2} />
+                </div>
                 <h2 className="font-display text-xl font-normal tracking-tight text-vibe-ink">
                   Share a Reading Moment
                 </h2>
@@ -280,20 +282,20 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
             <button
               onClick={handleClose}
               aria-label="Close modal"
-              className="w-8 h-8 flex items-center justify-center rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Post Type Selector */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-[3px] bg-vibe-card-subtle border border-vibe-border text-xs font-medium">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-xs font-semibold">
             <button
               type="button"
               onClick={() => setPostType('passage')}
-              className={`py-1.5 px-2 text-center rounded-[2px] transition-all cursor-pointer ${
+              className={`py-2 px-2 text-center rounded-full transition-all cursor-pointer ${
                 postType === 'passage'
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border/60'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -302,9 +304,9 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
             <button
               type="button"
               onClick={() => setPostType('finished_book')}
-              className={`py-1.5 px-2 text-center rounded-[2px] transition-all cursor-pointer ${
+              className={`py-2 px-2 text-center rounded-full transition-all cursor-pointer ${
                 postType === 'finished_book'
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border/60'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -313,9 +315,9 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
             <button
               type="button"
               onClick={() => setPostType('recommendation')}
-              className={`py-1.5 px-2 text-center rounded-[2px] transition-all cursor-pointer ${
+              className={`py-2 px-2 text-center rounded-full transition-all cursor-pointer ${
                 postType === 'recommendation'
-                  ? 'bg-vibe-card text-vibe-accent font-medium shadow-xs border border-vibe-border/60'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -335,7 +337,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                     value={quoteText}
                     onChange={(e) => setQuoteText(e.target.value)}
                     placeholder="“What words stayed with you today? Type or paste a passage...”"
-                    className="w-full text-sm pl-9 pr-3.5 py-3 rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none font-display italic font-normal leading-relaxed resize-none transition-all"
+                    className="w-full text-sm pl-9 pr-3.5 py-3 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none font-display italic font-normal leading-relaxed resize-none transition-all"
                     autoFocus
                   />
                 </div>
@@ -344,8 +346,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
 
             {/* Finished Book Star Rating */}
             {postType === 'finished_book' && (
-              <div className="flex flex-col items-center justify-center p-3.5 rounded-[3px] bg-vibe-card-subtle border border-vibe-border space-y-1.5">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-vibe-ink-muted font-medium">
+              <div className="flex flex-col items-center justify-center p-4 rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
+                <span className="text-[10.5px] font-sans uppercase tracking-[0.12em] text-vibe-ink-muted font-semibold">
                   Your Rating
                 </span>
                 <div className="flex items-center gap-2 text-amber-500">
@@ -357,7 +359,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
                       title={`${star} Star${star > 1 ? 's' : ''}`}
                     >
-                      <Star className={`w-6 h-6 ${star <= rating ? 'fill-current text-amber-500' : 'text-vibe-border stroke-[1.5]'}`} />
+                      <Star className={`w-6 h-6 ${star <= rating ? 'fill-current text-amber-500' : 'text-black/15 dark:text-white/15 stroke-[1.5]'}`} />
                     </button>
                   ))}
                 </div>
@@ -376,7 +378,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       ? 'What were your biggest takeaways or impressions?'
                       : 'Why do you recommend this book to fellow readers?'
                   }
-                  className="w-full text-xs sm:text-sm p-3.5 rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none leading-relaxed resize-none transition-all"
+                  className="w-full text-xs sm:text-sm p-3.5 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/60 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none leading-relaxed resize-none transition-all"
                   autoFocus
                 />
               </div>
@@ -386,9 +388,9 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
             <div className="space-y-1.5">
               {selectedBook || (bookTitle && !showSuggestions) ? (
                 /* Selected Book Card */
-                <div className="flex items-center justify-between p-2.5 rounded-[3px] bg-vibe-card-subtle border border-vibe-border group">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-xs">
+                <div className="flex items-center justify-between p-3 rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle group">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 aspect-[2/3] rounded-[6px] overflow-hidden flex-shrink-0 shadow-xs">
                       <SmartBookCover
                         title={bookTitle}
                         author={bookAuthor || 'Reader'}
@@ -398,14 +400,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-vibe-ink truncate">{bookTitle}</p>
-                      <p className="text-[10px] text-vibe-ink-muted truncate">by {bookAuthor || 'Unknown Author'}</p>
+                      <p className="text-xs font-semibold text-vibe-ink truncate">{bookTitle}</p>
+                      <p className="text-[10.5px] text-vibe-ink-muted truncate">by {bookAuthor || 'Unknown Author'}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={handleClearSelectedBook}
-                    className="text-[11px] font-medium text-vibe-ink-muted hover:text-rose-500 px-2 py-1 rounded-[2px] hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    className="text-[11px] font-semibold text-vibe-ink-muted hover:text-rose-500 px-3 py-1 rounded-full hover:bg-rose-500/10 transition-colors cursor-pointer"
                   >
                     Change
                   </button>
@@ -425,7 +427,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                         if (suggestions.length > 0) setShowSuggestions(true);
                       }}
                       placeholder="Tag book (e.g. Meditations, Rick Rubin...)"
-                      className="w-full text-xs sm:text-sm pl-3.5 pr-8 py-2.5 rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/65 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none transition-all"
+                      className="w-full text-xs sm:text-sm pl-4 pr-9 py-2.5 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/65 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none transition-all"
                       autoComplete="off"
                     />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-vibe-ink-muted pointer-events-none">
@@ -439,24 +441,24 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
 
                   {/* Suggestions Dropdown */}
                   {showSuggestions && bookTitle.trim().length >= 2 && (
-                    <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-[4px] border border-vibe-border bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-56 overflow-y-auto">
-                      <div className="px-3 py-1.5 bg-vibe-card-subtle border-b border-vibe-border flex items-center justify-between text-[10px] text-vibe-ink-muted font-medium">
-                        <span className="flex items-center gap-1.5 text-vibe-ink">
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-[18px] border border-black/[0.06] dark:border-white/[0.08] bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-56 overflow-y-auto">
+                      <div className="px-3.5 py-2 bg-[#F5F2EA] dark:bg-vibe-card-subtle border-b border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between text-[10.5px] text-vibe-ink-muted font-medium">
+                        <span className="flex items-center gap-1.5 text-vibe-ink font-semibold">
                           <BookOpen className="w-3 h-3 text-vibe-accent" />
                           Suggested Editions
                         </span>
-                        <span>{suggestions.length} found</span>
+                        <span className="font-sans tabular-nums">{suggestions.length} found</span>
                       </div>
 
-                      <div className="divide-y divide-vibe-border/40">
+                      <div className="divide-y divide-black/[0.04] dark:divide-white/[0.05]">
                         {suggestions.map((book) => (
                           <button
                             key={book.id}
                             type="button"
                             onClick={() => handleSelectBook(book)}
-                            className="w-full p-2 text-left hover:bg-vibe-card-subtle flex items-center gap-2.5 transition-colors cursor-pointer group"
+                            className="w-full p-2.5 text-left hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle flex items-center gap-3 transition-colors cursor-pointer group"
                           >
-                            <div className="w-6 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-xs">
+                            <div className="w-7 aspect-[2/3] rounded-[6px] overflow-hidden flex-shrink-0 shadow-xs">
                               <SmartBookCover
                                 title={book.title}
                                 author={book.author}
@@ -466,10 +468,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                               />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
+                              <p className="text-xs font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
                                 {book.title}
                               </p>
-                              <p className="text-[10px] text-vibe-ink-muted truncate">by {book.author}</p>
+                              <p className="text-[10.5px] text-vibe-ink-muted truncate">by {book.author}</p>
                             </div>
                           </button>
                         ))}
@@ -482,7 +484,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                     <button
                       type="button"
                       onClick={() => setShowManualAuthor(true)}
-                      className="text-[10px] text-vibe-ink-muted hover:text-vibe-accent mt-1 inline-block transition-colors"
+                      className="text-[10.5px] font-medium text-vibe-ink-muted hover:text-vibe-accent mt-1.5 inline-block transition-colors cursor-pointer"
                     >
                       + Add author name manually
                     </button>
@@ -494,7 +496,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       value={bookAuthor}
                       onChange={(e) => setBookAuthor(e.target.value)}
                       placeholder="Author name (e.g. Rick Rubin)"
-                      className="w-full text-xs p-2 mt-1.5 rounded-lg border border-vibe-border bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:outline-none"
+                      className="w-full text-xs px-3.5 py-2.5 mt-1.5 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-ink-muted/50 focus:bg-vibe-card focus:outline-none"
                     />
                   )}
                 </div>
@@ -516,7 +518,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                 ) : (
                   <div className="space-y-1 animate-in fade-in slide-in-from-top-1 duration-200">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10.5px] font-medium uppercase tracking-wider text-vibe-ink-muted">
+                      <label className="text-[10.5px] font-semibold uppercase tracking-wider text-vibe-ink-muted">
                         Your Thoughts <span className="text-[10px] text-vibe-ink-muted/70 font-normal lowercase">(optional)</span>
                       </label>
                       <button
@@ -525,7 +527,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                           setShowReflection(false);
                           setRecommendationText('');
                         }}
-                        className="text-[10.5px] text-vibe-ink-muted hover:text-rose-500"
+                        className="text-[10.5px] text-vibe-ink-muted hover:text-rose-500 cursor-pointer"
                       >
                         Remove
                       </button>
@@ -535,7 +537,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
                       value={recommendationText}
                       onChange={(e) => setRecommendationText(e.target.value)}
                       placeholder="What made this passage stay with you?"
-                      className="w-full text-xs sm:text-sm p-2.5 rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none resize-none"
+                      className="w-full text-xs sm:text-sm p-3 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none resize-none"
                       autoFocus
                     />
                   </div>
@@ -545,23 +547,23 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
 
             {/* 4. COMPACT METADATA STRIP: PAGE # & TAG (MINIMALIST, HORIZONTAL) */}
             <div className="flex items-center justify-between gap-3 pt-1 text-xs">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono text-vibe-ink-muted">Page:</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-sans font-medium text-vibe-ink-muted">Page:</span>
                 <input
                   type="number"
                   value={pageNumber}
                   onChange={(e) => setPageNumber(e.target.value)}
                   placeholder="opt."
-                  className="w-16 px-2 py-1 text-xs font-mono rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/50 focus:border-vibe-accent/50 focus:outline-none"
+                  className="w-20 px-3 py-1.5 text-xs font-sans tabular-nums rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted/50 focus:border-vibe-accent/50 focus:bg-vibe-card focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <Tag className="w-3.5 h-3.5 text-vibe-ink-muted" />
                 <select
                   value={tag}
                   onChange={(e) => setTag(e.target.value)}
-                  className="px-2 py-1 text-xs rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink focus:border-vibe-accent/50 focus:outline-none cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-medium rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink focus:border-vibe-accent/50 focus:outline-none cursor-pointer"
                 >
                   <option value="Creativity">Creativity</option>
                   <option value="Fiction">Fiction</option>
@@ -578,11 +580,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-3.5 border-t border-vibe-border/80 mt-3">
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] mt-3">
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 text-xs sm:text-sm font-medium rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+            className="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -590,10 +592,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
             form="create-post-form"
             type="submit"
             disabled={!isPublishable}
-            className={`px-5 py-2 text-xs sm:text-sm font-medium rounded-[3px] transition-all cursor-pointer ${
+            className={`px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-all ${
               isPublishable
-                ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-white'
-                : 'bg-vibe-card-subtle text-vibe-ink-muted border border-vibe-border/60 opacity-60 cursor-not-allowed'
+                ? 'bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white cursor-pointer shadow-sm'
+                : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted opacity-60 cursor-not-allowed'
             }`}
           >
             Publish Moment

@@ -360,21 +360,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
     if (!targetUser) {
       return (
-        <div className="w-full max-w-4xl mx-auto space-y-6 pb-12 animate-in fade-in">
-          <div className="border-b border-vibe-border pb-4">
+        <div className="w-full max-w-4xl mx-auto space-y-5 pb-12 animate-in fade-in">
+          <div>
             {onBack && (
               <button
                 onClick={onBack}
                 type="button"
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>
               </button>
             )}
           </div>
-          <div className="editorial-card p-12 rounded-[4px] text-center space-y-3">
-            <User className="w-10 h-10 mx-auto text-vibe-ink-muted opacity-40" />
+          <div className="editorial-card p-12 text-center space-y-3">
+            <div className="w-12 h-12 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-center justify-center mx-auto">
+              <User className="w-6 h-6 text-vibe-ink-muted" />
+            </div>
             <h3 className="font-display text-xl font-normal text-vibe-ink">Reader Profile Not Found</h3>
             <p className="text-xs text-vibe-ink-muted">This user profile may have been removed or is unavailable.</p>
           </div>
@@ -385,42 +387,31 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     const isPrivate = targetUser.isPrivate === true;
 
     return (
-      <div className="w-full max-w-4xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
+      <div className="w-full max-w-4xl mx-auto space-y-5 pb-12 animate-in fade-in duration-200">
         
-        {/* Navigation Bar */}
-        <div className="flex items-center justify-between border-b border-vibe-border pb-4">
-          <div className="flex items-center gap-3">
-            {onBack && (
-              <button
-                onClick={onBack}
-                type="button"
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:border-vibe-accent/40 transition-colors group cursor-pointer"
-                aria-label="Back"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-                <span>Back</span>
-              </button>
-            )}
-
-            <div>
-              <h1 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink leading-tight truncate">
-                {targetUser.fullName || targetUser.username}
-              </h1>
-              <p className="text-[11px] text-vibe-ink-muted">
-                {isPrivate ? 'Private Reader Profile' : 'Public Reader Profile'}
-              </p>
-            </div>
-          </div>
+        {/* Top Back Pill & Action Header */}
+        <div className="flex items-center justify-between gap-3">
+          {onBack ? (
+            <button
+              onClick={onBack}
+              type="button"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors group cursor-pointer"
+              aria-label="Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+              <span>Back</span>
+            </button>
+          ) : <div />}
 
           {/* Follow / Unfollow Action Button */}
           <button
             type="button"
             onClick={handleToggleFollow}
             disabled={followLoading}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-[3px] text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer ${
               isFollowing
-                ? 'bg-vibe-card-subtle border border-vibe-border text-vibe-ink hover:border-rose-500/30 hover:text-rose-500 hover:bg-rose-500/10'
-                : 'bg-vibe-accent hover:bg-vibe-accent-hover text-white'
+                ? 'bento-pill-pod text-vibe-ink hover:text-rose-500 hover:bg-rose-500/10'
+                : 'bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white'
             }`}
           >
             {followLoading ? (
@@ -439,11 +430,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </button>
         </div>
 
-        {/* Reader Profile Card (clean unclipped mobile-first layout) */}
-        <div className="rounded-2xl border border-vibe-border bg-vibe-card p-5 sm:p-7 space-y-5 shadow-soft">
+        {/* Reader Profile Bento Identity Card */}
+        <div className="editorial-card p-5 sm:p-7 space-y-5">
           {/* Subtle Top Meta Row */}
           <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-vibe-border/60 text-[11px] text-vibe-ink-muted">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-vibe-accent-subtle text-vibe-accent">
+            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-vibe-accent-subtle text-vibe-accent">
               {targetUser.rankTier || 'Reader'}
             </span>
             <span>{targetUser.joinedDate || 'Member since 2026'}</span>
@@ -455,15 +446,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <img
                 src={getUserAvatar(targetUser)}
                 alt={targetUser.fullName}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-1 ring-vibe-border flex-shrink-0 bg-vibe-card-subtle"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-[18px] object-cover ring-1 ring-black/[0.06] dark:ring-white/10 flex-shrink-0 bg-[#F5F2EA]"
               />
 
               <div className="min-w-0 flex-1 space-y-0.5">
-                <h3 className="font-display text-2xl font-normal text-vibe-ink leading-snug truncate">
+                <h1 className="font-display text-2xl sm:text-[28px] font-normal text-vibe-ink leading-snug truncate">
                   {targetUser.fullName}
-                </h3>
+                </h1>
                 <p className="text-xs sm:text-sm text-vibe-ink-muted truncate">
-                  @{targetUser.username}
+                  @{targetUser.username} · {isPrivate ? 'Private Profile' : 'Public Reader'}
                 </p>
                 {targetUser.location && (
                   <p className="text-xs text-vibe-ink-secondary flex items-center gap-1 pt-0.5 truncate">
@@ -475,7 +466,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
 
             {/* Follower & Following Counts */}
-            <div className="flex items-center gap-5 bg-vibe-card-subtle/70 px-4 py-2.5 rounded-xl border border-vibe-border/70 text-xs self-start sm:self-auto">
+            <div className="flex items-center gap-5 bg-[#F5F2EA] dark:bg-vibe-card-subtle px-5 py-3 rounded-[16px] text-xs self-start sm:self-auto">
               <div className="flex items-baseline gap-1.5">
                 <span className="font-sans font-semibold text-base text-vibe-ink tabular-nums">
                   {targetFollowersCount}
@@ -496,7 +487,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           {/* Bio Section */}
           {(targetUser.bio || targetUser.subtitle) && (
-            <div className="pt-3 border-t border-vibe-border/60">
+            <div className="rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4">
               <p className="text-sm text-vibe-ink-secondary leading-relaxed font-display italic">
                 “{targetUser.bio || targetUser.subtitle}”
               </p>
@@ -506,8 +497,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         {/* CASE A: PROFILE IS PRIVATE */}
         {isPrivate ? (
-          <div className="editorial-card p-8 sm:p-12 rounded-[4px] text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-[3px] bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <div className="editorial-card p-8 sm:p-12 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-[14px] bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Lock className="w-6 h-6" />
             </div>
             <div className="max-w-md mx-auto space-y-1.5">
@@ -521,22 +512,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         ) : (
           /* CASE B: PROFILE IS PUBLIC (DEFAULT) */
-          <div className="space-y-6">
+          <div className="space-y-5">
 
-            {/* Reader Habit Progress Strip (Tabular Editorial Numbers + Grammatically Clean Units) */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            {/* Reader Habit Progress Strip */}
+            <div className="grid grid-cols-3 gap-3 sm:gap-5">
               {(() => {
                 const shelfCount = targetUser.bookshelfCount ?? targetBooks.length;
                 const streakCount = targetUser.currentStreak ?? 0;
                 const minsCount = targetUser.totalMinutesRead ?? 0;
                 return (
                   <>
-                    <div className="rounded-2xl border border-vibe-border bg-vibe-card p-3.5 sm:p-5 text-center shadow-soft">
-                      <div className="flex items-center justify-center gap-1 text-vibe-accent mb-1">
+                    <div className="editorial-card p-4 sm:p-5 text-center">
+                      <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
                         <BookOpen className="w-3.5 h-3.5" />
                         <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Shelf</span>
                       </div>
-                      <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                      <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
                         {shelfCount}
                       </span>
                       <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
@@ -544,12 +535,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="rounded-2xl border border-vibe-border bg-vibe-card p-3.5 sm:p-5 text-center shadow-soft">
-                      <div className="flex items-center justify-center gap-1 text-amber-500 mb-1">
+                    <div className="editorial-card p-4 sm:p-5 text-center">
+                      <div className="flex items-center justify-center gap-1.5 text-amber-500 mb-1.5">
                         <Flame className="w-3.5 h-3.5 fill-current" />
                         <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Streak</span>
                       </div>
-                      <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                      <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
                         {streakCount}
                       </span>
                       <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
@@ -557,12 +548,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="rounded-2xl border border-vibe-border bg-vibe-card p-3.5 sm:p-5 text-center shadow-soft">
-                      <div className="flex items-center justify-center gap-1 text-vibe-accent mb-1">
+                    <div className="editorial-card p-4 sm:p-5 text-center">
+                      <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
                         <Clock className="w-3.5 h-3.5" />
                         <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Focus</span>
                       </div>
-                      <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                      <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
                         {minsCount}
                       </span>
                       <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
@@ -576,57 +567,59 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             {/* Currently Reading Book (If public & set) */}
             {targetUser.currentlyReadingBook && (
-              <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-3">
+              <div className="editorial-card p-5 sm:p-6 space-y-3">
                 <div className="flex items-center justify-between text-xs text-vibe-ink">
                   <div className="flex items-center gap-2 text-vibe-accent">
                     <BookOpen className="w-4 h-4" />
-                    <span className="font-display text-base font-normal text-vibe-ink">Currently Reading</span>
+                    <span className="font-display text-lg font-normal text-vibe-ink">Currently Reading</span>
                   </div>
                   {typeof targetUser.currentlyReadingProgress === 'number' && targetUser.currentlyReadingProgress > 0 && (
-                    <span className="font-mono text-xs font-semibold text-vibe-accent">
+                    <span className="font-sans tabular-nums text-xs font-semibold text-vibe-accent">
                       {targetUser.currentlyReadingProgress}% Complete
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
-                  <div className="min-w-0 pr-2">
-                    <h4 className="font-display text-lg font-normal text-vibe-ink truncate">{targetUser.currentlyReadingBook}</h4>
-                    {targetUser.currentlyReadingAuthor && (
-                      <p className="text-xs text-vibe-ink-muted truncate mt-0.5">{targetUser.currentlyReadingAuthor}</p>
+                <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div className="min-w-0 pr-2">
+                      <h4 className="font-display text-lg font-normal text-vibe-ink truncate">{targetUser.currentlyReadingBook}</h4>
+                      {targetUser.currentlyReadingAuthor && (
+                        <p className="text-xs text-vibe-ink-muted truncate mt-0.5">{targetUser.currentlyReadingAuthor}</p>
+                      )}
+                    </div>
+                    {onViewBookDetails && (
+                      <button
+                        type="button"
+                        onClick={() => onViewBookDetails(targetUser.currentlyReadingBook!, targetUser.currentlyReadingAuthor || '')}
+                        className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors shrink-0 cursor-pointer"
+                      >
+                        View Book
+                      </button>
                     )}
                   </div>
-                  {onViewBookDetails && (
-                    <button
-                      type="button"
-                      onClick={() => onViewBookDetails(targetUser.currentlyReadingBook!, targetUser.currentlyReadingAuthor || '')}
-                      className="px-3.5 py-1.5 rounded-[3px] text-xs font-medium bg-vibe-card-subtle border border-vibe-border hover:bg-vibe-card hover:border-vibe-accent text-vibe-ink transition-colors shrink-0 cursor-pointer"
-                    >
-                      View Book
-                    </button>
+
+                  {typeof targetUser.currentlyReadingProgress === 'number' && targetUser.currentlyReadingProgress > 0 && (
+                    <div className="w-full h-2 rounded-full bg-vibe-card overflow-hidden">
+                      <div 
+                        className="h-full bg-[#181A1C] dark:bg-vibe-accent rounded-full transition-all duration-500"
+                        style={{ width: `${Math.min(100, targetUser.currentlyReadingProgress)}%` }}
+                      />
+                    </div>
                   )}
                 </div>
-
-                {typeof targetUser.currentlyReadingProgress === 'number' && targetUser.currentlyReadingProgress > 0 && (
-                  <div className="w-full h-1.5 rounded-[1px] bg-vibe-card-subtle border border-vibe-border overflow-hidden">
-                    <div 
-                      className="h-full bg-vibe-accent rounded-[1px] transition-all duration-500"
-                      style={{ width: `${Math.min(100, targetUser.currentlyReadingProgress)}%` }}
-                    />
-                  </div>
-                )}
               </div>
             )}
 
             {/* Favorite Genres Chips (If set) */}
             {targetUser.favoriteGenres && targetUser.favoriteGenres.length > 0 && (
-              <div className="editorial-card p-5 sm:p-6 rounded-[4px] space-y-3">
-                <h4 className="font-display text-base font-normal text-vibe-ink">Favorite Genres & Topics</h4>
+              <div className="editorial-card p-5 sm:p-6 space-y-3">
+                <h4 className="font-display text-lg font-normal text-vibe-ink">Favorite Genres & Topics</h4>
                 <div className="flex flex-wrap gap-2">
                   {targetUser.favoriteGenres.map((genre) => (
                     <span
                       key={genre}
-                      className="px-2.5 py-1 rounded-[2px] text-xs font-medium bg-vibe-card-subtle border border-vibe-border text-vibe-ink-secondary"
+                      className="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-secondary"
                     >
                       {genre}
                     </span>
@@ -637,14 +630,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             {/* Sub-tabs: Shared Passages vs Bookshelf */}
             <div className="space-y-4">
-              <div className="flex items-center gap-6 border-b border-vibe-border">
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bento-pill-pod">
                 <button
                   type="button"
                   onClick={() => setOtherActiveTab('quotes')}
-                  className={`pb-2.5 -mb-px text-xs sm:text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer ${
                     otherActiveTab === 'quotes'
-                      ? 'border-vibe-accent text-vibe-ink'
-                      : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
+                      ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                      : 'text-vibe-ink-muted hover:text-vibe-ink'
                   }`}
                 >
                   Shared Quotes ({targetPosts.length})
@@ -653,10 +646,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setOtherActiveTab('shelf')}
-                  className={`pb-2.5 -mb-px text-xs sm:text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer ${
                     otherActiveTab === 'shelf'
-                      ? 'border-vibe-accent text-vibe-ink'
-                      : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
+                      ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                      : 'text-vibe-ink-muted hover:text-vibe-ink'
                   }`}
                 >
                   Bookshelf ({targetBooks.length})
@@ -667,7 +660,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {otherActiveTab === 'quotes' && (
                 <div className="space-y-4">
                   {targetPosts.length === 0 ? (
-                    <div className="p-8 rounded-[4px] bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink-muted">
+                    <div className="editorial-card p-8 text-center text-xs text-vibe-ink-muted">
                       @{targetUser.username} has not shared any reading quotes or reflections yet.
                     </div>
                   ) : (
@@ -690,39 +683,40 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {otherActiveTab === 'shelf' && (
                 <div className="space-y-4">
                   {targetBooks.length === 0 ? (
-                    <div className="p-8 rounded-[4px] bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink-muted">
+                    <div className="editorial-card p-8 text-center text-xs text-vibe-ink-muted">
                       No books currently on this bookshelf.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-5 gap-y-8 pt-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 pt-1">
                       {targetBooks.map((item) => (
-                        <GalleryBookCard
-                          key={item.id}
-                          title={item.title}
-                          author={item.author}
-                          coverSrc={item.coverImageUrl}
-                          progressPercent={item.progressPercentage}
-                          onClick={() =>
-                            onViewBookDetails?.(item.title, item.author, item.coverImageUrl)
-                          }
-                          bottomMeta={
-                            <div className="flex items-center justify-between pt-1 text-[10.5px] font-mono text-vibe-ink-muted">
-                              <span>
-                                {item.status === 'finished'
-                                  ? 'Finished'
-                                  : item.status === 'currently_reading'
-                                  ? 'Reading'
-                                  : 'Want to Read'}
-                              </span>
-                              {item.rating && (
-                                <span className="inline-flex items-center gap-0.5 text-amber-500 font-bold">
-                                  <Star className="w-2.5 h-2.5 fill-current" />
-                                  {item.rating}
+                        <div key={item.id} className="editorial-card p-3 hover:border-vibe-accent/40 hover:-translate-y-0.5 transition-all">
+                          <GalleryBookCard
+                            title={item.title}
+                            author={item.author}
+                            coverSrc={item.coverImageUrl}
+                            progressPercent={item.progressPercentage}
+                            onClick={() =>
+                              onViewBookDetails?.(item.title, item.author, item.coverImageUrl)
+                            }
+                            bottomMeta={
+                              <div className="flex items-center justify-between pt-1.5 text-[10.5px] font-sans text-vibe-ink-muted">
+                                <span className="px-2 py-0.5 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle">
+                                  {item.status === 'finished'
+                                    ? 'Finished'
+                                    : item.status === 'currently_reading'
+                                    ? 'Reading'
+                                    : 'Want to Read'}
                                 </span>
-                              )}
-                            </div>
-                          }
-                        />
+                                {item.rating && (
+                                  <span className="inline-flex items-center gap-0.5 text-amber-500 font-bold tabular-nums">
+                                    <Star className="w-2.5 h-2.5 fill-current" />
+                                    {item.rating}
+                                  </span>
+                                )}
+                              </div>
+                            }
+                          />
+                        </div>
                       ))}
                     </div>
                   )}
@@ -742,36 +736,53 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   // VIEW 2: AUTHENTICATED USER'S OWN SOCIAL PROFILE & SETTINGS
   // ==============================================================================
   return (
-    <div className="w-full space-y-6 pb-12 animate-in fade-in duration-200">
+    <div className="w-full space-y-5 pb-12 animate-in fade-in duration-200">
       
-      {/* Clean Compact Page Header + Segmented View Switcher */}
-      <div className="flex items-center justify-between gap-3 border-b border-vibe-border/70 pb-3.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          {onBack && (
-            <button
-              onClick={onBack}
-              type="button"
-              className="w-8 h-8 sm:w-auto sm:px-3 sm:h-8 inline-flex items-center justify-center gap-1.5 rounded-full bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer shrink-0"
-              aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
-            >
-              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-              <span className="hidden sm:inline">Back</span>
-            </button>
-          )}
-          <h1 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink leading-tight truncate">
+      {/* Back Pill */}
+      {onBack && (
+        <div>
+          <button
+            onClick={onBack}
+            type="button"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors group cursor-pointer"
+            aria-label={FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to feed' : 'Back to explore'}
+          >
+            <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            <span>{FEATURE_FLAGS.ENABLE_FEED_UI ? 'Back to Feed' : 'Back to Explore'}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Bento Header Card + Segmented View Switcher */}
+      <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
+            <span className="font-sans text-[10.5px] font-medium tracking-[0.14em] uppercase text-vibe-accent">
+              {isGuest ? 'Guest Session' : accountView === 'settings' ? 'Preferences' : 'Account'}
+            </span>
+          </div>
+          <h1 className="font-display text-2xl sm:text-[28px] font-normal text-vibe-ink leading-tight truncate">
             {isGuest ? 'Guest Explorer' : accountView === 'settings' ? 'Account Settings' : 'Reader Profile'}
           </h1>
+          <p className="text-xs text-vibe-ink-muted mt-0.5">
+            {isGuest
+              ? 'Sign in to sync your shelves and reading progress across devices'
+              : accountView === 'settings'
+              ? 'Manage your reading target, profile details, and appearance'
+              : 'Your reading identity, streak momentum, and favorite genres'}
+          </p>
         </div>
 
         {/* View Switcher: Profile vs Settings */}
         {isAuthenticated && !isGuest && (
-          <div className="flex items-center gap-1 p-1 rounded-full bg-vibe-card-subtle border border-vibe-border text-xs shrink-0">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-xs shrink-0 self-start sm:self-center">
             <button
               type="button"
               onClick={() => setAccountView('profile')}
-              className={`px-3.5 py-1 rounded-full font-medium transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full font-medium transition-all cursor-pointer ${
                 accountView === 'profile'
-                  ? 'bg-vibe-accent text-white shadow-2xs'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -780,9 +791,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => setAccountView('settings')}
-              className={`px-3.5 py-1 rounded-full font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
                 accountView === 'settings'
-                  ? 'bg-vibe-accent text-white shadow-2xs'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -796,7 +807,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* Status Message Banner */}
       {statusMessage && (
         <div 
-          className={`p-3.5 rounded-[4px] text-xs flex flex-col gap-2 border ${
+          className={`p-3.5 px-4 rounded-[18px] text-xs flex flex-col gap-2 border ${
             statusMessage.type === 'success'
               ? 'bg-vibe-accent-subtle text-vibe-accent border-vibe-accent/30'
               : statusMessage.type === 'error'
@@ -817,24 +828,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* AUTHENTICATED USER'S OWN PROFILE */}
       {isAuthenticated && !isGuest && user && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           
           {/* SUB-VIEW A: SOCIAL READER PROFILE */}
           {accountView === 'profile' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="space-y-5 animate-in fade-in duration-150">
               
-              {/* Unclipped Editorial Profile Identity Card */}
-              <div className="rounded-2xl border border-vibe-border bg-vibe-card p-5 sm:p-7 space-y-5 shadow-soft">
+              {/* Unclipped Bento Profile Identity Card */}
+              <div className="editorial-card p-5 sm:p-7 space-y-5">
                 {/* Top Meta Row */}
                 <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-vibe-border/60 text-[11px] text-vibe-ink-muted">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-vibe-accent-subtle text-vibe-accent">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-vibe-accent-subtle text-vibe-accent">
                       {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
                         ? user.rankTier || 'Novice'
                         : `Goal: ${user.dailyGoalMinutes || 30}m / day`}
                     </span>
                     {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && user.isPrivate && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-medium">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-medium">
                         <Lock className="w-2.5 h-2.5" />
                         <span>Private</span>
                       </span>
@@ -850,11 +861,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <img
                         src={getUserAvatar(user)}
                         alt={user.fullName}
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-1 ring-vibe-border flex-shrink-0 bg-vibe-card-subtle"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-[18px] object-cover ring-1 ring-black/[0.06] dark:ring-white/10 flex-shrink-0 bg-[#F5F2EA]"
                       />
                       <label
                         htmlFor="page-avatar-file-input"
-                        className="absolute inset-0 rounded-2xl bg-black/45 text-white opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity"
+                        className="absolute inset-0 rounded-[18px] bg-black/45 text-white opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity"
                         title="Upload profile photo"
                       >
                         <Camera className="w-4 h-4" />
@@ -911,16 +922,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setAccountView('settings')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-vibe-card-subtle border border-vibe-border hover:bg-vibe-card-hover text-vibe-ink transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors cursor-pointer"
                       title="Edit name, username, and reading preferences"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-vibe-accent" />
+                      <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit Profile</span>
                     </button>
 
                     <label
                       htmlFor="page-avatar-file-input"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-vibe-card border border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink transition-colors cursor-pointer"
                     >
                       <Camera className="w-3.5 h-3.5 text-vibe-ink-muted" />
                       <span>{isCustomAvatar(user.avatarUrl) ? 'Change Photo' : 'Add Photo'}</span>
@@ -930,7 +941,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <button
                         type="button"
                         onClick={handleRemoveAvatar}
-                        className="w-8 h-8 flex items-center justify-center rounded-full border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="w-9 h-9 flex items-center justify-center rounded-full border border-rose-500/20 text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         title="Remove custom photo"
                         aria-label="Remove custom photo"
                       >
@@ -961,7 +972,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           value={editBio}
                           onChange={(e) => setEditBio(e.target.value.slice(0, 240))}
                           rows={3}
-                          className="w-full text-xs sm:text-sm p-3 rounded-xl bg-vibe-bg dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-ink-muted/50 resize-none leading-relaxed"
+                          className="w-full text-xs sm:text-sm p-3.5 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-vibe-border/70 text-vibe-ink focus:outline-none focus:border-vibe-accent/60 resize-none leading-relaxed"
                           placeholder="Write a few lines about what you love to read, favorite authors, or your reading routine..."
                         />
                         <div className="flex items-center justify-between text-xs text-vibe-ink-muted">
@@ -970,7 +981,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             type="button"
                             disabled={isSaving}
                             onClick={handleSaveProfileChanges}
-                            className="px-4 py-1.5 rounded-full bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                            className="px-4 py-1.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
                           >
                             {isSaving && <Loader2 className="w-3 h-3 animate-spin" />}
                             <span>{isSaving ? 'Saving...' : 'Save Bio'}</span>
@@ -986,9 +997,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 )}
               </div>
 
-              {/* Reader Activity & Habit Progress Metrics Strip (Clean Tabular Numerals + Grammar) */}
+              {/* Reader Activity & Habit Progress Metrics Strip */}
               <div
-                className={`grid gap-3 sm:gap-4 ${
+                className={`grid gap-3.5 sm:gap-5 ${
                   FEATURE_FLAGS.ENABLE_FEED_UI ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'
                 }`}
               >
@@ -1000,13 +1011,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   return (
                     <>
                       {FEATURE_FLAGS.ENABLE_FEED_UI && (
-                        <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
-                          <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
-                            <Bookmark className="w-3.5 h-3.5" />
-                            <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Saved</span>
+                        <div className="editorial-card p-5 flex flex-col justify-between">
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Saved</span>
+                            <div className="w-9 h-9 rounded-[12px] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-accent flex items-center justify-center">
+                              <Bookmark className="w-4 h-4" />
+                            </div>
                           </div>
                           <div className="flex items-baseline gap-1.5">
-                            <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                            <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums tracking-tight">
                               {savedCount}
                             </span>
                             <span className="text-xs text-vibe-ink-muted">
@@ -1016,13 +1029,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         </div>
                       )}
 
-                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
-                        <div className="flex items-center gap-1.5 text-amber-500 mb-2">
-                          <Flame className="w-3.5 h-3.5 fill-current" />
-                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Streak</span>
+                      <div className="editorial-card p-5 flex flex-col justify-between">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Streak</span>
+                          <div className="w-9 h-9 rounded-[12px] bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                            <Flame className="w-4 h-4 fill-current" />
+                          </div>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                          <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums tracking-tight">
                             {streakCount}
                           </span>
                           <span className="text-xs text-vibe-ink-muted">
@@ -1031,13 +1046,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
-                        <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Shelf</span>
+                      <div className="editorial-card p-5 flex flex-col justify-between">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Shelf</span>
+                          <div className="w-9 h-9 rounded-[12px] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink flex items-center justify-center">
+                            <BookOpen className="w-4 h-4" />
+                          </div>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                          <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums tracking-tight">
                             {shelfCount}
                           </span>
                           <span className="text-xs text-vibe-ink-muted">
@@ -1046,13 +1063,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border border-vibe-border bg-vibe-card p-4 sm:p-5 flex flex-col justify-between shadow-soft">
-                        <div className="flex items-center gap-1.5 text-vibe-accent mb-2">
-                          <Clock className="w-3.5 h-3.5" />
-                          <span className="text-[11px] font-sans uppercase font-medium tracking-wider">Time</span>
+                      <div className="editorial-card p-5 flex flex-col justify-between">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Time</span>
+                          <div className="w-9 h-9 rounded-[12px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center">
+                            <Clock className="w-4 h-4" />
+                          </div>
                         </div>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink tabular-nums">
+                          <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums tracking-tight">
                             {minsCount}
                           </span>
                           <span className="text-xs text-vibe-ink-muted">
@@ -1071,52 +1090,54 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   <div className="flex items-center justify-between text-xs text-vibe-ink">
                     <div className="flex items-center gap-2 text-vibe-accent">
                       <BookOpen className="w-4 h-4" />
-                      <span className="font-display text-base font-normal text-vibe-ink">Currently Reading</span>
+                      <span className="font-display text-lg font-normal text-vibe-ink">Currently Reading</span>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-vibe-accent">
+                    <span className="font-sans tabular-nums text-xs font-semibold text-vibe-accent px-2.5 py-0.5 rounded-full bg-vibe-accent-subtle">
                       {editBookProgress}% Complete
                     </span>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
-                    <div className="min-w-0 pr-2">
-                      <h4 className="font-display text-lg font-normal text-vibe-ink truncate">{editBookTitle}</h4>
-                      {editBookAuthor && <p className="text-xs text-vibe-ink-muted truncate mt-0.5">{editBookAuthor}</p>}
+                  <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                      <div className="min-w-0 pr-2">
+                        <h4 className="font-display text-lg font-normal text-vibe-ink truncate">{editBookTitle}</h4>
+                        {editBookAuthor && <p className="text-xs text-vibe-ink-muted truncate mt-0.5">{editBookAuthor}</p>}
+                      </div>
+                      <div className="flex items-center gap-2 self-start sm:self-auto">
+                        {onStartTimer && (
+                          <button
+                            type="button"
+                            onClick={() => onStartTimer({ title: editBookTitle, author: editBookAuthor })}
+                            className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors cursor-pointer"
+                          >
+                            Read Now
+                          </button>
+                        )}
+                        <span className="text-xs font-sans tabular-nums text-vibe-ink-muted">
+                          Goal: {user.dailyGoalMinutes || 30}m / day
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 self-start sm:self-auto">
-                      {onStartTimer && (
-                        <button
-                          type="button"
-                          onClick={() => onStartTimer({ title: editBookTitle, author: editBookAuthor })}
-                          className="px-3.5 py-1.5 rounded-[3px] text-xs font-medium bg-vibe-accent-subtle text-vibe-accent hover:bg-vibe-accent hover:text-white transition-colors cursor-pointer"
-                        >
-                          Read Now
-                        </button>
-                      )}
-                      <span className="text-xs font-mono text-vibe-ink-muted">
-                        Goal: {user.dailyGoalMinutes || 30}m / day
-                      </span>
-                    </div>
-                  </div>
 
-                  <div className="w-full h-1.5 rounded-[1px] bg-vibe-card-subtle border border-vibe-border overflow-hidden">
-                    <div 
-                      className="h-full bg-vibe-accent rounded-[1px] transition-all duration-500"
-                      style={{ width: `${editBookProgress}%` }}
-                    />
+                    <div className="w-full h-2 rounded-full bg-vibe-card overflow-hidden">
+                      <div 
+                        className="h-full bg-[#181A1C] dark:bg-vibe-accent rounded-full transition-all duration-500"
+                        style={{ width: `${editBookProgress}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-vibe-border bg-vibe-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-soft">
+                <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h4 className="font-display text-base font-normal text-vibe-ink">No book currently selected</h4>
+                    <h4 className="font-display text-lg font-normal text-vibe-ink">No book currently selected</h4>
                     <p className="text-xs text-vibe-ink-muted mt-0.5">Add a book from search or bookshelf to track reading progress.</p>
                   </div>
                   {onStartTimer && (
                     <button
                       type="button"
                       onClick={() => onStartTimer({ title: 'Focus Session', author: '' })}
-                      className="px-4 py-2 rounded-full text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
+                      className="px-5 py-2.5 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
                     >
                       Start Reading
                     </button>
@@ -1127,8 +1148,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {/* Favorite Genres & Reading Taste Chips */}
               <div className="editorial-card p-5 sm:p-6 space-y-3">
                 <div className="flex items-center justify-between text-xs text-vibe-ink">
-                  <span className="font-display text-base font-normal text-vibe-ink">Favorite Genres</span>
-                  <span className="text-xs font-mono text-vibe-ink-muted">Tap to toggle</span>
+                  <span className="font-display text-lg font-normal text-vibe-ink">Favorite Genres</span>
+                  <span className="text-xs font-sans text-vibe-ink-muted">Tap to toggle</span>
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -1139,10 +1160,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         key={genre}
                         type="button"
                         onClick={() => handleToggleGenre(genre)}
-                        className={`px-3 py-1.5 rounded-[3px] text-xs font-medium transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-vibe-accent text-white'
-                            : 'bg-vibe-card-subtle text-vibe-ink-secondary border border-vibe-border hover:bg-vibe-card hover:text-vibe-ink'
+                            ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
+                            : 'bg-[#F5F2EA] text-vibe-ink-secondary hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover hover:text-vibe-ink'
                         }`}
                       >
                         <span>{genre}</span>
@@ -1158,18 +1179,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
           {/* SUB-VIEW B: SETTINGS, HABIT GOALS & PREFERENCES */}
           {accountView === 'settings' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="space-y-5 animate-in fade-in duration-150">
               
               {/* Daily Reading Goal Preference */}
               <div className="editorial-card p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-vibe-accent" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-[12px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
+                      <Clock className="w-4 h-4" />
+                    </div>
                     <h4 className="font-display text-lg font-normal text-vibe-ink">
                       Daily Reading Target
                     </h4>
                   </div>
-                  <span className="font-mono text-xs font-semibold text-vibe-accent">
+                  <span className="font-sans tabular-nums text-xs font-semibold text-vibe-accent px-3 py-1 rounded-full bg-vibe-accent-subtle">
                     {editDailyGoal} min / day
                   </span>
                 </div>
@@ -1183,10 +1206,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         setEditDailyGoal(mins);
                         updateUser({ dailyGoalMinutes: mins });
                       }}
-                      className={`px-3.5 py-1.5 rounded-[3px] text-xs font-mono font-medium transition-colors cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-sans tabular-nums font-medium transition-colors cursor-pointer ${
                         editDailyGoal === mins
-                          ? 'bg-vibe-accent text-white font-semibold'
-                          : 'bg-vibe-card-subtle border border-vibe-border text-vibe-ink hover:border-vibe-accent'
+                          ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
+                          : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover'
                       }`}
                     >
                       {mins}m
@@ -1208,25 +1231,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI ? 'sm:grid-cols-2' : ''
                   }`}
                 >
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-vibe-ink-muted">Display Name</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-sans font-medium text-vibe-ink-muted">Display Name</label>
                     <input
                       type="text"
                       value={editFullName}
                       onChange={(e) => setEditFullName(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                      className="w-full text-xs px-4 py-2.5 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-transparent focus:border-vibe-accent/60 text-vibe-ink focus:outline-none transition-colors"
                       placeholder="Your Full Name"
                     />
                   </div>
 
                   {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-mono text-vibe-ink-muted">Username Handle</label>
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-sans font-medium text-vibe-ink-muted">Username Handle</label>
                       <input
                         type="text"
                         value={editUsername}
                         onChange={(e) => setEditUsername(e.target.value)}
-                        className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                        className="w-full text-xs px-4 py-2.5 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-transparent focus:border-vibe-accent/60 text-vibe-ink focus:outline-none transition-colors"
                         placeholder="@username"
                       />
                     </div>
@@ -1234,37 +1257,37 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </div>
 
                 {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-vibe-ink-muted">Reading Nook / Location</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-sans font-medium text-vibe-ink-muted">Reading Nook / Location</label>
                     <input
                       type="text"
                       value={editLocation}
                       onChange={(e) => setEditLocation(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                      className="w-full text-xs px-4 py-2.5 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-transparent focus:border-vibe-accent/60 text-vibe-ink focus:outline-none transition-colors"
                       placeholder="e.g. Quiet Home Library, Kyoto"
                     />
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-vibe-ink-muted">Currently Reading Title</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-sans font-medium text-vibe-ink-muted">Currently Reading Title</label>
                     <input
                       type="text"
                       value={editBookTitle}
                       onChange={(e) => setEditBookTitle(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                      className="w-full text-xs px-4 py-2.5 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-transparent focus:border-vibe-accent/60 text-vibe-ink focus:outline-none transition-colors"
                       placeholder="Book Title"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-mono text-vibe-ink-muted">Author</label>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-sans font-medium text-vibe-ink-muted">Author</label>
                     <input
                       type="text"
                       value={editBookAuthor}
                       onChange={(e) => setEditBookAuthor(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-[3px] bg-vibe-bg/60 dark:bg-vibe-card-subtle border border-vibe-border text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                      className="w-full text-xs px-4 py-2.5 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-transparent focus:border-vibe-accent/60 text-vibe-ink focus:outline-none transition-colors"
                       placeholder="Author Name"
                     />
                   </div>
@@ -1274,7 +1297,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   type="button"
                   disabled={isSaving}
                   onClick={handleSaveProfileChanges}
-                  className="w-full py-2.5 rounded-[3px] bg-vibe-accent text-white font-medium text-xs hover:bg-vibe-accent-hover transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
                 >
                   {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isSaving ? 'Saving Profile Updates...' : 'Save Profile Updates'}</span>
@@ -1290,16 +1313,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </h4>
 
                 {/* Quick Theme Switcher */}
-                <div className="flex items-center justify-between pt-1">
+                <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 flex items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <p className="text-xs font-medium text-vibe-ink">Appearance Mode</p>
+                    <p className="text-xs font-semibold text-vibe-ink">Appearance Mode</p>
                     <p className="text-[11px] text-vibe-ink-muted">Switch between light and dark mode</p>
                   </div>
 
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] border border-vibe-border bg-vibe-card-subtle text-xs font-medium text-vibe-ink hover:border-vibe-accent transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-vibe-card border border-vibe-border/70 text-xs font-medium text-vibe-ink hover:border-vibe-accent transition-colors cursor-pointer flex-shrink-0"
                   >
                     {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-500" />}
                     <span>{isDark ? 'Dark Mode' : 'Light Mode'}</span>
@@ -1308,11 +1331,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 {/* Profile Privacy Toggle (Social Mode Only) */}
                 {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && (
-                  <div className="flex items-center justify-between pt-3 border-t border-vibe-border/60">
-                    <div className="space-y-0.5 pr-4">
+                  <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 flex items-center justify-between gap-4">
+                    <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5">
                         <Lock className="w-3.5 h-3.5 text-vibe-accent" />
-                        <p className="text-xs font-medium text-vibe-ink">Private Reading Profile</p>
+                        <p className="text-xs font-semibold text-vibe-ink">Private Reading Profile</p>
                       </div>
                       <p className="text-[11px] text-vibe-ink-muted leading-relaxed">
                         When enabled, your bookshelf, currently reading book, and reading stats are hidden from other visitors. Your bio remains public and readers can still follow you.
@@ -1338,11 +1361,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
 
               {/* Danger Zone: Sign Out Button */}
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-[3px] border border-rose-500/30 text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-rose-500/30 bg-vibe-card text-xs font-medium text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign Out of Account</span>
@@ -1364,12 +1387,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <img
                 src={getUserAvatar(null)}
                 alt="Guest"
-                className="w-14 h-14 rounded-[4px] object-cover ring-1 ring-vibe-border flex-shrink-0"
+                className="w-14 h-14 rounded-[16px] object-cover ring-1 ring-black/[0.06] dark:ring-white/10 flex-shrink-0"
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h3 className="font-display text-xl font-normal text-vibe-ink truncate">Guest Explorer</h3>
-                  <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                     Guest Mode
                   </span>
                 </div>
@@ -1377,13 +1400,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed">
-              Your reading timer history, custom ambience, and shelf items are stored locally in this browser. Create an account to permanently sync your reading progress, bookshelves, and analytics across devices.
-            </p>
+            <div className="rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4">
+              <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed">
+                Your reading timer history, custom ambience, and shelf items are stored locally in this browser. Create an account to permanently sync your reading progress, bookshelves, and analytics across devices.
+              </p>
+            </div>
           </div>
 
           {/* Actions */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <button
               type="button"
               onClick={() => onOpenAuthModal?.('signup')}

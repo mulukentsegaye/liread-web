@@ -995,14 +995,14 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => openAuthModal('signup')}
-              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium text-[11px] transition-colors shadow-2xs cursor-pointer"
+              className="px-3 py-1 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white font-medium text-[11px] transition-colors shadow-2xs cursor-pointer"
             >
               Sign Up Free
             </button>
             <button
               onClick={() => setIsGuestBannerDismissed(true)}
               aria-label="Dismiss guest notice"
-              className="p-1 rounded-lg text-amber-800/70 dark:text-amber-300/70 hover:text-amber-900 dark:hover:text-amber-100 hover:bg-amber-500/15 transition-colors cursor-pointer"
+              className="p-1 rounded-full text-amber-800/70 dark:text-amber-300/70 hover:text-amber-900 dark:hover:text-amber-100 hover:bg-amber-500/15 transition-colors cursor-pointer"
               title="Dismiss notice"
             >
               <X className="w-3.5 h-3.5" />

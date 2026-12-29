@@ -151,7 +151,7 @@ function renderMarkdownContent(rawContent: string, fontClass: string): React.Rea
                 const body = m ? m[2] : line;
                 return (
                   <div key={lIdx} className="flex items-start gap-2.5">
-                    <span className="flex-shrink-0 w-5 h-5 rounded-md bg-vibe-accent-subtle text-vibe-accent font-mono text-[11px] font-bold flex items-center justify-center mt-0.5">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-[#F5F2EA] dark:bg-vibe-accent-subtle text-vibe-accent font-sans tabular-nums text-[11px] font-bold flex items-center justify-center mt-0.5">
                       {prefix.replace(/\./, '')}
                     </span>
                     <div className={`${fontClass} leading-relaxed`}>
@@ -206,7 +206,7 @@ const RailCoverThumbnail: React.FC<{
 
   if (coverImageUrl && !imgErr) {
     return (
-      <div className={`relative ${className} rounded-[2px] overflow-hidden shadow-md border border-black/10 dark:border-white/10 bg-stone-900 flex-shrink-0`}>
+      <div className={`relative ${className} rounded-[8px] overflow-hidden shadow-md border border-black/10 dark:border-white/10 bg-stone-900 flex-shrink-0`}>
         <img
           src={coverImageUrl}
           alt={title}
@@ -220,9 +220,9 @@ const RailCoverThumbnail: React.FC<{
   }
 
   return (
-    <div className={`relative ${className} rounded-[2px] overflow-hidden shadow-md border border-stone-700/40 bg-stone-900 p-1.5 flex flex-col justify-between text-left flex-shrink-0`}>
+    <div className={`relative ${className} rounded-[8px] overflow-hidden shadow-md border border-stone-700/40 bg-stone-900 p-1.5 flex flex-col justify-between text-left flex-shrink-0`}>
       <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-r from-black/50 to-transparent pointer-events-none" />
-      <span className="text-[7px] font-mono uppercase tracking-widest text-white/50 pl-0.5 truncate">Liread</span>
+      <span className="text-[7px] font-sans uppercase tracking-widest text-white/50 pl-0.5 truncate">Liread</span>
       <p className="font-display text-[9px] font-semibold text-white leading-tight line-clamp-2 pl-0.5">
         {title}
       </p>
@@ -799,12 +799,12 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
           ========================================================================= */}
       <section className="editorial-card overflow-hidden transition-colors duration-300">
         {/* Top Editorial Sub-Header Bar */}
-        <div className="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-vibe-border/80 bg-vibe-card text-xs">
-          {/* Left: Back Navigation */}
+        <div className="flex items-center justify-between px-4 sm:px-8 py-4 border-b border-vibe-border/60 bg-vibe-card text-xs">
+          {/* Left: Back Navigation Pill */}
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors group cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover font-medium text-vibe-ink transition-colors group cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
             <span>Back</span>
@@ -815,16 +815,16 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
             Book Monograph
           </span>
 
-          {/* Right: View Bookshelf Link */}
+          {/* Right: View Bookshelf Link Pill */}
           <button
             type="button"
             onClick={() => (onOpenBookshelf ? onOpenBookshelf() : setShowStatusDropdown((prev) => !prev))}
-            className="inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.12em] text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover font-sans text-[11px] font-semibold text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer"
             title="Open your personal bookshelf"
           >
             <span>View Bookshelf</span>
             {userShelfItems.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-[2px] bg-vibe-accent-subtle text-vibe-accent text-[9.5px] font-bold leading-none">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-[10px] font-bold leading-none tabular-nums">
                 {userShelfItems.length}
               </span>
             )}
@@ -834,10 +834,10 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
         {/* Main Split Body: Left/Center Monograph Canvas + Right Vertical Bookshelf Strip */}
         <div className="flex flex-col xl:flex-row">
           {/* LEFT / CENTER EDITORIAL SHOWCASE */}
-          <div className="flex-1 min-w-0 flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:px-14 xl:py-12">
-            {/* Hero Two-Column Stage */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
-              {/* Column 1: Floating Hardcover Jacket — Pure Full-Bleed Cover without Padding Frame */}
+          <div className="flex-1 min-w-0 flex flex-col justify-between p-5 sm:p-8 lg:p-10 xl:px-12 xl:py-10">
+            {/* Hero Two-Column Stage inside warm recessed Bento stage */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start rounded-[20px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-5 sm:p-7 lg:p-8">
+              {/* Column 1: Floating Hardcover Jacket */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center pt-1 lg:pt-2">
                 <button
                   type="button"
@@ -845,7 +845,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   className="group flex flex-col items-center focus:outline-none cursor-pointer"
                   title="Click to preview book synopsis & takeaways"
                 >
-                  <div className="relative w-44 sm:w-52 xl:w-56 aspect-[2/3] rounded-[2px] overflow-hidden shadow-[0_22px_44px_-12px_rgba(15,23,42,0.34),0_6px_14px_-4px_rgba(15,23,42,0.16)] dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] bg-stone-900 transition-all duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.02]">
+                  <div className="relative w-44 sm:w-52 xl:w-56 aspect-[2/3] rounded-[12px] overflow-hidden border border-black/10 dark:border-white/10 shadow-[0_22px_44px_-12px_rgba(15,23,42,0.3),0_6px_14px_-4px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] bg-stone-900 transition-all duration-500 group-hover:-translate-y-1.5 group-hover:scale-[1.02]">
                     {detailedBook.coverImageUrl && !coverError ? (
                       <img
                         src={detailedBook.coverImageUrl}
@@ -869,7 +869,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   </div>
 
                   {/* Micro-Caption Below Cover */}
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
+                  <span className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-vibe-card text-[10.5px] font-sans font-medium uppercase tracking-[0.14em] text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
                     <Eye className="w-3.5 h-3.5 opacity-75" />
                     <span>Click For Preview</span>
                   </span>
@@ -897,7 +897,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsPreviewOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-vibe-border bg-vibe-card hover:border-vibe-accent text-xs font-medium text-vibe-ink transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-vibe-border/80 bg-vibe-card hover:border-vibe-accent text-xs font-medium text-vibe-ink transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5 text-vibe-accent" />
                       <span>Open Preview</span>
@@ -932,8 +932,8 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   </div>
                 ) : null}
 
-                {/* Swiss Two-Column Specification Table */}
-                <div className="pt-5 border-t border-vibe-border/60 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs">
+                {/* Specification Table */}
+                <div className="pt-5 border-t border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs">
                   <div className="space-y-2">
                     <div className="flex items-baseline gap-3">
                       <span className="w-24 flex-shrink-0 font-semibold text-vibe-ink">Category</span>
@@ -943,7 +943,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     </div>
                     <div className="flex items-baseline gap-3">
                       <span className="w-24 flex-shrink-0 font-semibold text-vibe-ink">Release Date</span>
-                      <span className="text-vibe-ink-secondary font-mono text-[11.5px]">
+                      <span className="text-vibe-ink-secondary font-sans tabular-nums text-[12px]">
                         {detailedBook.firstPublishYear || 'Timeless Edition'}
                       </span>
                     </div>
@@ -1005,7 +1005,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                 </div>
 
                 {/* Reviewed By / Featured Excerpt */}
-                <div className="pt-5 border-t border-vibe-border/60">
+                <div className="pt-5 border-t border-black/[0.06] dark:border-white/[0.08]">
                   {FEATURE_FLAGS.ENABLE_FEED_UI && featuredReviewPost ? (
                     <div className="space-y-2.5">
                       <div
@@ -1017,7 +1017,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                         <img
                           src={featuredReviewPost.authorAvatar}
                           alt={featuredReviewPost.authorName}
-                          className="w-8 h-8 rounded-[3px] object-cover ring-1 ring-vibe-border flex-shrink-0"
+                          className="w-8 h-8 rounded-full object-cover ring-1 ring-vibe-border flex-shrink-0"
                         />
                         <div className="text-xs leading-tight">
                           <p className="font-medium text-vibe-ink">Reviewed By</p>
@@ -1034,7 +1034,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="inline-flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center font-display font-medium text-xs border border-vibe-accent/20 flex-shrink-0">
+                          <div className="w-8 h-8 rounded-[10px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-display font-medium text-xs flex-shrink-0">
                             {(detailedBook.author || 'L').slice(0, 1).toUpperCase()}
                           </div>
                           <div className="text-xs leading-tight">
@@ -1068,17 +1068,17 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
             </div>
 
             {/* ===================================================================
-                CREATIVE BOTTOM-RIGHT STUDIO ACTION DOCK
+                BOTTOM-RIGHT BENTO ACTION DOCK
                 Holds Download, Format Switcher (PDF/EPUB), Telegram Request,
-                Start Reading Timer, Shelf Selector & Share on the bottom-right side.
+                Start Reading Timer, Shelf Selector & Share.
                 =================================================================== */}
-            <div className="mt-10 pt-4 flex flex-col items-end gap-2">
-              <div className="w-full lg:w-auto lg:max-w-3xl rounded-[4px] border border-vibe-border bg-vibe-card-subtle/90 backdrop-blur-md p-2.5 sm:p-3 transition-all">
+            <div className="mt-6 pt-2 flex flex-col items-end gap-2">
+              <div className="w-full lg:w-auto lg:max-w-3xl rounded-[20px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-2.5 sm:p-3 transition-all">
                 <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap sm:items-center justify-end gap-2.5">
                   {/* Group 1: Smart Availability Download / Telegram Delivery */}
                   <div className="flex-1 sm:flex-initial">
                     {ENABLE_INSTANT_DOWNLOADS && isCheckingAvailability ? (
-                      <div className="h-10 px-4 rounded-[3px] bg-vibe-card border border-vibe-border flex items-center justify-center gap-2 text-xs font-medium text-vibe-ink-muted select-none">
+                      <div className="h-10 px-4 rounded-full bg-vibe-card border border-vibe-border/70 flex items-center justify-center gap-2 text-xs font-medium text-vibe-ink-muted select-none">
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-vibe-accent" />
                         <span>Checking library…</span>
                       </div>
@@ -1090,7 +1090,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                             type="button"
                             onClick={() => handleDownload(selectedFormat)}
                             disabled={isDownloading}
-                            className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-vibe-accent hover:bg-vibe-accent-hover text-white transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-80 whitespace-nowrap"
+                            className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-80 whitespace-nowrap"
                           >
                             {isDownloading ? (
                               <>
@@ -1110,7 +1110,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={handleTelegramBookClick}
-                            className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                            className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-full text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                           >
                             <Send className="w-3.5 h-3.5" />
                             <span>Request {selectedFormat}</span>
@@ -1118,14 +1118,14 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                         )}
 
                         {/* Format Switcher Tabs */}
-                        <div className="flex items-center gap-1 p-1 rounded-[3px] bg-vibe-card border border-vibe-border h-10">
+                        <div className="flex items-center gap-1 p-1 rounded-full bg-vibe-card border border-vibe-border/70 h-10">
                           <button
                             type="button"
                             onClick={() => setSelectedFormat('PDF')}
-                            className={`px-2.5 h-full rounded-[2px] text-[11px] font-mono font-medium transition-all cursor-pointer flex items-center gap-1 ${
+                            className={`px-3 h-full rounded-full text-[11px] font-sans font-medium transition-all cursor-pointer flex items-center gap-1 ${
                               selectedFormat === 'PDF'
                                 ? isPdfInstant
-                                  ? 'bg-vibe-accent text-white font-semibold'
+                                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
                                   : 'bg-[#229ED9] text-white font-semibold'
                                 : 'text-vibe-ink-muted hover:text-vibe-ink'
                             }`}
@@ -1136,10 +1136,10 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedFormat('EPUB')}
-                            className={`px-2.5 h-full rounded-[2px] text-[11px] font-mono font-medium transition-all cursor-pointer flex items-center gap-1 ${
+                            className={`px-3 h-full rounded-full text-[11px] font-sans font-medium transition-all cursor-pointer flex items-center gap-1 ${
                               selectedFormat === 'EPUB'
                                 ? isEpubInstant
-                                  ? 'bg-vibe-accent text-white font-semibold'
+                                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
                                   : 'bg-[#229ED9] text-white font-semibold'
                                 : 'text-vibe-ink-muted hover:text-vibe-ink'
                             }`}
@@ -1155,7 +1155,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={handleTelegramBookClick}
-                        className="h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                        className="h-10 px-4 sm:px-5 rounded-full text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Get on Telegram (@{telegramBotUsername})</span>
@@ -1167,7 +1167,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={handleTelegramBookClick}
-                          className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                          className="flex-1 sm:flex-initial h-10 px-4 sm:px-5 rounded-full text-xs font-medium bg-[#229ED9] hover:bg-[#1f8ec4] text-white transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>Download on Telegram</span>
@@ -1177,7 +1177,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={handleTelegramBookClick}
-                          className="h-10 px-2.5 rounded-[3px] text-[11px] font-mono font-medium bg-vibe-card border border-vibe-border hover:border-[#229ED9] text-[#229ED9] transition-colors flex items-center gap-1"
+                          className="h-10 px-3 rounded-full text-[11px] font-sans font-semibold bg-vibe-card border border-vibe-border/70 hover:border-[#229ED9] text-[#229ED9] transition-colors flex items-center gap-1"
                           title="Request PDF edition on Telegram"
                         >
                           <Send className="w-2.5 h-2.5" />
@@ -1188,7 +1188,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={handleTelegramBookClick}
-                          className="h-10 px-2.5 rounded-[3px] text-[11px] font-mono font-medium bg-vibe-card border border-vibe-border hover:border-[#229ED9] text-[#229ED9] transition-colors flex items-center gap-1"
+                          className="h-10 px-3 rounded-full text-[11px] font-sans font-semibold bg-vibe-card border border-vibe-border/70 hover:border-[#229ED9] text-[#229ED9] transition-colors flex items-center gap-1"
                           title="Request EPUB edition on Telegram"
                         >
                           <Send className="w-2.5 h-2.5" />
@@ -1207,7 +1207,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl)}
-                      className="h-10 px-3 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-subtle transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="h-10 px-3.5 rounded-full text-xs font-medium bg-vibe-card border border-vibe-border/70 text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                       title="Start focus reading session for this book"
                     >
                       <Clock className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
@@ -1220,7 +1220,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                         type="button"
                         disabled={isUpdatingShelf}
                         onClick={() => setShowStatusDropdown((prev) => !prev)}
-                        className="w-full h-10 px-3 rounded-[3px] text-xs font-medium border border-vibe-border bg-vibe-card text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-subtle transition-colors disabled:opacity-60 flex items-center justify-between gap-1.5 cursor-pointer whitespace-nowrap"
+                        className="w-full h-10 px-3.5 rounded-full text-xs font-medium border border-vibe-border/70 bg-vibe-card text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-hover transition-colors disabled:opacity-60 flex items-center justify-between gap-1.5 cursor-pointer whitespace-nowrap"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <Bookmark
@@ -1244,14 +1244,14 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                       </button>
 
                       {showStatusDropdown && (
-                        <div className="absolute right-0 bottom-full mb-2 w-48 rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150">
-                          <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-vibe-ink-muted">
+                        <div className="absolute right-0 bottom-full mb-2 w-48 rounded-[18px] bg-vibe-card border border-black/[0.07] dark:border-white/[0.08] shadow-vibe-elevated p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150">
+                          <div className="px-3 py-1.5 text-[10px] font-sans font-semibold uppercase tracking-wider text-vibe-ink-muted">
                             Shelf Status
                           </div>
                           <button
                             type="button"
                             onClick={() => handleBookshelfToggle('want_to_read')}
-                            className="w-full text-left px-3 py-2 text-xs rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center justify-between cursor-pointer"
+                            className="w-full text-left px-3 py-2 text-xs rounded-[12px] hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle transition-colors flex items-center justify-between cursor-pointer"
                           >
                             <span>Want to Read</span>
                             {bookshelfStatus === 'want_to_read' && <Check className="w-3.5 h-3.5 text-vibe-accent" />}
@@ -1259,7 +1259,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleBookshelfToggle('currently_reading')}
-                            className="w-full text-left px-3 py-2 text-xs rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center justify-between cursor-pointer"
+                            className="w-full text-left px-3 py-2 text-xs rounded-[12px] hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle transition-colors flex items-center justify-between cursor-pointer"
                           >
                             <span>Currently Reading</span>
                             {bookshelfStatus === 'currently_reading' && <Check className="w-3.5 h-3.5 text-vibe-accent" />}
@@ -1267,18 +1267,18 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleBookshelfToggle('finished')}
-                            className="w-full text-left px-3 py-2 text-xs rounded-[3px] hover:bg-vibe-card-subtle transition-colors flex items-center justify-between cursor-pointer"
+                            className="w-full text-left px-3 py-2 text-xs rounded-[12px] hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle transition-colors flex items-center justify-between cursor-pointer"
                           >
                             <span>Finished</span>
                             {bookshelfStatus === 'finished' && <Check className="w-3.5 h-3.5 text-vibe-accent" />}
                           </button>
 
                           {bookshelfStatus !== 'none' && (
-                            <div className="pt-1 mt-1 border-t border-vibe-border">
+                            <div className="pt-1 mt-1 border-t border-vibe-border/60">
                               <button
                                 type="button"
                                 onClick={handleRemoveFromShelf}
-                                className="w-full text-left px-3 py-2 text-xs rounded-[3px] text-red-600 hover:bg-red-500/10 transition-colors flex items-center justify-between cursor-pointer"
+                                className="w-full text-left px-3 py-2 text-xs rounded-[12px] text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors flex items-center justify-between cursor-pointer"
                               >
                                 <span>Remove from Shelf</span>
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1300,7 +1300,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                             coverImageUrl: detailedBook.coverImageUrl,
                           })
                         }
-                        className="h-10 px-3 rounded-[3px] text-xs font-medium bg-vibe-card border border-vibe-border text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-subtle transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        className="h-10 px-3.5 rounded-full text-xs font-medium bg-vibe-card border border-vibe-border/70 text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         title={`Share a passage or reflection from "${detailedBook.title}"`}
                       >
                         <Share2 className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
@@ -1345,10 +1345,10 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
             </div>
           </div>
 
-          {/* RIGHT VERTICAL BOOKSHELF RAIL (Matches Swiss Right Rail + EXPAND BOOKSHELF) */}
-          <aside className="w-full xl:w-44 2xl:w-48 border-t xl:border-t-0 xl:border-l border-vibe-border/80 flex-shrink-0 flex flex-col bg-vibe-bg/30">
-            {/* Slot 1: Highlighted Active Book Slot (Matches top grey box + accent bar in reference) */}
-            <div className="hidden xl:flex flex-col items-center text-center px-4 py-6 bg-vibe-card-subtle/80 border-t-2 border-vibe-accent">
+          {/* RIGHT VERTICAL BOOKSHELF RAIL */}
+          <aside className="w-full xl:w-44 2xl:w-48 border-t xl:border-t-0 xl:border-l border-vibe-border/60 flex-shrink-0 flex flex-col bg-vibe-card">
+            {/* Slot 1: Highlighted Active Book Slot */}
+            <div className="hidden xl:flex flex-col items-center text-center px-4 py-6 bg-[#F5F2EA]/70 dark:bg-vibe-card-subtle/80 border-t-2 border-[#181A1C] dark:border-vibe-accent">
               <RailCoverThumbnail
                 title={detailedBook.title}
                 author={detailedBook.author}
@@ -1364,7 +1364,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
             <div className="flex-1 flex flex-col xl:flex-row relative p-4 xl:p-0">
               {/* Mobile & Tablet Header */}
               <div className="flex xl:hidden items-center justify-between mb-3">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-vibe-ink-muted flex items-center gap-1.5">
+                <span className="text-[10.5px] font-sans font-semibold uppercase tracking-wider text-vibe-ink-muted flex items-center gap-1.5">
                   <Library className="w-3.5 h-3.5 text-vibe-accent" />
                   Next on Shelf
                 </span>
@@ -1372,9 +1372,9 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   <button
                     type="button"
                     onClick={onOpenBookshelf}
-                    className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider text-vibe-accent hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-[10.5px] font-semibold text-vibe-accent hover:opacity-80 cursor-pointer"
                   >
-                    <span>Expand Bookshelf</span>
+                    <span>Expand</span>
                     <ChevronRight className="w-3 h-3" />
                   </button>
                 )}
@@ -1408,7 +1408,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => (onOpenBookshelf ? onOpenBookshelf() : onBack())}
-                  className="text-[9px] font-mono font-semibold uppercase tracking-[0.22em] text-vibe-ink-muted hover:text-vibe-accent transition-colors whitespace-nowrap cursor-pointer py-4"
+                  className="text-[9px] font-sans font-semibold uppercase tracking-[0.2em] text-vibe-ink-muted hover:text-vibe-accent transition-colors whitespace-nowrap cursor-pointer py-4"
                   style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                   title="Open your full Bookshelf view"
                 >
@@ -1423,17 +1423,17 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
       {/* =========================================================================
           EDITORIAL SUB-TABS & BELOW-THE-FOLD DEEP READING SANCTUARY
           ========================================================================= */}
-      <div className="space-y-8 px-1 sm:px-2" ref={summarySectionRef}>
-        {/* Editorial Underline Tab Bar */}
-        <div className="flex items-center justify-between border-b border-vibe-border gap-4">
-          <div className="flex items-center gap-6">
+      <div className="space-y-6" ref={summarySectionRef}>
+        {/* Bento Pill Tab Bar */}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-1.5 p-1 rounded-full bento-pill-pod">
             <button
               type="button"
               onClick={() => setActiveTab('about')}
-              className={`flex items-center gap-2 pb-3 -mb-px text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                 activeTab === 'about'
-                  ? 'border-vibe-accent text-vibe-ink'
-                  : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
+                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                  : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -1444,10 +1444,10 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('quotes')}
-                className={`flex items-center gap-2 pb-3 -mb-px text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   activeTab === 'quotes'
-                    ? 'border-vibe-accent text-vibe-ink'
-                    : 'border-transparent text-vibe-ink-muted hover:text-vibe-ink'
+                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                    : 'text-vibe-ink-muted hover:text-vibe-ink'
                 }`}
               >
                 <Quote className="w-3.5 h-3.5" />
@@ -1457,7 +1457,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
           </div>
 
           {isLoadingSummary && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-vibe-ink-muted pb-2.5">
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-sans text-vibe-ink-muted px-3 py-1 rounded-full bg-vibe-card">
               <Loader2 className="w-3 h-3 animate-spin text-vibe-accent" />
               Loading study guide…
             </span>
@@ -1465,18 +1465,18 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
         </div>
 
         {/* =====================================================================
-            TAB 1: BORDERLESS EDITORIAL OVERVIEW, KEY IDEAS & QUOTES
+            TAB 1: BENTO CARDS FOR OVERVIEW, KEY IDEAS & QUOTES
             ===================================================================== */}
         {activeTab === 'about' && (
-          <div className="space-y-12">
+          <div className="space-y-5">
             {/* 1. Full Synopsis & Summary */}
-            <div className="max-w-4xl space-y-5">
-              <div className="flex items-center justify-between pb-2 border-b border-vibe-border/60">
-                <h2 className="font-display text-xl sm:text-2xl font-medium text-vibe-ink">
+            <div className="editorial-card p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-vibe-border/60">
+                <h2 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
                   About {detailedBook.title}
                 </h2>
                 {detailedBook.firstPublishYear && (
-                  <span className="font-mono text-xs text-vibe-ink-muted">
+                  <span className="font-sans tabular-nums text-xs text-vibe-ink-muted px-3 py-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle">
                     First published {detailedBook.firstPublishYear}
                   </span>
                 )}
@@ -1502,13 +1502,13 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               {/* Indexed Subjects & Themes */}
               {detailedBook.subjects && detailedBook.subjects.length > 0 && (
                 <div className="pt-4 flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-vibe-ink-muted mr-2">
+                  <span className="text-[11px] font-sans font-medium uppercase tracking-wider text-vibe-ink-muted mr-1">
                     Subjects:
                   </span>
                   {detailedBook.subjects.map((subject, idx) => (
                     <span
                       key={idx}
-                      className="px-2.5 py-1 rounded-[2px] text-xs bg-vibe-card border border-vibe-border text-vibe-ink-secondary"
+                      className="px-3 py-1 rounded-full text-xs bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-secondary"
                     >
                       {subject}
                     </span>
@@ -1522,23 +1522,23 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               summary.fullSummaryMarkdown.length > 100 &&
               summary.fullSummaryMarkdown !== detailedBook.description &&
               !summary.fullSummaryMarkdown.startsWith('An acclaimed work by') && (
-                <div className="max-w-4xl pt-8 border-t border-vibe-border space-y-5">
-                  <h3 className="font-display text-xl sm:text-2xl font-medium text-vibe-ink">
+                <div className="editorial-card p-6 sm:p-8 space-y-5">
+                  <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
                     Summary & Chapter Overview
                   </h3>
                   <div>{renderMarkdownContent(summary.fullSummaryMarkdown, bodyFontClass)}</div>
                 </div>
               )}
 
-            {/* 3. Key Themes & Insights (Hairline Two-Column Swiss Grid — Zero Heavy Cards) */}
+            {/* 3. Key Themes & Insights */}
             {summary?.keyIdeas && summary.keyIdeas.length > 0 && (
-              <div className="pt-8 border-t border-vibe-border space-y-6">
-                <h3 className="font-display text-xl sm:text-2xl font-medium text-vibe-ink">
+              <div className="editorial-card p-6 sm:p-8 space-y-5">
+                <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
                   Key Themes & Insights
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {summary.keyIdeas.map((idea, idx) => (
-                    <div key={idx} className="pt-4 border-t border-vibe-border/70 space-y-2">
+                    <div key={idx} className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-5 space-y-2">
                       <h4 className="font-sans text-sm font-semibold text-vibe-ink">
                         {idea.title}
                       </h4>
@@ -1551,19 +1551,19 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               </div>
             )}
 
-            {/* 4. Notable Quotes (Open Editorial Plaque Strips) */}
+            {/* 4. Notable Quotes */}
             {summary?.notableQuotes && summary.notableQuotes.length > 0 && (
-              <div className="pt-8 border-t border-vibe-border space-y-6">
-                <h3 className="font-display text-xl sm:text-2xl font-medium text-vibe-ink">
+              <div className="editorial-card p-6 sm:p-8 space-y-5">
+                <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
                   Notable Passages
                 </h3>
-                <div className="space-y-4 max-w-4xl">
+                <div className="space-y-3.5">
                   {summary.notableQuotes.map((quote, idx) => (
                     <div
                       key={idx}
-                      className="pl-5 py-2 border-l-2 border-vibe-accent flex items-start justify-between gap-4 group"
+                      className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-5 flex items-start justify-between gap-4 group"
                     >
-                      <blockquote className="font-display italic text-base sm:text-lg text-vibe-ink leading-relaxed font-normal">
+                      <blockquote className="pl-4 border-l-2 border-vibe-accent font-display italic text-base sm:text-lg text-vibe-ink leading-relaxed font-normal">
                         {quote}
                       </blockquote>
                       {FEATURE_FLAGS.ENABLE_FEED_UI && (
@@ -1577,7 +1577,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                               quoteText: quote,
                             })
                           }
-                          className="px-3 py-1 rounded-[3px] text-[11px] font-medium border border-vibe-border bg-vibe-card text-vibe-ink hover:border-vibe-accent hover:text-vibe-accent transition-colors flex-shrink-0 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full text-[11px] font-medium bg-vibe-card text-vibe-ink hover:border-vibe-accent hover:text-vibe-accent border border-vibe-border/70 transition-colors flex-shrink-0 cursor-pointer"
                           title="Share this quote to community"
                         >
                           Share Quote
@@ -1589,26 +1589,24 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               </div>
             )}
 
-            {/* 5. Open Editorial Invitation to Start Reading */}
-            <div className="pt-10 border-t border-vibe-border text-center space-y-3 max-w-2xl mx-auto">
-              <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-vibe-accent font-semibold">
+            {/* 5. Bento Invitation to Start Reading */}
+            <div className="editorial-card p-8 sm:p-10 text-center space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-[10.5px] font-sans uppercase tracking-[0.14em] text-vibe-accent font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
                 Begin Reading
               </span>
               <h4 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
                 Ready to immerse yourself in {detailedBook.title}?
               </h4>
-              <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed max-w-xl mx-auto">
                 Step into quiet, distraction-free reading mode with customizable interval chimes and ambient soundscapes.
               </p>
               <div className="pt-2">
-                <button
-                  type="button"
+                <StartReadingButton
+                  label="Launch Reading Timer"
+                  variant="charcoal"
                   onClick={() => onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl)}
-                  className="inline-flex items-center gap-2 px-7 py-3 rounded-[3px] text-xs sm:text-sm font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors cursor-pointer"
-                >
-                  <Clock className="w-4 h-4" />
-                  <span>Launch Reading Timer</span>
-                </button>
+                />
               </div>
             </div>
           </div>
@@ -1632,7 +1630,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                     coverImageUrl: detailedBook.coverImageUrl,
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[3px] text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Share a Passage</span>
@@ -1653,7 +1651,9 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               </div>
             ) : (
               <div className="editorial-card p-10 text-center space-y-4">
-                <BookOpen className="w-9 h-9 mx-auto text-vibe-accent opacity-60" strokeWidth={1.5} />
+                <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mx-auto">
+                  <BookOpen className="w-6 h-6" strokeWidth={1.6} />
+                </div>
                 <div className="space-y-1">
                   <p className="font-display font-normal text-lg text-vibe-ink">
                     No reader reflections yet for this title
@@ -1671,7 +1671,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                       coverImageUrl: detailedBook.coverImageUrl,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[3px] text-xs font-medium bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-medium bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Publish the First Moment</span>

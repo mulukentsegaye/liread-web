@@ -87,7 +87,7 @@ export const LiveCoReadingCard: React.FC<LiveCoReadingCardProps> = ({
               </h2>
             )}
           </div>
-          <span className="font-mono text-[10px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2.5 py-0.5 rounded-full flex-shrink-0">
+          <span className="font-sans tabular-nums text-[10.5px] font-semibold text-vibe-accent bg-vibe-accent-subtle px-2.5 py-0.5 rounded-full flex-shrink-0">
             {effectiveCoReaders.length} active
           </span>
         </div>

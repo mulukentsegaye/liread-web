@@ -91,10 +91,10 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
             togglePlay();
           }}
           aria-label={isPlaying ? `Pause ambient sound: ${activeTrack.name}` : `Play ambient sound: ${activeTrack.name}`}
-          className={`min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-medium border transition-all active:scale-95 ${
+          className={`min-w-[40px] min-h-[40px] px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-semibold border transition-all active:scale-95 ${
             isPlaying
-              ? 'bg-vibe-accent text-white border-vibe-accent shadow-xs'
-              : 'bg-vibe-card text-vibe-ink-secondary border-vibe-border hover:bg-vibe-card-subtle'
+              ? 'bg-[#181A1C] text-white border-[#181A1C] dark:bg-vibe-accent dark:text-[#064E3B] dark:border-vibe-accent shadow-xs'
+              : 'bg-[#F5F2EA] dark:bg-vibe-card text-vibe-ink-secondary border-black/[0.06] dark:border-white/[0.08] hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-subtle'
           }`}
           title={`${isPlaying ? 'Playing' : 'Toggle'}: ${activeTrack.name} (${activeTrack.themeVibe})`}
         >
@@ -108,7 +108,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
             <VolumeX className="w-4 h-4" />
           )}
 
-          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-wider">
+          <span className="hidden sm:inline font-sans text-[10.5px] uppercase tracking-wider">
             {activeTrack.id === 'deep-space' ? 'Space' : activeTrack.id}
           </span>
         </button>
@@ -118,7 +118,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
 
   // Full Expanded Controller for Reading Timer Modal
   return (
-    <div className="w-full max-w-md mx-auto rounded-2xl bg-vibe-card/85 border border-vibe-border/80 backdrop-blur-md p-3 sm:p-3.5 text-vibe-ink transition-all overflow-hidden">
+    <div className="w-full max-w-md mx-auto rounded-[20px] bg-vibe-card border border-black/[0.055] dark:border-white/[0.08] shadow-[0_8px_28px_-14px_rgba(24,26,28,0.16)] p-3 sm:p-3.5 text-vibe-ink transition-all overflow-hidden">
       
       {/* Top Summary Bar (Single clear play toggle + track details + mixer expander) */}
       <div className="flex items-center justify-between gap-3 w-full">
@@ -129,19 +129,19 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause ambient audio' : 'Play ambient audio'}
-            className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 border transition-all active:scale-95 cursor-pointer ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-95 cursor-pointer ${
               isPlaying
-                ? 'bg-vibe-accent text-white border-vibe-accent shadow-sm'
-                : 'bg-vibe-card-subtle text-vibe-ink-secondary border-vibe-border hover:text-vibe-ink'
+                ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink'
             }`}
             title={isPlaying ? 'Pause ambient sound' : 'Play ambient sound'}
           >
             {isPlaying ? (
               <div className="flex items-end gap-0.5 h-3.5 w-3.5 justify-center">
-                <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(20, levels[0])}%` }} />
-                <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(50, levels[1])}%` }} />
-                <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(30, levels[2])}%` }} />
-                <span className="w-0.5 bg-white rounded-full transition-all duration-150" style={{ height: `${Math.max(60, levels[3])}%` }} />
+                <span className="w-0.5 bg-current rounded-full transition-all duration-150" style={{ height: `${Math.max(20, levels[0])}%` }} />
+                <span className="w-0.5 bg-current rounded-full transition-all duration-150" style={{ height: `${Math.max(50, levels[1])}%` }} />
+                <span className="w-0.5 bg-current rounded-full transition-all duration-150" style={{ height: `${Math.max(30, levels[2])}%` }} />
+                <span className="w-0.5 bg-current rounded-full transition-all duration-150" style={{ height: `${Math.max(60, levels[3])}%` }} />
               </div>
             ) : (
               getSoundIcon(activeTrack.id, 'w-4 h-4')
@@ -154,10 +154,10 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
             className="min-w-0 flex-1 text-left cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-medium truncate text-vibe-ink">
+              <span className="text-xs sm:text-sm font-semibold truncate text-vibe-ink">
                 {activeTrack.name}
               </span>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-vibe-card-subtle text-vibe-ink-muted flex-shrink-0">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted flex-shrink-0">
                 {isPlaying ? 'Playing' : 'Paused'}
               </span>
             </div>
@@ -172,7 +172,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
           type="button"
           onClick={() => setIsPanelOpen(!isPanelOpen)}
           aria-label={isPanelOpen ? 'Collapse soundscape options' : 'Choose soundscape'}
-          className="w-9 h-9 flex items-center justify-center rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex-shrink-0 cursor-pointer"
+          className="w-9 h-9 flex items-center justify-center rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover transition-colors flex-shrink-0 cursor-pointer"
           title="Soundscapes & volume"
         >
           {isPanelOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -181,22 +181,22 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
 
       {/* Expandable Soundscape Mixer Drawer */}
       {isPanelOpen && (
-        <div className="mt-4 pt-3.5 border-t border-vibe-border-subtle space-y-3.5 animate-in fade-in slide-in-from-top-1 duration-200">
+        <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08] space-y-3.5 animate-in fade-in slide-in-from-top-1 duration-200">
           
           {/* 4 Paired Theme Vibe Soundscapes Selector */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-vibe-ink-muted flex items-center gap-1">
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-vibe-ink-muted flex items-center gap-1.5">
                 <Headphones className="w-3 h-3 text-vibe-accent" />
                 Theme Ambient Soundscapes
               </span>
               <button
                 type="button"
                 onClick={() => setAutoPairWithTheme(!autoPairWithTheme)}
-                className={`text-[10px] font-mono px-2 py-0.5 rounded-full border transition-all ${
+                className={`text-[10px] font-sans px-2.5 py-0.5 rounded-full transition-all cursor-pointer ${
                   autoPairWithTheme
-                    ? 'bg-vibe-accent-subtle text-vibe-accent border-vibe-accent/30 font-semibold'
-                    : 'text-vibe-ink-muted border-vibe-border hover:text-vibe-ink'
+                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
+                    : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink'
                 }`}
                 title="When enabled, changing your visual theme automatically changes the background ambient sound"
               >
@@ -220,16 +220,18 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
                         await togglePlay();
                       }
                     }}
-                    className={`min-h-[44px] p-2 rounded-xl border text-left flex items-center justify-between transition-all group overflow-hidden cursor-pointer ${
+                    className={`min-h-[48px] p-2.5 rounded-[14px] border text-left flex items-center justify-between transition-all group overflow-hidden cursor-pointer ${
                       isSelected
-                        ? 'bg-vibe-card-subtle border-vibe-accent shadow-xs'
-                        : 'bg-vibe-card border-vibe-border/70 hover:border-vibe-border hover:bg-vibe-card-hover'
+                        ? 'bg-[#F5F2EA] dark:bg-vibe-card-subtle border-[#181A1C]/25 dark:border-vibe-accent/60'
+                        : 'bg-[#F5F2EA]/60 dark:bg-vibe-card-subtle/60 border-transparent hover:bg-[#ECE8DD]/80 dark:hover:bg-vibe-card-hover'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <div 
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
-                          isSelected ? 'bg-vibe-accent text-white' : 'bg-vibe-card-subtle text-vibe-ink-muted group-hover:text-vibe-ink'
+                        className={`w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0 transition-colors ${
+                          isSelected
+                            ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
+                            : 'bg-vibe-card text-vibe-ink-muted group-hover:text-vibe-ink'
                         }`}
                       >
                         {getSoundIcon(id, 'w-3.5 h-3.5')}
@@ -248,7 +250,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
                     </div>
 
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0 ml-1.5" />
+                      <Check className="w-3.5 h-3.5 text-vibe-ink dark:text-vibe-accent flex-shrink-0 ml-1.5" />
                     )}
                   </button>
                 );
@@ -257,12 +259,12 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
           </div>
 
           {/* Volume Slider with Mute Toggle */}
-          <div className="flex items-center gap-2.5 sm:gap-3 bg-vibe-card-subtle/80 p-2 sm:p-2.5 rounded-xl border border-vibe-border-subtle overflow-hidden">
+          <div className="flex items-center gap-2.5 sm:gap-3 bg-[#F5F2EA] dark:bg-vibe-card-subtle p-2.5 rounded-[14px] overflow-hidden">
             <button
               type="button"
               onClick={toggleMute}
               aria-label={isMuted ? 'Unmute ambient sound' : 'Mute ambient sound'}
-              className="w-8 h-8 sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-lg text-vibe-ink-secondary hover:text-vibe-ink transition-colors flex-shrink-0 cursor-pointer"
+              className="w-8 h-8 sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded-full hover:bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink transition-colors flex-shrink-0 cursor-pointer"
               title={isMuted ? 'Unmute' : 'Mute'}
             >
               {isMuted || volume === 0 ? (
@@ -283,9 +285,9 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
                 value={isMuted ? 0 : volume}
                 onChange={(e) => setVolume(parseFloat(e.target.value))}
                 aria-label="Ambient background sound volume"
-                className="w-full accent-vibe-accent h-1.5 rounded-lg cursor-pointer bg-vibe-border min-w-0"
+                className="w-full accent-vibe-accent h-1.5 rounded-full cursor-pointer bg-vibe-border min-w-0"
               />
-              <span className="font-mono text-[10px] text-vibe-ink-muted min-w-[28px] text-right flex-shrink-0">
+              <span className="font-sans tabular-nums text-[10.5px] font-medium text-vibe-ink-muted min-w-[30px] text-right flex-shrink-0">
                 {isMuted ? '0%' : `${Math.round(volume * 100)}%`}
               </span>
             </div>
@@ -297,7 +299,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
               <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isPlaying ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'}`} />
               <span className="truncate">Gapless Web Audio stream</span>
             </span>
-            <span className="font-mono flex-shrink-0">
+            <span className="font-sans flex-shrink-0">
               {activeTrack.id === 'deep-space' ? 'Cosmic 432Hz' : 'Natural Ambience'}
             </span>
           </div>

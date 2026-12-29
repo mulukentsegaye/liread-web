@@ -26,17 +26,17 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#FAF9F6] text-[#0F172A] font-sans">
-          <div className="max-w-md w-full bg-white p-8 rounded-3xl border border-[#E6E4DD] shadow-lg text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto text-xl">
+        <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#F4F1EA] text-[#181A1C] font-sans">
+          <div className="max-w-md w-full bg-white p-8 rounded-[22px] border border-black/[0.055] shadow-[0_14px_34px_-12px_rgba(24,26,28,0.12)] text-center space-y-4">
+            <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 flex items-center justify-center mx-auto text-xl shadow-sm">
               📖
             </div>
-            <h1 className="text-xl font-bold font-serif text-[#0F172A]">Something went wrong</h1>
+            <h1 className="text-2xl font-normal font-display text-[#181A1C] tracking-tight">Something went wrong</h1>
             <p className="text-xs text-[#64748B] leading-relaxed">
               Liread encountered an unexpected error while initializing. Please reload the page to resume your session.
             </p>
             {this.state.error && (
-              <pre className="p-3 bg-stone-50 rounded-xl text-[10px] text-left text-rose-600 font-mono overflow-x-auto max-h-32">
+              <pre className="p-3 bg-[#F5F2EA] rounded-[14px] text-[10px] text-left text-rose-600 font-mono overflow-x-auto max-h-32">
                 {this.state.error.message}
               </pre>
             )}
@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 window.location.hash = '';
                 window.location.reload();
               }}
-              className="w-full py-3 px-6 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="w-full py-3 px-6 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
             >
               Reload Page
             </button>

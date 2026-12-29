@@ -199,7 +199,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-4xl h-[min(86dvh,660px)] rounded-[4px] border shadow-[0_32px_90px_-20px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col transition-colors duration-300 animate-in zoom-in-95 duration-200 ${t.shell}`}
+        className={`w-full max-w-4xl h-[min(86dvh,660px)] rounded-[22px] border shadow-[0_32px_90px_-20px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col transition-colors duration-300 animate-in zoom-in-95 duration-200 ${t.shell}`}
       >
         {/* Minimal Gallery Top Chrome */}
         <header
@@ -220,7 +220,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
           <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
             {/* Paper Tone Selector Dots */}
             <div
-              className={`flex items-center gap-1.5 px-2 py-1 rounded-full border ${t.border}`}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${t.border}`}
               title="Reading paper tone"
             >
               <button
@@ -250,7 +250,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
             </div>
 
             {/* Subtle Folio Indicator */}
-            <span className={`hidden sm:inline text-[10px] font-mono uppercase tracking-[0.16em] ${t.muted}`}>
+            <span className={`hidden sm:inline text-[10.5px] font-sans tabular-nums uppercase tracking-[0.14em] ${t.muted}`}>
               {spreadIndex === 0 ? 'Pages I – II' : 'Pages III – IV'}
             </span>
 
@@ -258,10 +258,10 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className={`w-8 h-8 rounded-[3px] flex items-center justify-center transition-colors cursor-pointer ${t.muted} ${
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${t.muted} ${
                 tone === 'night'
-                  ? 'hover:text-white hover:bg-white/10'
-                  : 'hover:text-slate-900 hover:bg-black/5'
+                  ? 'bg-white/5 hover:text-white hover:bg-white/10'
+                  : 'bg-[#F5F2EA] hover:text-slate-900 hover:bg-[#ECE8DD]'
               }`}
             >
               <X className="w-4 h-4" />
@@ -287,15 +287,15 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-mono uppercase tracking-[0.22em] ${t.muted}`}>
+                    <span className={`text-[10.5px] font-sans font-semibold uppercase tracking-[0.18em] ${t.muted}`}>
                       Edition Preview
                     </span>
-                    <span className={`text-[10px] font-mono ${t.muted}`}>01</span>
+                    <span className={`text-[10.5px] font-sans tabular-nums font-medium ${t.muted}`}>01</span>
                   </div>
 
                   {/* Tactile Cover Miniature + Title Block */}
                   <div className="flex items-start gap-5 pt-2">
-                    <div className="w-20 sm:w-24 aspect-[2/3] rounded-[2px] overflow-hidden shadow-lg bg-stone-900 flex-shrink-0 relative border border-black/15">
+                    <div className="w-20 sm:w-24 aspect-[2/3] rounded-[10px] overflow-hidden shadow-lg bg-stone-900 flex-shrink-0 relative border border-black/15">
                       {book.coverImageUrl && !coverError ? (
                         <img
                           src={book.coverImageUrl}
@@ -322,7 +322,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                         {book.author || 'Unknown Author'}
                       </p>
                       {book.firstPublishYear && (
-                        <p className={`text-xs font-mono pt-1 ${t.muted}`}>
+                        <p className={`text-xs font-sans tabular-nums pt-1 ${t.muted}`}>
                           First published {book.firstPublishYear}
                         </p>
                       )}
@@ -331,7 +331,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
 
                   {/* Core Thesis Callout */}
                   <div className={`pt-6 border-t ${t.border} space-y-2`}>
-                    <span className={`text-[10px] font-mono uppercase tracking-[0.2em] text-vibe-accent font-semibold`}>
+                    <span className={`text-[10.5px] font-sans uppercase tracking-[0.16em] text-vibe-accent font-semibold`}>
                       Core Thesis
                     </span>
                     <blockquote className={`font-display italic text-base sm:text-lg leading-relaxed ${t.ink}`}>
@@ -347,14 +347,14 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                       {book.subjects.slice(0, 4).map((subj, idx) => (
                         <span
                           key={idx}
-                          className={`px-2.5 py-0.5 rounded-[2px] text-[10px] font-medium border ${t.pill}`}
+                          className={`px-3 py-1 rounded-full text-[10.5px] font-medium border ${t.pill}`}
                         >
                           {subj}
                         </span>
                       ))}
                     </div>
                   )}
-                  <div className={`flex items-center justify-between text-[11px] font-mono ${t.muted}`}>
+                  <div className={`flex items-center justify-between text-[11px] font-sans tabular-nums ${t.muted}`}>
                     <span>Study Guide: ~{summary?.readTimeMinutes || 6} min</span>
                     <span>English Edition</span>
                   </div>
@@ -367,10 +367,10 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               <div className="p-6 sm:p-9 md:p-10 md:pl-12 flex flex-col justify-between md:overflow-y-auto">
                 <div className="space-y-5">
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-mono uppercase tracking-[0.22em] ${t.muted}`}>
-                      Opening Excerpt & Synopsis
+                    <span className={`text-[10.5px] font-sans font-semibold uppercase tracking-[0.18em] ${t.muted}`}>
+                      Opening Excerpt &amp; Synopsis
                     </span>
-                    <span className={`text-[10px] font-mono ${t.muted}`}>02</span>
+                    <span className={`text-[10.5px] font-sans tabular-nums font-medium ${t.muted}`}>02</span>
                   </div>
 
                   <div className={`space-y-4 font-serif text-[15px] sm:text-base leading-[1.85] ${t.prose} pt-1`}>
@@ -413,10 +413,10 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-mono uppercase tracking-[0.22em] ${t.muted}`}>
+                    <span className={`text-[10.5px] font-sans font-semibold uppercase tracking-[0.18em] ${t.muted}`}>
                       Key Frameworks
                     </span>
-                    <span className={`text-[10px] font-mono ${t.muted}`}>03</span>
+                    <span className={`text-[10.5px] font-sans tabular-nums font-medium ${t.muted}`}>03</span>
                   </div>
 
                   {keyIdeas.length > 0 ? (
@@ -448,10 +448,10 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               <div className="p-6 sm:p-9 md:p-10 md:pl-12 flex flex-col justify-between md:overflow-y-auto">
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-mono uppercase tracking-[0.22em] ${t.muted}`}>
+                    <span className={`text-[10.5px] font-sans font-semibold uppercase tracking-[0.18em] ${t.muted}`}>
                       Selected Passages
                     </span>
-                    <span className={`text-[10px] font-mono ${t.muted}`}>04</span>
+                    <span className={`text-[10.5px] font-sans tabular-nums font-medium ${t.muted}`}>04</span>
                   </div>
 
                   {notableQuotes.length > 0 ? (
@@ -513,30 +513,30 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
 
         {/* Minimal Folio Navigation & Studio Footer */}
         <footer
-          className={`h-14 px-4 sm:px-7 border-t ${t.border} ${t.chrome} flex items-center justify-between gap-3 flex-shrink-0`}
+          className={`h-16 px-4 sm:px-7 border-t ${t.border} ${t.chrome} flex items-center justify-between gap-3 flex-shrink-0`}
         >
           {/* Left: Tactile Spread Switcher */}
           <div className="flex items-center gap-2">
             {totalSpreads > 1 ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={spreadIndex === 0}
                   onClick={() => setSpreadIndex((p) => Math.max(0, p - 1))}
-                  className={`h-8 px-2.5 rounded-[3px] border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
+                  className={`h-9 px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
                   aria-label="Previous spread"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Prev</span>
                 </button>
-                <span className={`px-2 text-[11px] font-mono ${t.muted}`}>
+                <span className={`px-2 text-[11px] font-sans tabular-nums font-medium ${t.muted}`}>
                   {spreadIndex + 1} / {totalSpreads}
                 </span>
                 <button
                   type="button"
                   disabled={spreadIndex === totalSpreads - 1}
                   onClick={() => setSpreadIndex((p) => Math.min(totalSpreads - 1, p + 1))}
-                  className={`h-8 px-2.5 rounded-[3px] border text-xs font-medium flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
+                  className={`h-9 px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${t.pill}`}
                   aria-label="Next spread"
                 >
                   <span className="hidden sm:inline">Next</span>
@@ -544,7 +544,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                 </button>
               </div>
             ) : (
-              <span className={`text-[11px] font-mono ${t.muted}`}>
+              <span className={`text-[11px] font-sans font-medium ${t.muted}`}>
                 Single Spread Preview
               </span>
             )}
@@ -559,7 +559,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                   onClose();
                   onDownload(selectedFormat);
                 }}
-                className={`h-9 px-3.5 rounded-[3px] text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-vibe-accent ${t.pill}`}
+                className={`h-9 px-4 rounded-full text-xs font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-vibe-accent ${t.pill}`}
               >
                 <Download className="w-3.5 h-3.5 text-vibe-accent" />
                 <span className="hidden sm:inline">Download {selectedFormat}</span>
@@ -576,7 +576,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                     onClose();
                   }
                 }}
-                className={`h-9 px-3.5 rounded-[3px] text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[#229ED9] ${t.pill}`}
+                className={`h-9 px-4 rounded-full text-xs font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer hover:border-[#229ED9] ${t.pill}`}
               >
                 <Send className="w-3 h-3 text-[#229ED9]" />
                 <span className="hidden sm:inline">Get on Telegram</span>
@@ -590,9 +590,13 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                 onClose();
                 onStartTimer(book.title, book.author, book.coverImageUrl);
               }}
-              className="h-9 px-4 sm:px-5 rounded-[3px] text-xs font-medium bg-vibe-accent hover:bg-vibe-accent-hover text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+              className={`h-9 px-4 sm:px-5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                tone === 'night'
+                  ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-[#064E3B]'
+                  : 'bg-[#181A1C] hover:bg-[#2c2f33] text-white'
+              }`}
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className={`w-3.5 h-3.5 ${tone === 'night' ? 'text-[#064E3B]' : 'text-amber-300'}`} />
               <span>Start Reading</span>
             </button>
           </div>

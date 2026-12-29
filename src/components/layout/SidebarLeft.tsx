@@ -102,7 +102,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   const utilityBtnBase = `group relative flex items-center text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer ${
     collapsed
       ? 'w-9 h-9 rounded-full justify-center'
-      : 'w-full h-9 px-3 rounded-xl justify-start gap-2.5 text-[12.5px] font-medium'
+      : 'w-full h-9 px-3 rounded-[14px] justify-start gap-2.5 text-[12.5px] font-medium'
   }`;
 
   return (
@@ -135,7 +135,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 className={`group relative flex items-center transition-all duration-200 cursor-pointer ${
                   collapsed
                     ? 'w-10 h-10 rounded-full justify-center'
-                    : 'w-full h-9 px-3 rounded-xl justify-between gap-2 text-[13px] font-medium'
+                    : 'w-full h-9 px-3 rounded-[14px] justify-between gap-2 text-[13px] font-medium'
                 } ${
                   isActive
                     ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-[0_8px_18px_-8px_rgba(24,26,28,0.42)]'
@@ -154,7 +154,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
                 {hasBadge && collapsed && (
                   <span
-                    className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full font-mono text-[9.5px] font-semibold flex items-center justify-center ring-2 ring-vibe-card ${
+                    className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full font-sans tabular-nums text-[9.5px] font-semibold flex items-center justify-center ring-2 ring-vibe-card ${
                       isActive
                         ? 'bg-vibe-accent text-white dark:bg-[#181A1C] dark:text-white'
                         : 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
@@ -166,10 +166,10 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
 
                 {hasBadge && !collapsed && (
                   <span
-                    className={`min-w-[20px] h-5 px-1.5 rounded-full font-mono text-[10px] font-semibold flex items-center justify-center ${
+                    className={`min-w-[20px] h-5 px-1.5 rounded-full font-sans tabular-nums text-[10px] font-semibold flex items-center justify-center ${
                       isActive
                         ? 'bg-white/20 text-white dark:bg-[#064E3B]/20 dark:text-[#064E3B]'
-                        : 'bg-vibe-card-subtle text-vibe-ink-secondary'
+                        : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-secondary'
                     }`}
                   >
                     {item.badge}
@@ -234,10 +234,10 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             className={`group relative flex items-center transition-colors cursor-pointer ${
               collapsed
                 ? 'w-9 h-9 rounded-full justify-center'
-                : 'w-full h-9 px-3 rounded-xl justify-start gap-2.5 text-[12.5px] font-medium'
+                : 'w-full h-9 px-3 rounded-[14px] justify-start gap-2.5 text-[12.5px] font-medium'
             } ${
               activeTab === 'profile'
-                ? 'bg-vibe-accent-subtle text-vibe-accent'
+                ? 'bg-[#F5F2EA] dark:bg-vibe-accent-subtle text-vibe-ink dark:text-vibe-accent'
                 : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
             }`}
           >

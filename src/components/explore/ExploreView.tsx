@@ -291,9 +291,9 @@ const HorizontalBookShelf: React.FC<{
           <button
             type="button"
             onClick={() => onSeeAll(category)}
-            className="w-full aspect-[2/3] rounded-[2px] border border-dashed border-vibe-border hover:border-vibe-accent bg-vibe-card-subtle/40 hover:bg-vibe-card-subtle p-4 flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer group transition-all"
+            className="w-full aspect-[2/3] rounded-[14px] border border-dashed border-vibe-border hover:border-vibe-accent bg-[#F5F2EA]/70 hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle/40 dark:hover:bg-vibe-card-subtle p-4 flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer group transition-all"
           >
-            <div className="w-9 h-9 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-full bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center group-hover:scale-105 transition-transform">
               <ElongatedArrowSvg className="w-5 h-2.5" />
             </div>
             <div>
@@ -395,90 +395,100 @@ const CategoryBrowseView: React.FC<{
   };
 
   return (
-    <div className="space-y-8 animate-fade-in pb-16">
-      {/* Header & Breadcrumb */}
-      <div className="space-y-4">
+    <div className="space-y-6 animate-fade-in pb-16">
+      {/* Back Pill */}
+      <div>
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[3px] bg-vibe-card border border-vibe-border text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors group cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bento-pill-pod text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors group cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
           <span>Back to All Shelves</span>
         </button>
+      </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-vibe-border/80 pb-6">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-[1px] bg-vibe-accent" />
-              <span className="text-[11px] font-mono uppercase tracking-wider text-vibe-ink-muted">
+      {/* Bento Header Card */}
+      <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 mt-0.5">
+            {getCategoryIcon(config.iconName)}
+          </div>
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
+              <span className="text-[10.5px] font-sans font-medium uppercase tracking-[0.14em] text-vibe-ink-muted">
                 {config.badgeLabel}
               </span>
               <span className="text-vibe-border">·</span>
-              <span className="text-xs font-mono font-medium text-vibe-accent">
+              <span className="text-xs font-sans tabular-nums font-semibold text-vibe-accent">
                 {totalFound > 0 ? `${totalFound.toLocaleString()} Books Available` : 'Browsing Collection'}
               </span>
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-vibe-ink flex items-center gap-3">
-              {getCategoryIcon(config.iconName)}
-              <span>{config.shelfTitle}</span>
+            <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-vibe-ink leading-tight">
+              {config.shelfTitle}
             </h1>
-            <p className="text-xs sm:text-sm text-vibe-ink-muted max-w-2xl leading-relaxed">
+            <p className="text-xs text-vibe-ink-muted max-w-2xl leading-relaxed">
               {config.tagline}
             </p>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 text-xs text-vibe-ink-muted font-mono">
-            <span>Page {currentPage} of {totalPages.toLocaleString()}</span>
-          </div>
+        <div className="px-3.5 py-1.5 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-xs text-vibe-ink-muted font-sans tabular-nums self-start sm:self-center flex-shrink-0">
+          Page <span className="font-semibold text-vibe-ink">{currentPage}</span> of {totalPages.toLocaleString()}
         </div>
       </div>
 
       {/* Books Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
           {Array.from({ length: 10 }).map((_, i) => (
-            <GalleryBookSkeleton key={i} />
+            <div key={i} className="editorial-card p-3">
+              <GalleryBookSkeleton />
+            </div>
           ))}
         </div>
       ) : books.length === 0 ? (
-        <div className="py-16 text-center space-y-3 bg-vibe-card rounded-[4px] border border-vibe-border p-8">
-          <BookOpen className="w-8 h-8 text-vibe-ink-muted mx-auto" />
+        <div className="editorial-card py-16 text-center space-y-3 p-8">
+          <div className="w-12 h-12 rounded-[14px] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted flex items-center justify-center mx-auto">
+            <BookOpen className="w-6 h-6" />
+          </div>
           <h3 className="font-display text-xl font-normal text-vibe-ink">No books loaded</h3>
           <p className="text-xs text-vibe-ink-muted max-w-md mx-auto">
             Could not retrieve books for this category right now. You can check your internet connection or explore other categories.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
           {books.map((b) => (
-            <ExploreBookCard
-              key={b.id}
-              book={b}
-              onOpenDetails={() => onViewBookDetails({
-                title: b.title,
-                author: b.author,
-                coverImageUrl: b.coverImageUrl,
-                firstPublishYear: b.firstPublishYear,
-                workKey: b.workKey,
-                ratingAverage: b.ratingAverage,
-                ratingCount: b.ratingCount,
-              })}
-            />
+            <div key={b.id} className="editorial-card p-3 hover:border-vibe-accent/40 hover:-translate-y-0.5 transition-all duration-200">
+              <ExploreBookCard
+                book={b}
+                onOpenDetails={() => onViewBookDetails({
+                  title: b.title,
+                  author: b.author,
+                  coverImageUrl: b.coverImageUrl,
+                  firstPublishYear: b.firstPublishYear,
+                  workKey: b.workKey,
+                  ratingAverage: b.ratingAverage,
+                  ratingCount: b.ratingCount,
+                })}
+              />
+            </div>
           ))}
         </div>
       )}
 
-      {/* Editorial Pagination Strip */}
+      {/* Bento Pagination Strip */}
       {totalPages > 1 && (
-        <div className="pt-6 border-t border-vibe-border flex flex-col items-center gap-4">
+        <div className="editorial-card p-4 flex flex-col items-center gap-3.5">
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {/* Previous Button */}
             <button
               type="button"
               disabled={currentPage <= 1 || isLoading}
               onClick={() => handlePageChange(currentPage - 1)}
-              className="px-3.5 py-1.5 rounded-[3px] text-xs font-medium flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-vibe-card border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink"
+              className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Previous</span>
@@ -500,10 +510,10 @@ const CategoryBrowseView: React.FC<{
                   type="button"
                   disabled={isLoading}
                   onClick={() => handlePageChange(item)}
-                  className={`min-w-8 h-8 px-2 rounded-[3px] text-xs font-medium transition-all cursor-pointer flex items-center justify-center ${
+                  className={`min-w-8 h-8 px-2.5 rounded-full text-xs font-medium tabular-nums transition-all cursor-pointer flex items-center justify-center ${
                     isActive
-                      ? 'bg-vibe-accent text-white font-semibold'
-                      : 'bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-subtle'
+                      ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold shadow-2xs'
+                      : 'bg-vibe-card border border-vibe-border/80 text-vibe-ink hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle'
                   }`}
                 >
                   {item}
@@ -516,7 +526,7 @@ const CategoryBrowseView: React.FC<{
               type="button"
               disabled={currentPage >= totalPages || isLoading}
               onClick={() => handlePageChange(currentPage + 1)}
-              className="px-3.5 py-1.5 rounded-[3px] text-xs font-medium flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-vibe-card border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink"
+              className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -525,7 +535,7 @@ const CategoryBrowseView: React.FC<{
 
           {/* Jump to Page */}
           {totalPages > 5 && (
-            <form onSubmit={handleJumpPage} className="flex items-center gap-1.5 text-xs text-vibe-ink-muted">
+            <form onSubmit={handleJumpPage} className="flex items-center gap-2 text-xs text-vibe-ink-muted">
               <span>Go to:</span>
               <input
                 type="number"
@@ -534,11 +544,11 @@ const CategoryBrowseView: React.FC<{
                 value={jumpPageInput}
                 onChange={(e) => setJumpPageInput(e.target.value)}
                 placeholder={`${currentPage}`}
-                className="w-14 px-2 py-1 rounded-[3px] bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                className="w-16 px-3 py-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-vibe-border/70 text-center text-xs tabular-nums text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
               />
               <button
                 type="submit"
-                className="px-2.5 py-1 rounded-[3px] bg-vibe-card hover:bg-vibe-card-subtle border border-vibe-border text-xs font-medium text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer"
+                className="px-3.5 py-1 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
               >
                 Go
               </button>
@@ -858,26 +868,26 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       {/* Search active view */}
       {searchQuery.trim().length >= 2 ? (
         <div id="search-results-top" className="space-y-6">
-          {/* Search Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-vibe-border/80 pb-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-[1px] bg-vibe-accent" />
-                <span className="text-[11px] font-mono uppercase tracking-wider text-vibe-ink-muted">
+          {/* Bento Search Header Card */}
+          <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
+                <span className="text-[10.5px] font-sans font-medium uppercase tracking-[0.14em] text-vibe-accent">
                   Search Results
                 </span>
                 {isSearching ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-vibe-accent font-medium font-mono animate-pulse">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-vibe-accent font-medium animate-pulse">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     Searching book catalog...
                   </span>
                 ) : totalFound > 0 ? (
-                  <span className="text-xs text-vibe-accent font-medium font-mono">
+                  <span className="text-xs text-vibe-ink-muted font-sans tabular-nums">
                     · {totalFound.toLocaleString()} {totalFound === 1 ? 'book' : 'books'} found
                   </span>
                 ) : null}
               </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-normal text-vibe-ink">
+              <h1 className="font-display text-2xl sm:text-[28px] font-normal text-vibe-ink truncate">
                 Results for "{searchQuery}"
               </h1>
             </div>
@@ -885,7 +895,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <button
               type="button"
               onClick={handleClearSearch}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-vibe-border bg-vibe-card text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-xs font-medium text-vibe-ink transition-colors cursor-pointer self-start sm:self-auto flex-shrink-0"
             >
               <X className="w-3.5 h-3.5" />
               <span>Clear Search</span>
@@ -894,7 +904,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
           {/* Connection / Catalog Busy Banner (only after search has resolved) */}
           {!isSearching && (isOffline || searchError) && (
-            <div className="p-3.5 sm:p-4 rounded-[4px] bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+            <div className="p-4 rounded-[18px] bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
               <div className="flex items-center gap-2 min-w-0">
                 {isOffline ? (
                   <WifiOff className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
@@ -911,7 +921,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   setIsSearching(true);
                   setSearchError(null);
                 }}
-                className="px-3 py-1 rounded-[3px] bg-amber-600 text-white font-medium text-xs hover:bg-amber-700 transition-colors flex items-center gap-1 cursor-pointer flex-shrink-0"
+                className="px-3.5 py-1.5 rounded-full bg-amber-600 text-white font-medium text-xs hover:bg-amber-700 transition-colors flex items-center gap-1.5 cursor-pointer flex-shrink-0"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>Retry</span>
@@ -921,32 +931,35 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
           {/* Search Results Grid */}
           {isSearching && suggestions.length === 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
               {Array.from({ length: 10 }).map((_, i) => (
-                <GalleryBookSkeleton key={i} />
+                <div key={i} className="editorial-card p-3">
+                  <GalleryBookSkeleton />
+                </div>
               ))}
             </div>
           ) : suggestions.length > 0 ? (
-            <div className="space-y-8">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-x-7 sm:gap-y-10">
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
                 {suggestions.map((b) => (
-                  <ExploreBookCard
-                    key={b.id}
-                    book={b}
-                    onOpenDetails={() => handleSelectBook(b)}
-                  />
+                  <div key={b.id} className="editorial-card p-3 hover:border-vibe-accent/40 hover:-translate-y-0.5 transition-all duration-200">
+                    <ExploreBookCard
+                      book={b}
+                      onOpenDetails={() => handleSelectBook(b)}
+                    />
+                  </div>
                 ))}
               </div>
 
               {/* Search Pagination */}
               {totalPages > 1 && (
-                <div className="pt-6 border-t border-vibe-border flex flex-col items-center gap-4">
+                <div className="editorial-card p-4 flex flex-col items-center gap-3.5">
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <button
                       type="button"
                       disabled={currentPage <= 1 || isSearching}
                       onClick={() => handlePageChange(currentPage - 1)}
-                      className="px-3.5 py-1.5 rounded-[3px] text-xs font-medium flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-vibe-card border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink"
+                      className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Previous</span>
@@ -963,8 +976,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                           type="button"
                           disabled={isSearching}
                           onClick={() => handlePageChange(item)}
-                          className={`min-w-8 h-8 px-2 rounded-[3px] text-xs font-medium transition-all cursor-pointer flex items-center justify-center ${
-                            isActive ? 'bg-vibe-accent text-white font-semibold' : 'bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-subtle'
+                          className={`min-w-8 h-8 px-2.5 rounded-full text-xs font-medium tabular-nums transition-all cursor-pointer flex items-center justify-center ${
+                            isActive
+                              ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold shadow-2xs'
+                              : 'bg-vibe-card border border-vibe-border/80 text-vibe-ink hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle'
                           }`}
                         >
                           {item}
@@ -976,7 +991,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       type="button"
                       disabled={currentPage >= totalPages || isSearching}
                       onClick={() => handlePageChange(currentPage + 1)}
-                      className="px-3.5 py-1.5 rounded-[3px] text-xs font-medium flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-vibe-card border-vibe-border hover:bg-vibe-card-subtle text-vibe-ink"
+                      className="px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -984,7 +999,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </div>
 
                   {totalPages > 5 && (
-                    <form onSubmit={handleJumpPage} className="flex items-center gap-1.5 text-xs text-vibe-ink-muted">
+                    <form onSubmit={handleJumpPage} className="flex items-center gap-2 text-xs text-vibe-ink-muted">
                       <span>Go to:</span>
                       <input
                         type="number"
@@ -993,11 +1008,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         value={jumpPageInput}
                         onChange={(e) => setJumpPageInput(e.target.value)}
                         placeholder={`${currentPage}`}
-                        className="w-14 px-2 py-1 rounded-[3px] bg-vibe-card border border-vibe-border text-center text-xs text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
+                        className="w-16 px-3 py-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle border border-vibe-border/70 text-center text-xs tabular-nums text-vibe-ink focus:outline-none focus:border-vibe-accent/60"
                       />
                       <button
                         type="submit"
-                        className="px-2.5 py-1 rounded-[3px] bg-vibe-card hover:bg-vibe-card-subtle border border-vibe-border text-xs font-medium text-vibe-ink hover:text-vibe-accent transition-colors cursor-pointer"
+                        className="px-3.5 py-1 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
                       >
                         Go
                       </button>
@@ -1007,14 +1022,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               )}
             </div>
           ) : (
-            <div className="py-16 text-center space-y-3 bg-vibe-card rounded-[4px] border border-vibe-border p-8">
+            <div className="editorial-card py-16 text-center space-y-3 p-8">
               {isOffline || searchError ? (
                 <>
-                  {isOffline ? (
-                    <WifiOff className="w-8 h-8 text-amber-600 dark:text-amber-400 mx-auto" />
-                  ) : (
-                    <AlertCircle className="w-8 h-8 text-amber-600 dark:text-amber-400 mx-auto" />
-                  )}
+                  <div className="w-12 h-12 rounded-[14px] bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+                    {isOffline ? <WifiOff className="w-6 h-6" /> : <AlertCircle className="w-6 h-6" />}
+                  </div>
                   <p className="font-display text-xl font-normal text-vibe-ink">
                     {isOffline ? 'Offline Mode' : 'Catalog Busy'}
                   </p>
@@ -1030,7 +1043,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         setIsSearching(true);
                         setSearchError(null);
                       }}
-                      className="px-4 py-2 rounded-[3px] bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 transition-all cursor-pointer inline-flex items-center gap-1.5"
+                      className="px-5 py-2.5 rounded-full bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 transition-all cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>{isOffline ? 'Retry Connection' : 'Retry Search'}</span>
@@ -1039,7 +1052,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 </>
               ) : (
                 <>
-                  <BookOpen className="w-8 h-8 text-vibe-ink-muted mx-auto" />
+                  <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mx-auto">
+                    <BookOpen className="w-6 h-6" />
+                  </div>
                   <p className="font-display text-xl font-normal text-vibe-ink">
                     No books found for "{searchQuery}"
                   </p>
@@ -1050,7 +1065,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     <button
                       type="button"
                       onClick={handleClearSearch}
-                      className="px-4 py-2 rounded-[3px] bg-vibe-accent text-white text-xs font-medium hover:bg-vibe-accent-hover transition-all cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white text-xs font-medium transition-all cursor-pointer"
                     >
                       Explore Library Shelves
                     </button>
@@ -1581,8 +1596,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                 {/* Quick Dropdown preview */}
                 {showResults && searchQuery.trim().length >= 2 && (
-                  <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-[4px] border border-vibe-border bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-80 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-3.5 py-2.5 bg-vibe-card-subtle border-b border-vibe-border flex items-center justify-between text-xs text-vibe-ink-muted font-medium">
+                  <div className="absolute left-0 right-0 top-full mt-2 z-30 rounded-[20px] border border-black/[0.06] dark:border-white/[0.08] bg-vibe-card shadow-vibe-elevated overflow-hidden max-h-80 overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
+                    <div className="px-4 py-2.5 bg-[#F5F2EA] dark:bg-vibe-card-subtle border-b border-vibe-border/60 flex items-center justify-between text-xs text-vibe-ink-muted font-medium">
                       {isOffline ? (
                         <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
                           <WifiOff className="w-3.5 h-3.5" />
@@ -1595,7 +1610,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         </span>
                       )}
                       {totalFound > 0 && (
-                        <span className="text-[11px] text-vibe-ink-muted">
+                        <span className="text-[11px] text-vibe-ink-muted tabular-nums">
                           {totalFound.toLocaleString()} {totalFound === 1 ? 'book' : 'books'} found
                         </span>
                       )}
@@ -1605,16 +1620,16 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       <div className="p-2 space-y-1">
                         {[1, 2, 3].map((i) => (
                           <div key={i} className="p-2.5 flex items-center gap-3 animate-pulse">
-                            <div className="w-9 aspect-[2/3] rounded-[2px] bg-vibe-border/60 flex-shrink-0" />
+                            <div className="w-9 aspect-[2/3] rounded-[6px] bg-vibe-border/60 flex-shrink-0" />
                             <div className="flex-1 min-w-0 space-y-2">
-                              <div className="h-3.5 bg-vibe-border/60 rounded w-3/5" />
-                              <div className="h-2.5 bg-vibe-border/40 rounded w-2/5" />
+                              <div className="h-3.5 bg-vibe-border/60 rounded-full w-3/5" />
+                              <div className="h-2.5 bg-vibe-border/40 rounded-full w-2/5" />
                             </div>
                           </div>
                         ))}
                       </div>
                     ) : suggestions.length > 0 ? (
-                      <div className="divide-y divide-vibe-border/50">
+                      <div className="divide-y divide-vibe-border/40">
                         {suggestions.map((book) => (
                           <div
                             key={book.id}
@@ -1627,11 +1642,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                                 handleSelectBook(book);
                               }
                             }}
-                            className="p-3 hover:bg-vibe-card-subtle/80 flex items-center justify-between gap-3 transition-colors group cursor-pointer outline-none focus-visible:bg-vibe-card-subtle text-left"
+                            className="p-3 px-4 hover:bg-[#F5F2EA]/70 dark:hover:bg-vibe-card-subtle/80 flex items-center justify-between gap-3 transition-colors group cursor-pointer outline-none focus-visible:bg-vibe-card-subtle text-left"
                             title={`View book details for "${book.title}"`}
                           >
                             <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <div className="w-9 aspect-[2/3] rounded-[2px] overflow-hidden flex-shrink-0 shadow-sm">
+                              <div className="w-9 aspect-[2/3] rounded-[6px] overflow-hidden flex-shrink-0 shadow-sm border border-black/[0.08] dark:border-white/10">
                                 <SmartBookCover
                                   title={book.title}
                                   author={book.author}
@@ -1641,10 +1656,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                                 />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs sm:text-sm font-medium text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
+                                <p className="text-xs sm:text-sm font-semibold text-vibe-ink truncate group-hover:text-vibe-accent transition-colors">
                                   {book.title}
                                 </p>
-                                <p className="text-[11px] italic text-vibe-ink-muted truncate">
+                                <p className="text-[11px] text-vibe-ink-muted truncate">
                                   {book.author}
                                 </p>
                               </div>
@@ -1676,8 +1691,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     onClick={() => setSelectedCategory(cat)}
                     className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#1E2022] dark:bg-vibe-accent text-white'
-                        : 'bg-vibe-card border border-vibe-border text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
+                        ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                        : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
                     }`}
                   >
                     {cat}

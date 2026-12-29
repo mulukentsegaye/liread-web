@@ -61,7 +61,7 @@ export const EditorialStudioTile: React.FC<EditorialStudioTileProps> = ({
   fallbackCoverSrc,
 }) => {
   return (
-    <div className="relative w-full aspect-[2/3] rounded-[2px] overflow-hidden shadow-[0_14px_26px_-8px_rgba(15,23,42,0.28),0_4px_10px_-3px_rgba(15,23,42,0.12)] dark:shadow-[0_18px_36px_-8px_rgba(0,0,0,0.72)] transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_36px_-8px_rgba(15,23,42,0.34)]">
+    <div className="relative w-full aspect-[2/3] rounded-[12px] overflow-hidden border border-black/10 dark:border-white/10 shadow-[0_14px_26px_-8px_rgba(15,23,42,0.22),0_4px_10px_-3px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_36px_-8px_rgba(0,0,0,0.72)] transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_22px_36px_-8px_rgba(15,23,42,0.28)]">
       <SmartBookCover
         title={title}
         author={author}
@@ -88,8 +88,8 @@ export interface GalleryBookCardProps {
 }
 
 /**
- * Signature minimalist floating book item: pure full-bleed cover with grounded shadow
- * and crisp Title + italic subtitle beneath — zero outer boxes, padding, or noisy year tags.
+ * Signature minimalist floating book item with soft rounded cover corners
+ * matching the Explore Bento aesthetic.
  */
 export const GalleryBookCard: React.FC<GalleryBookCardProps> = ({
   title,
@@ -120,11 +120,11 @@ export const GalleryBookCard: React.FC<GalleryBookCardProps> = ({
           : undefined
       }
       className={`group text-left flex flex-col select-none ${
-        onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[2px]' : ''
+        onClick ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[14px]' : ''
       } ${className}`}
     >
-      {/* Pure Full-Bleed Book Cover — ZERO outer container box, ZERO inner padding */}
-      <div className="relative w-full aspect-[2/3] rounded-[2px] overflow-hidden shadow-[0_14px_26px_-8px_rgba(15,23,42,0.28),0_4px_10px_-3px_rgba(15,23,42,0.12)] dark:shadow-[0_18px_34px_-8px_rgba(0,0,0,0.72)] group-hover:-translate-y-1.5 group-hover:shadow-[0_22px_38px_-8px_rgba(15,23,42,0.34),0_8px_16px_-4px_rgba(15,23,42,0.16)] dark:group-hover:shadow-[0_24px_42px_-8px_rgba(0,0,0,0.85)] transition-all duration-300 ease-out">
+      {/* Full-Bleed Softly Rounded Book Cover */}
+      <div className="relative w-full aspect-[2/3] rounded-[12px] overflow-hidden border border-black/[0.08] dark:border-white/10 shadow-[0_12px_24px_-8px_rgba(15,23,42,0.2),0_4px_10px_-3px_rgba(15,23,42,0.08)] dark:shadow-[0_18px_34px_-8px_rgba(0,0,0,0.72)] group-hover:-translate-y-1 group-hover:shadow-[0_20px_34px_-8px_rgba(15,23,42,0.26),0_8px_16px_-4px_rgba(15,23,42,0.12)] dark:group-hover:shadow-[0_24px_42px_-8px_rgba(0,0,0,0.85)] transition-all duration-300 ease-out">
         <SmartBookCover
           title={title}
           author={author}
@@ -141,9 +141,9 @@ export const GalleryBookCard: React.FC<GalleryBookCardProps> = ({
         )}
 
         {typeof progressPercent === 'number' && progressPercent > 0 && (
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-black/25 z-10">
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[4px] bg-black/25 z-10">
             <div
-              className="h-full bg-vibe-accent transition-all duration-500"
+              className="h-full bg-vibe-accent transition-all duration-500 rounded-r-full"
               style={{ width: `${Math.min(100, Math.max(4, progressPercent))}%` }}
             />
           </div>
@@ -153,12 +153,12 @@ export const GalleryBookCard: React.FC<GalleryBookCardProps> = ({
       {/* Minimal Typography Stack Directly Below Cover */}
       <div className="pt-3 space-y-0.5 min-w-0">
         <h3
-          className="font-sans text-[13px] sm:text-[13.5px] font-medium text-vibe-ink leading-snug line-clamp-2 group-hover:text-vibe-accent transition-colors"
+          className="font-sans text-[13px] sm:text-[13.5px] font-semibold text-vibe-ink leading-snug line-clamp-2 group-hover:text-vibe-accent transition-colors"
           title={title}
         >
           {title}
         </h3>
-        <p className="font-sans text-[11.5px] sm:text-xs italic text-vibe-ink-muted truncate">
+        <p className="font-sans text-[11.5px] sm:text-xs text-vibe-ink-muted truncate">
           {subtitle ?? author}
         </p>
         {bottomMeta}
@@ -169,9 +169,9 @@ export const GalleryBookCard: React.FC<GalleryBookCardProps> = ({
 
 export const GalleryBookSkeleton: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div className={`space-y-2.5 animate-pulse ${className}`}>
-    <div className="aspect-[2/3] w-full rounded-[2px] bg-vibe-ink/[0.08]" />
-    <div className="h-3.5 bg-vibe-ink/[0.08] rounded w-4/5 mt-3" />
-    <div className="h-2.5 bg-vibe-ink/[0.05] rounded w-3/5" />
+    <div className="aspect-[2/3] w-full rounded-[12px] bg-vibe-ink/[0.08]" />
+    <div className="h-3.5 bg-vibe-ink/[0.08] rounded-full w-4/5 mt-3" />
+    <div className="h-2.5 bg-vibe-ink/[0.05] rounded-full w-3/5" />
   </div>
 );
 
@@ -182,7 +182,7 @@ interface StartReadingButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 }
 
 /**
- * Pill CTA button matching the reference open-book reading UI (`Start reading ↗`).
+ * Pill CTA button matching the Explore Bento UI (`Start reading ↗`).
  */
 export const StartReadingButton: React.FC<StartReadingButtonProps> = ({
   label = 'Start reading',
@@ -194,8 +194,8 @@ export const StartReadingButton: React.FC<StartReadingButtonProps> = ({
 }) => {
   const variantClasses =
     variant === 'accent'
-      ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-white shadow-[0_12px_24px_-8px_rgba(45,106,79,0.45)]'
-      : 'bg-[#1E2022] hover:bg-vibe-accent dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white shadow-[0_12px_24px_-8px_rgba(30,32,34,0.34)]';
+      ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] shadow-[0_12px_24px_-8px_rgba(45,106,79,0.45)]'
+      : 'bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-white shadow-[0_12px_24px_-8px_rgba(24,26,28,0.28)]';
 
   const sizeClasses =
     size === 'sm' ? 'px-5 py-2 text-xs' : 'px-6 py-2.5 text-xs sm:text-[13px]';
@@ -244,14 +244,14 @@ export const OpenBookSpreadShowcase: React.FC<OpenBookSpreadShowcaseProps> = ({
 
   const content = (
     <div
-      className={`relative w-full max-w-[330px] sm:max-w-[360px] aspect-[1.46/1] rounded-[4px] p-[5px] bg-[#7EA593] dark:bg-[#2B4338] border border-[#5D8371] dark:border-[#395749] shadow-[18px_22px_38px_-10px_rgba(15,23,42,0.38)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[22px_28px_46px_-10px_rgba(15,23,42,0.44)] select-none ${className}`}
+      className={`relative w-full max-w-[330px] sm:max-w-[360px] aspect-[1.46/1] rounded-[10px] p-[5px] bg-[#7EA593] dark:bg-[#2B4338] border border-[#5D8371] dark:border-[#395749] shadow-[18px_22px_38px_-10px_rgba(15,23,42,0.38)] transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-[22px_28px_46px_-10px_rgba(15,23,42,0.44)] select-none ${className}`}
     >
       {/* Inner Book Spread Leaves */}
-      <div className="relative w-full h-full grid grid-cols-2 rounded-[2px] overflow-hidden bg-[#FAF8F3] dark:bg-[#191F29] border border-black/15">
+      <div className="relative w-full h-full grid grid-cols-2 rounded-[6px] overflow-hidden bg-[#FAF8F3] dark:bg-[#191F29] border border-black/15">
         {/* Left Leaf: Editorial Chapter Typography */}
         <div className="relative p-3 sm:p-4 flex flex-col justify-between bg-gradient-to-l from-[#ECE8DE] via-[#FAF8F3] to-[#F7F4EC] dark:from-[#121720] dark:via-[#191F29] dark:to-[#1C232E] text-left">
           <div className="text-center space-y-0.5 pt-0.5">
-            <span className="block text-[7px] font-mono uppercase tracking-[0.22em] text-[#8E8B82] dark:text-slate-400">
+            <span className="block text-[7px] font-sans uppercase tracking-[0.22em] text-[#8E8B82] dark:text-slate-400">
               Chapter I
             </span>
             <p className="font-display text-[9.5px] sm:text-[10.5px] text-[#2A2D30] dark:text-slate-200 line-clamp-1">
@@ -265,7 +265,7 @@ export const OpenBookSpreadShowcase: React.FC<OpenBookSpreadShowcaseProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center justify-between text-[7px] font-mono text-[#969288] dark:text-slate-500 border-t border-black/5 dark:border-white/10 pt-1">
+          <div className="flex items-center justify-between text-[7px] font-sans tabular-nums text-[#969288] dark:text-slate-500 border-t border-black/5 dark:border-white/10 pt-1">
             <span>i</span>
             <span className="truncate max-w-[90px]">{author}</span>
           </div>
@@ -284,7 +284,7 @@ export const OpenBookSpreadShowcase: React.FC<OpenBookSpreadShowcaseProps> = ({
             className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/[0.16] to-transparent z-10"
             aria-hidden="true"
           />
-          <div className="w-full h-full rounded-[1px] overflow-hidden border border-[#DCD7CB] dark:border-slate-700/70 shadow-sm">
+          <div className="w-full h-full rounded-[4px] overflow-hidden border border-[#DCD7CB] dark:border-slate-700/70 shadow-sm">
             <SmartBookCover
               title={title}
               author={author}
@@ -319,7 +319,7 @@ export const OpenBookSpreadShowcase: React.FC<OpenBookSpreadShowcaseProps> = ({
       type="button"
       onClick={onClick}
       aria-label={`Open ${title} preview and monograph`}
-      className="group focus:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[4px] cursor-pointer text-left block"
+      className="group focus:outline-none focus-visible:ring-2 focus-visible:ring-vibe-accent rounded-[10px] cursor-pointer text-left block"
     >
       {content}
     </button>

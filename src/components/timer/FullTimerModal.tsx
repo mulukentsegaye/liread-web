@@ -182,7 +182,7 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'e
       <div className="w-full max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-5 sm:space-y-6 my-auto py-4 sm:py-6 relative z-10 timer-element-reveal-2 px-2">
         
         {/* Book Jacket Art */}
-        <div className="relative w-24 sm:w-32 aspect-[2/3] rounded-[3px] editorial-book-shadow overflow-hidden flex-shrink-0">
+        <div className="relative w-24 sm:w-32 aspect-[2/3] rounded-[12px] editorial-book-shadow overflow-hidden flex-shrink-0 border border-black/[0.06] dark:border-white/10">
           <SmartBookCover
             title={bookTitle}
             author={bookAuthor}
@@ -217,7 +217,7 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'e
             type="button"
             onClick={resetTimer}
             aria-label="Reset timer"
-            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-vibe-border/80 bg-vibe-card/80 text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-black/[0.06] dark:border-white/10 bg-[#F5F2EA] dark:bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-subtle transition-colors flex items-center justify-center flex-shrink-0 cursor-pointer"
             title="Reset timer"
           >
             <RotateCcw className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -227,7 +227,7 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'e
             type="button"
             onClick={isRunning ? pauseTimer : resumeTimer}
             aria-label={isRunning ? 'Pause reading' : (seconds > 0 ? 'Resume reading' : 'Start reading')}
-            className="h-12 sm:h-[52px] flex items-center justify-center gap-2.5 px-7 sm:px-9 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm sm:text-base font-medium shadow-sm transition-all active:scale-[0.98] flex-shrink-0 cursor-pointer"
+            className="h-12 sm:h-[52px] flex items-center justify-center gap-2.5 px-7 sm:px-9 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm sm:text-base font-semibold shadow-sm transition-all active:scale-[0.98] flex-shrink-0 cursor-pointer"
           >
             {isRunning ? (
               <>

@@ -107,31 +107,28 @@ export const SessionReflectionModal: React.FC = () => {
       onClick={closeReflection}
     >
       <div
-        className="relative w-full max-w-lg rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-5 sm:p-7 max-h-[92dvh] overflow-y-auto overscroll-contain transition-all duration-300 celebration-toast-enter"
+        className="relative w-full max-w-lg rounded-[22px] bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] shadow-vibe-elevated p-5 sm:p-7 max-h-[92dvh] overflow-y-auto overscroll-contain transition-all duration-300 celebration-toast-enter"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Accent Top Line */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-vibe-accent" />
-
         {/* Close / Skip Button */}
         <button
           type="button"
           onClick={closeReflection}
           aria-label="Skip reflection"
-          className="absolute top-4 right-4 w-8 h-8 rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover flex items-center justify-center transition-colors cursor-pointer"
           title="Skip reflection"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Header & Session Milestone */}
-        <div className="space-y-3 mb-5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider font-semibold text-vibe-accent bg-vibe-accent-subtle px-2.5 py-0.5 rounded-[2px]">
-              <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+        <div className="space-y-3 mb-5 pr-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans uppercase tracking-wider font-semibold text-white bg-[#181A1C] dark:bg-vibe-accent dark:text-[#064E3B] px-3 py-1 rounded-full">
+              <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-300 dark:text-[#064E3B] dark:fill-[#064E3B]" />
               Session Complete
             </span>
-            <span className="text-[11px] font-mono text-vibe-ink-muted">
+            <span className="text-[11px] font-sans tabular-nums font-medium text-vibe-ink-muted bg-[#F5F2EA] dark:bg-vibe-card-subtle px-2.5 py-1 rounded-full">
               +{sessionMinutes} {sessionMinutes === 1 ? 'min' : 'mins'} logged
             </span>
           </div>
@@ -144,7 +141,7 @@ export const SessionReflectionModal: React.FC = () => {
               What is one takeaway worth keeping?
             </h3>
             <p className="text-xs text-vibe-ink-secondary mt-1">
-              From <span className="font-medium text-vibe-ink">"{bookTitle}"</span>. Reading is about rhythm, comprehension, and wisdom.
+              From <span className="font-medium text-vibe-ink">&ldquo;{bookTitle}&rdquo;</span>. Reading is about rhythm, comprehension, and wisdom.
             </p>
           </div>
         </div>
@@ -162,7 +159,7 @@ export const SessionReflectionModal: React.FC = () => {
               value={insightText}
               onChange={(e) => setInsightText(e.target.value)}
               placeholder="A memorable line, an unexpected concept, or a mental model you want to remember..."
-              className="w-full text-xs sm:text-sm p-3 sm:p-3.5 rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/60 focus:bg-vibe-card focus:outline-none transition-all resize-none leading-relaxed"
+              className="w-full text-xs sm:text-sm p-3.5 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/60 focus:bg-vibe-card focus:outline-none transition-all resize-none leading-relaxed"
               autoFocus
             />
           </div>
@@ -176,15 +173,15 @@ export const SessionReflectionModal: React.FC = () => {
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-vibe-accent hover:text-vibe-accent-hover hover:underline transition-colors cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>+ Add "How I'm Applying This" tag (Non-fiction action)</span>
+                <span>+ Add &ldquo;How I&apos;m Applying This&rdquo; tag (Non-fiction action)</span>
               </button>
             ) : (
               <div className="space-y-1.5 animate-in fade-in duration-200">
                 <div className="flex items-center justify-between">
                   <label htmlFor="application-text" className="text-xs font-medium text-vibe-ink flex items-center gap-1.5">
                     <Compass className="w-3.5 h-3.5 text-vibe-accent" />
-                    <span>How I'm Applying This</span>
-                    <span className="text-[10px] font-mono text-vibe-ink-muted">(Practical Action)</span>
+                    <span>How I&apos;m Applying This</span>
+                    <span className="text-[10px] font-sans text-vibe-ink-muted">(Practical Action)</span>
                   </label>
                   <button
                     type="button"
@@ -203,7 +200,7 @@ export const SessionReflectionModal: React.FC = () => {
                   value={applicationText}
                   onChange={(e) => setApplicationText(e.target.value)}
                   placeholder="e.g. Setting a 15-minute phone-free morning routine before opening email..."
-                  className="w-full text-xs p-2.5 sm:p-3 rounded-[3px] border border-vibe-border bg-vibe-bg/60 dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/60 focus:bg-vibe-card focus:outline-none transition-all"
+                  className="w-full text-xs p-3 rounded-[14px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink placeholder:text-vibe-ink-muted focus:border-vibe-accent/60 focus:bg-vibe-card focus:outline-none transition-all"
                 />
               </div>
             )}
@@ -211,11 +208,11 @@ export const SessionReflectionModal: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-6 pt-4 border-t border-vibe-border flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5">
+        <div className="mt-6 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={closeReflection}
-            className="w-full sm:w-auto px-4 py-2 text-xs font-medium text-vibe-ink-muted hover:text-vibe-ink rounded-[3px] hover:bg-vibe-card-subtle transition-colors cursor-pointer text-center"
+            className="w-full sm:w-auto px-4 py-2 text-xs font-medium text-vibe-ink-muted hover:text-vibe-ink rounded-full hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle transition-colors cursor-pointer text-center"
           >
             Skip for now
           </button>
@@ -224,7 +221,7 @@ export const SessionReflectionModal: React.FC = () => {
             <button
               type="button"
               onClick={handleSavePrivately}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[3px] border border-vibe-border bg-vibe-card-subtle hover:bg-vibe-card text-vibe-ink text-xs font-medium transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink text-xs font-semibold transition-colors cursor-pointer"
               title="Save privately to your notes"
             >
               <Bookmark className="w-3.5 h-3.5 text-vibe-ink-muted" />
@@ -235,7 +232,7 @@ export const SessionReflectionModal: React.FC = () => {
               type="button"
               disabled={isSubmitting || !insightText.trim()}
               onClick={handlePublishToCommunity}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover disabled:opacity-50 text-white text-xs font-medium transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
               title="Publish as an Insight Card to Community Feed"
             >
               <Share2 className="w-3.5 h-3.5" />

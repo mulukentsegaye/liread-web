@@ -712,6 +712,16 @@
   border-color: rgba(255, 255, 255, 0.07);
 }
 
+.bento-stage {
+  background-color: #F5F2EA;
+  border-radius: 18px;
+}
+
+.dark .bento-stage,
+[data-theme="dark"] .bento-stage {
+  background-color: var(--vibe-card-subtle);
+}
+
 .editorial-studio-tile {
   background-color: var(--studio-stage);
   border-radius: 16px;

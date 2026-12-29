@@ -85,7 +85,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
           </div>
           <button 
             onClick={onAdjustGoal}
-            className="w-7 h-7 flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink transition-colors rounded-[3px] hover:bg-vibe-card-subtle cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-vibe-ink-muted hover:text-vibe-ink transition-colors rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover cursor-pointer"
             title="Adjust daily reading plan"
             aria-label="Adjust reading commitment"
           >
@@ -100,8 +100,8 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
               <circle cx={size / 2} cy={size / 2} r={radius} className="stroke-vibe-accent transition-all duration-1000 ease-out" strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} strokeLinecap="round" fill="transparent" />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-mono text-3xl font-semibold text-vibe-ink leading-none tracking-tight">{todayMinutesRead}</span>
-              <span className="font-mono text-[11px] font-medium text-vibe-ink-muted mt-1">of {goal} min</span>
+              <span className="font-sans text-3xl font-semibold text-vibe-ink leading-none tracking-tight tabular-nums">{todayMinutesRead}</span>
+              <span className="font-sans text-[11px] font-medium text-vibe-ink-muted mt-1 tabular-nums">of {goal} min</span>
             </div>
           </div>
 
@@ -109,7 +109,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
             <p className="text-xs font-medium text-vibe-ink">
               {progressPercent >= 100 ? 'Daily plan completed! 🎉' : `${minutesLeft} min remaining today`}
             </p>
-            <p className="text-[11px] text-vibe-ink-muted mt-0.5 font-mono tabular-nums">
+            <p className="text-[11px] text-vibe-ink-muted mt-0.5 font-sans tabular-nums">
               {progressPercent >= 100
                 ? FEATURE_FLAGS.ENABLE_COMMUNITY_UI
                   ? 'In the Consistent Circle'
@@ -120,17 +120,17 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
         </div>
 
         {/* Streak Strip */}
-        <div className="mt-4 pt-4 border-t border-vibe-border-subtle">
+        <div className="mt-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-3.5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
-                <Flame className="w-3.5 h-3.5 fill-current text-amber-500" />
+              <div className="w-6 h-6 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center">
+                <Flame className="w-3.5 h-3.5 fill-current" />
               </div>
-              <span className="text-xs font-medium text-vibe-ink font-mono tabular-nums">
+              <span className="text-xs font-semibold text-vibe-ink font-sans tabular-nums">
                 {user?.currentStreak ?? 0}-day streak
               </span>
             </div>
-            <span className="text-[10px] font-mono font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
+            <span className="text-[10.5px] font-sans font-semibold text-vibe-accent bg-vibe-card px-2.5 py-0.5 rounded-full">
               {(user?.currentStreak ?? 0) > 0 ? 'Active' : 'Start today'}
             </span>
           </div>
@@ -138,14 +138,14 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
           <div className="flex items-center justify-between gap-1 pt-0.5">
             {streakDays.map((item, idx) => (
               <div key={idx} className="flex flex-col items-center gap-1.5 flex-1">
-                <span className="text-[10px] font-medium text-vibe-ink-muted font-mono">{item.day}</span>
+                <span className="text-[10px] font-medium text-vibe-ink-muted font-sans">{item.day}</span>
                 <div 
                   className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                     item.isToday 
-                      ? 'bg-vibe-accent text-white shadow-xs ring-2 ring-vibe-accent/20' 
+                      ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs' 
                       : item.completed 
-                      ? 'bg-vibe-accent-subtle text-vibe-accent' 
-                      : 'bg-vibe-card-subtle text-vibe-ink-muted/50 border border-vibe-border-subtle'
+                      ? 'bg-vibe-accent text-white dark:text-[#064E3B]' 
+                      : 'bg-vibe-card text-vibe-ink-muted/50 border border-black/[0.05] dark:border-white/[0.06]'
                   }`}
                   title={`${item.day}: ${item.completed ? 'Completed' : 'Not read'}`}
                 >
@@ -170,7 +170,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
                 Top Community Notes
               </h2>
             </div>
-            <span className="text-[10px] font-mono text-vibe-ink-muted">Most Saved</span>
+            <span className="text-[10px] font-sans text-vibe-ink-muted">Most Saved</span>
           </div>
           <p className="text-[11px] text-vibe-ink-muted">Insights & takeaways bookmarked by the community</p>
 
@@ -182,12 +182,12 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
                 <div
                   key={curator.id}
                   onClick={() => curator.userId && onViewUserProfile?.(curator.userId)}
-                  className={`p-3 rounded-[3px] bg-vibe-card-subtle border border-vibe-border-subtle space-y-1.5 transition-colors ${onViewUserProfile && curator.userId ? 'cursor-pointer hover:border-vibe-accent/40' : ''}`}
+                  className={`p-3.5 rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5 transition-colors ${onViewUserProfile && curator.userId ? 'cursor-pointer hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover' : ''}`}
                   title={onViewUserProfile && curator.userId ? `View ${curator.authorName}'s profile` : undefined}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-vibe-ink truncate">{curator.authorName}</span>
-                    <span className="font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                    <span className="font-sans tabular-nums text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                       <Bookmark className="w-3 h-3 fill-current" />
                       {curator.savedCount}
                     </span>

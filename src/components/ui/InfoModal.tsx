@@ -45,16 +45,13 @@ export const InfoModal: React.FC = () => {
       onClick={closeInfoModal}
     >
       <div
-        className="relative w-full max-w-lg rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated overflow-hidden max-h-[85vh] flex flex-col transition-all duration-300 celebration-toast-enter"
+        className="relative w-full max-w-lg rounded-[22px] bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] shadow-vibe-elevated overflow-hidden max-h-[85vh] flex flex-col transition-all duration-300 celebration-toast-enter"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-vibe-accent" />
-
         {/* Modal Header */}
-        <div className="flex items-start justify-between p-6 pb-4 border-b border-vibe-border/60">
+        <div className="flex items-start justify-between p-6 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center flex-shrink-0">
+            <div className="w-11 h-11 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
               {isHelp && <HelpCircle className="w-5 h-5" />}
               {isTerms && <FileText className="w-5 h-5" />}
               {isPrivacy && <ShieldCheck className="w-5 h-5" />}
@@ -80,7 +77,7 @@ export const InfoModal: React.FC = () => {
             type="button"
             onClick={closeInfoModal}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -90,9 +87,9 @@ export const InfoModal: React.FC = () => {
         <div className="p-6 overflow-y-auto space-y-4 text-sm text-vibe-ink-secondary leading-relaxed">
           {/* Help & Community Content */}
           {isHelp && (
-            <div className="space-y-3.5">
-              <div className="p-4 rounded-[4px] bg-vibe-card-subtle border border-vibe-border flex items-start gap-3.5">
-                <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center flex-shrink-0 mt-0.5">
+            <div className="space-y-3">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-[12px] bg-vibe-card text-vibe-accent flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
                   <Timer className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -103,8 +100,8 @@ export const InfoModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-[4px] bg-vibe-card-subtle border border-vibe-border flex items-start gap-3.5">
-                <div className="w-8 h-8 rounded-[3px] bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-[12px] bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <BookOpen className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -115,8 +112,8 @@ export const InfoModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-[4px] bg-vibe-card-subtle border border-vibe-border flex items-start gap-3.5">
-                <div className="w-8 h-8 rounded-[3px] bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-[12px] bg-vibe-card text-vibe-accent flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
                   <Users className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -127,8 +124,8 @@ export const InfoModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-[4px] bg-vibe-card-subtle border border-vibe-border flex items-start gap-3.5">
-                <div className="w-8 h-8 rounded-[3px] bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-[12px] bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <Flame className="w-4.5 h-4.5" />
                 </div>
                 <div>
@@ -144,7 +141,7 @@ export const InfoModal: React.FC = () => {
           {/* Terms of Service Content */}
           {isTerms && (
             <div className="space-y-4">
-              <div className="space-y-2">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <Heart className="w-4 h-4 text-vibe-accent" />
                   1. Respectful & Personal Sanctuary
@@ -154,7 +151,7 @@ export const InfoModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="space-y-2">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-vibe-accent" />
                   2. Honest Reading Logs
@@ -164,7 +161,7 @@ export const InfoModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="space-y-2">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-vibe-accent" />
                   3. Quoting & Fair Use
@@ -179,7 +176,7 @@ export const InfoModal: React.FC = () => {
           {/* Privacy Policy Content */}
           {isPrivacy && (
             <div className="space-y-4">
-              <div className="space-y-2">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <Lock className="w-4 h-4 text-vibe-accent" />
                   1. Your Data Belongs to You
@@ -189,7 +186,7 @@ export const InfoModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="space-y-2">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-vibe-accent" />
                   2. Secure Storage & Privacy
@@ -199,7 +196,7 @@ export const InfoModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="space-y-2">
+              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-vibe-accent" />
                   3. Guest Browsing
@@ -213,11 +210,11 @@ export const InfoModal: React.FC = () => {
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 sm:p-5 border-t border-vibe-border bg-vibe-card-subtle/50 flex justify-end">
+        <div className="p-4 sm:p-5 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#F5F2EA]/60 dark:bg-vibe-card-subtle/50 flex justify-end">
           <button
             type="button"
             onClick={closeInfoModal}
-            className="px-5 py-2 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm font-medium transition-colors cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
             Got it
           </button>

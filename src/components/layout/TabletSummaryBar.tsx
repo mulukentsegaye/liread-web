@@ -67,17 +67,17 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
                 <circle cx="18" cy="18" r="14" className="stroke-vibe-border" strokeWidth="3.5" fill="transparent" />
                 <circle cx="18" cy="18" r="14" className="stroke-vibe-accent transition-all duration-700" strokeWidth="3.5" strokeDasharray={2 * Math.PI * 14} strokeDashoffset={2 * Math.PI * 14 * (1 - progressPercent / 100)} strokeLinecap="round" fill="transparent" />
               </svg>
-              <span className="absolute font-mono text-[10px] font-medium text-vibe-ink">{todayMinutesRead}m</span>
+              <span className="absolute font-sans text-[10px] font-semibold text-vibe-ink tabular-nums">{todayMinutesRead}m</span>
             </div>
             <div>
               <p className="font-sans text-xs font-medium leading-tight text-vibe-ink">Daily Goal</p>
-              <p className="font-mono text-[11px] text-vibe-ink-muted">{progressPercent}% of {goal}m</p>
+              <p className="font-sans text-[11px] text-vibe-ink-muted tabular-nums">{progressPercent}% of {goal}m</p>
             </div>
           </div>
 
           {/* Streak Mini Stat */}
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-vibe-accent-subtle text-vibe-accent flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center">
               <Flame className="w-4 h-4 fill-current" />
             </div>
             <div>
@@ -88,7 +88,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
 
           {/* Weekly Standing */}
           <div className="hidden sm:flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-vibe-card-subtle text-vibe-secondary flex items-center justify-center border border-vibe-border">
+            <div className="w-8 h-8 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-secondary flex items-center justify-center">
               <Trophy className="w-4 h-4" />
             </div>
             <div>
@@ -99,7 +99,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
                     : 'Daily Goal Met'
                   : 'In Progress'}
               </p>
-              <p className="text-[11px] font-mono text-vibe-ink-muted">
+              <p className="text-[11px] font-sans text-vibe-ink-muted tabular-nums">
                 {progressPercent}% of {goal}m goal
               </p>
             </div>
@@ -108,27 +108,27 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
 
         <div className="flex items-center gap-2 text-xs font-medium text-vibe-ink-muted">
           <span className="hidden sm:inline">{isExpanded ? 'Hide widgets' : 'View widgets'}</span>
-          <div className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[3px] bg-vibe-card-subtle text-vibe-ink transition-colors">
+          <div className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink transition-colors">
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </div>
       </div>
 
       {isExpanded && (
-        <div className="p-5 border-t border-vibe-border-subtle bg-vibe-card-subtle/40 grid grid-cols-2 gap-6 animate-in slide-in-from-top-2 duration-200">
+        <div className="p-5 border-t border-vibe-border/60 bg-[#F5F2EA]/70 dark:bg-vibe-card-subtle/40 grid grid-cols-2 gap-6 animate-in slide-in-from-top-2 duration-200">
           {/* Left: 7-Day Streak Strip */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-display text-sm font-semibold text-vibe-ink">7-Day Reading Streak</span>
-              <button onClick={onAdjustGoal} className="text-xs text-vibe-accent hover:underline flex items-center gap-1 font-medium">
+              <button onClick={onAdjustGoal} className="text-xs text-vibe-accent hover:underline flex items-center gap-1 font-medium cursor-pointer">
                 <SlidersHorizontal className="w-3 h-3" /><span>Adjust Goal</span>
               </button>
             </div>
             <div className="flex items-center justify-between pt-1">
               {streakDays.map((item, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-1.5 flex-1">
-                  <span className="font-mono text-[10px] font-medium text-vibe-ink-muted">{item.day}</span>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${item.isToday ? 'bg-vibe-accent text-white shadow-xs' : item.completed ? 'bg-vibe-accent-subtle text-vibe-accent' : 'bg-vibe-card text-vibe-ink-muted border border-vibe-border'}`}>
+                  <span className="font-sans text-[10px] font-medium text-vibe-ink-muted">{item.day}</span>
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${item.isToday ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs' : item.completed ? 'bg-vibe-accent text-white dark:text-[#064E3B]' : 'bg-vibe-card text-vibe-ink-muted border border-black/[0.06] dark:border-white/[0.08]'}`}>
                     <Check className="w-3 h-3 stroke-[2.5]" />
                   </div>
                 </div>
@@ -150,13 +150,13 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
                   <p className="text-[11px] text-vibe-ink-muted py-2">No readers on the board yet.</p>
                 ) : (
                   leaders.slice(0, 3).map((entry) => (
-                    <div key={entry.userId} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-vibe-card-subtle transition-colors">
+                    <div key={entry.userId} className="flex items-center justify-between text-xs py-1 px-2 rounded-full hover:bg-vibe-card transition-colors">
                       <div className="flex items-center gap-2 truncate">
-                        <span className={`font-mono text-[11px] w-3 font-bold ${entry.rank === 1 ? 'text-amber-500' : entry.rank === 2 ? 'text-slate-400' : 'text-amber-700'}`}>{entry.rank}</span>
-                        <div className="w-5 h-5 rounded-full bg-vibe-card-subtle text-vibe-ink border border-vibe-border text-[9px] font-bold flex items-center justify-center flex-shrink-0">{entry.initials}</div>
+                        <span className={`font-sans tabular-nums text-[11px] w-3 font-bold ${entry.rank === 1 ? 'text-amber-500' : entry.rank === 2 ? 'text-slate-400' : 'text-amber-700'}`}>{entry.rank}</span>
+                        <div className="w-5 h-5 rounded-full bg-vibe-card text-vibe-ink border border-vibe-border text-[9px] font-bold flex items-center justify-center flex-shrink-0">{entry.initials}</div>
                         <span className="font-medium truncate text-vibe-ink">{entry.fullName}</span>
                       </div>
-                      <span className="font-mono text-[11px] tabular-nums flex-shrink-0 text-vibe-ink-muted">{entry.formattedTime}</span>
+                      <span className="font-sans tabular-nums text-[11px] flex-shrink-0 text-vibe-ink-muted">{entry.formattedTime}</span>
                     </div>
                   ))
                 )}

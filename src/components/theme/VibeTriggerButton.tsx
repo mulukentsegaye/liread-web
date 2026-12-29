@@ -25,7 +25,7 @@ export const VibeTriggerButton: React.FC<VibeTriggerButtonProps> = ({
         onClick={toggleTheme}
         title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        className={`h-9 flex items-center text-[13px] rounded-lg transition-all text-vibe-ink-muted hover:bg-vibe-ink/[0.04] hover:text-vibe-ink group cursor-pointer ${
+        className={`h-10 flex items-center text-[13px] rounded-[14px] transition-all text-vibe-ink-muted hover:bg-vibe-ink/[0.04] hover:text-vibe-ink group cursor-pointer ${
           isCollapsed
             ? 'w-10 mx-auto justify-center px-0'
             : useResponsiveFallback
@@ -49,7 +49,7 @@ export const VibeTriggerButton: React.FC<VibeTriggerButtonProps> = ({
         </div>
 
         {!isCollapsed && (
-          <div className={`${useResponsiveFallback ? 'hidden lg:flex' : 'flex'} items-center gap-1.5 px-2 py-0.5 rounded-full bg-vibe-card border border-vibe-border text-[10px] font-mono font-medium text-vibe-ink-muted shadow-xs`}>
+          <div className={`${useResponsiveFallback ? 'hidden lg:flex' : 'flex'} items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-[10.5px] font-sans font-semibold text-vibe-ink-muted`}>
             <span>{isDark ? 'Dark' : 'Light'}</span>
           </div>
         )}

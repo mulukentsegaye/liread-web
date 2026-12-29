@@ -50,26 +50,23 @@ export const GoalAdjustModal: React.FC = () => {
       onClick={closeGoalModal}
     >
       <div
-        className="relative w-full max-w-md rounded-[4px] bg-vibe-card border border-vibe-border shadow-vibe-elevated p-6 sm:p-7 max-h-[92dvh] overflow-y-auto overscroll-contain transition-all duration-300 celebration-toast-enter"
+        className="relative w-full max-w-md rounded-[22px] bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] shadow-vibe-elevated p-6 sm:p-7 max-h-[92dvh] overflow-y-auto overscroll-contain transition-all duration-300 celebration-toast-enter"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-[3px] bg-vibe-accent" />
-
         {/* Close Button */}
         <button
           type="button"
           onClick={closeGoalModal}
           aria-label="Close dialog"
-          className="absolute top-4.5 right-4.5 w-8 h-8 rounded-[3px] text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors cursor-pointer"
+          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
-        <div className="flex flex-col items-center text-center mt-2">
+        <div className="flex flex-col items-center text-center mt-1">
           {/* Target Icon */}
-          <div className="w-12 h-12 rounded-[3px] bg-vibe-accent text-white flex items-center justify-center mb-3.5">
-            <Target className="w-6 h-6 text-amber-200 fill-amber-200/30" />
+          <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mb-3.5 shadow-sm">
+            <Target className="w-6 h-6" />
           </div>
 
           <h3
@@ -83,20 +80,20 @@ export const GoalAdjustModal: React.FC = () => {
           </p>
 
           {/* Stepper Display */}
-          <div className="w-full bg-vibe-card-subtle border border-vibe-border rounded-[4px] p-4 mb-4">
+          <div className="w-full bg-[#F5F2EA] dark:bg-vibe-card-subtle rounded-[18px] p-4 mb-4">
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={() => handleAdjust(-5)}
                 disabled={minutes <= 5}
                 aria-label="Decrease by 5 minutes"
-                className="w-9 h-9 rounded-[3px] bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
 
               <div className="text-center min-w-[120px]">
-                <div className="font-mono text-3xl font-semibold text-vibe-accent tracking-tight">
+                <div className="font-sans tabular-nums text-4xl font-semibold text-vibe-ink tracking-tight">
                   {minutes}
                 </div>
                 <div className="text-[11px] font-medium text-vibe-ink-muted uppercase tracking-wider mt-0.5">
@@ -109,19 +106,19 @@ export const GoalAdjustModal: React.FC = () => {
                 onClick={() => handleAdjust(5)}
                 disabled={minutes >= 480}
                 aria-label="Increase by 5 minutes"
-                className="w-9 h-9 rounded-[3px] bg-vibe-card border border-vibe-border text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-vibe-card border border-black/[0.06] dark:border-white/[0.08] text-vibe-ink hover:bg-vibe-card-hover disabled:opacity-40 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
             </div>
 
             {/* Quick Adjustment Steppers (-15, +15) */}
-            <div className="flex items-center justify-center gap-2 mt-3 pt-3 border-t border-vibe-border/60">
+            <div className="flex items-center justify-center gap-2 mt-3 pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => handleAdjust(-15)}
                 disabled={minutes <= 15}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-[2px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card transition-colors disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-1 text-[11px] font-sans tabular-nums font-semibold rounded-full bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink transition-colors disabled:opacity-40 cursor-pointer"
               >
                 -15m
               </button>
@@ -129,7 +126,7 @@ export const GoalAdjustModal: React.FC = () => {
                 type="button"
                 onClick={() => handleAdjust(15)}
                 disabled={minutes >= 465}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-[2px] text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card transition-colors disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-1 text-[11px] font-sans tabular-nums font-semibold rounded-full bg-vibe-card text-vibe-ink-secondary hover:text-vibe-ink transition-colors disabled:opacity-40 cursor-pointer"
               >
                 +15m
               </button>
@@ -138,7 +135,7 @@ export const GoalAdjustModal: React.FC = () => {
 
           {/* Quick Preset Chips */}
           <div className="w-full mb-6">
-            <div className="text-[11px] font-medium text-vibe-ink-muted uppercase tracking-wider mb-2 text-left">
+            <div className="text-[10.5px] font-semibold text-vibe-ink-muted uppercase tracking-[0.12em] mb-2 text-left">
               Quick presets
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -149,10 +146,10 @@ export const GoalAdjustModal: React.FC = () => {
                     key={preset}
                     type="button"
                     onClick={() => setMinutes(preset)}
-                    className={`py-2 px-1 text-xs font-mono font-medium rounded-[3px] border transition-colors cursor-pointer ${
+                    className={`py-2 px-1 text-xs font-sans tabular-nums font-semibold rounded-full transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-vibe-accent text-white border-vibe-accent'
-                        : 'bg-vibe-card text-vibe-ink border-vibe-border hover:border-vibe-accent/50 hover:bg-vibe-card-subtle'
+                        ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                        : 'bg-[#F5F2EA] text-vibe-ink hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover'
                     }`}
                   >
                     {preset}m
@@ -167,16 +164,16 @@ export const GoalAdjustModal: React.FC = () => {
             <button
               type="button"
               onClick={closeGoalModal}
-              className="flex-1 px-4 py-2.5 rounded-[3px] border border-vibe-border bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-hover text-sm font-medium transition-colors cursor-pointer"
+              className="flex-1 px-4 py-2.5 rounded-full bg-[#F5F2EA] hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover text-vibe-ink-secondary hover:text-vibe-ink text-sm font-semibold transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-vibe-accent hover:bg-vibe-accent-hover text-white text-sm font-medium transition-colors cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm font-semibold transition-colors cursor-pointer"
             >
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />
               <span>Save Goal</span>
             </button>
           </div>
