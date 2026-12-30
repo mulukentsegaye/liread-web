@@ -5,6 +5,11 @@ Whenever solving a problem, adding a feature, or fixing a bug:
 
 1. **Code Quality**: Always ensure zero-error builds (`tsc -b && vite build`) and follow clean, production-grade coding standards.
 
+## Response Style
+1. **Plain-Language Summaries**: After finishing a task, summarize what was done in short, easy-to-read paragraphs or bullet points focused on the outcome and user-facing changes.
+2. **Skip Low-Level Code Details**: Do NOT include raw CSS/Tailwind class names, hex color lists, CSS variable names, diff line counts (e.g., `+141 / -141`), long file-by-file breakdowns, or internal implementation dumps unless the user explicitly asks for them.
+3. **Keep Verification Brief**: Briefly confirm that the build passed and the change was committed/pushed (with just the short commit hash when applicable) without pasting verbose command logs.
+
 ## Security & Confidentiality Rules (Strictly Enforced)
 1. **NEVER Stage or Push Environment Files**: Under no circumstances should any agent stage, commit, or push `.env`, `.env.example`, `.env.local`, or any file matching `*.env*`.
 2. **Zero Hardcoded Secrets**: Never hardcode confidential chat IDs, personal user IDs, channel IDs, API tokens, service role keys, or database passwords in source code or template files.
