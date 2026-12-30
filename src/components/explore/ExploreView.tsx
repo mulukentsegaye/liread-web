@@ -54,7 +54,6 @@ import {
 import { SmartBookCover } from '../landing/SmartBookCover';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeedStore } from '../../stores/feedStore';
-import { sessionsService } from '../../services/sessionsService';
 import { LiveCoReadingCard } from '../coReading/LiveCoReadingCard';
 import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
@@ -578,11 +577,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [bookOfTheWeek, setBookOfTheWeek] = useState(() => getBookOfTheWeek());
   const daysRemainingInWeek = useMemo(() => getDaysRemainingInWeek(), []);
 
-  // Weekly Schedule Reading state
-  const [weekOffset, setWeekOffset] = useState(0);
-  const [selectedDateIso, setSelectedDateIso] = useState(() => new Date().toISOString().split('T')[0]);
-  const [minutesByDate, setMinutesByDate] = useState<Record<string, number>>({});
-
   // Fetch live Book of the Week from Open Library API
   useEffect(() => {
     let active = true;
@@ -602,62 +596,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     }
   }, [posts.length, user?.id, fetchPosts]);
 
-  // Load recent session logs for Schedule Reading dots
-  useEffect(() => {
-    if (!user || isGuest) {
-      setMinutesByDate({});
-      return;
-    }
-    let active = true;
-    sessionsService
-      .getUserSessions(user.id, 35)
-      .then((sessions) => {
-        if (!active) return;
-        const grouped: Record<string, number> = {};
-        for (const s of sessions) {
-          if (s.sessionDate) {
-            grouped[s.sessionDate] = (grouped[s.sessionDate] || 0) + (s.durationMinutes || 0);
-          }
-        }
-        setMinutesByDate(grouped);
-      })
-      .catch(() => {
-        if (active) setMinutesByDate({});
-      });
-    return () => {
-      active = false;
-    };
-  }, [user?.id, isGuest]);
-
   const firstName = useMemo(() => {
     const raw = user?.fullName?.trim();
     if (!raw || isGuest || raw.toLowerCase() === 'guest reader') return 'Reader';
     return raw.split(/\s+/)[0];
   }, [user?.fullName, isGuest]);
-
-  // Build 7-day calendar strip (Sunday through Saturday) offset by `weekOffset`
-  const scheduleWeekDays = useMemo(() => {
-    const today = new Date();
-    const todayIso = today.toISOString().split('T')[0];
-    const startOfWeek = new Date(today);
-    startOfWeek.setHours(12, 0, 0, 0);
-    startOfWeek.setDate(today.getDate() - today.getDay() + weekOffset * 7);
-
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(startOfWeek);
-      d.setDate(startOfWeek.getDate() + i);
-      const iso = d.toISOString().split('T')[0];
-      return {
-        label: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()],
-        dayNum: d.getDate(),
-        iso,
-        isToday: iso === todayIso,
-        minutes: minutesByDate[iso] || 0,
-      };
-    });
-  }, [weekOffset, minutesByDate]);
-
-  const selectedDayMinutes = minutesByDate[selectedDateIso] || 0;
 
   // Search state
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery || '');
@@ -1217,106 +1160,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 </div>
             </div>
 
-            {/* RIGHT 4 COLUMNS: Weekly Calendar Card + Live Co-Reading Widget */}
+            {/* RIGHT 4 COLUMNS: Live Co-Reading Widget */}
             <div className="xl:col-span-4 flex flex-col gap-5 min-w-0">
-              {/* Top Right Card: Weekly Reading Schedule (Matches Quest Calendar Card) */}
-              <div className="editorial-card p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-display text-lg font-normal text-vibe-ink leading-tight">
-                      {new Date(`${scheduleWeekDays[3]?.iso || selectedDateIso}T12:00:00`).toLocaleDateString('en-US', {
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </h3>
-                    <p className="text-[11px] text-vibe-ink-muted mt-0.5">Reading Schedule</p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setWeekOffset((w) => w - 1)}
-                      aria-label="Previous week"
-                      className="w-8 h-8 rounded-full border border-vibe-border/80 text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setWeekOffset((w) => w + 1)}
-                      aria-label="Next week"
-                      className="w-8 h-8 rounded-full border border-vibe-border/80 text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-7 gap-1 text-center">
-                  {scheduleWeekDays.map((day) => {
-                    const isSelected = day.iso === selectedDateIso;
-                    const isHighlighted = isSelected || day.isToday;
-                    return (
-                      <button
-                        key={day.iso}
-                        type="button"
-                        onClick={() => setSelectedDateIso(day.iso)}
-                        className={`py-2 px-0.5 rounded-2xl flex flex-col items-center gap-1 transition-colors cursor-pointer ${
-                          isHighlighted
-                            ? 'bg-[#F5F2EA] dark:bg-vibe-card-subtle'
-                            : 'hover:bg-vibe-card-subtle/60'
-                        }`}
-                      >
-                        <span
-                          className={`text-[10.5px] font-medium ${
-                            isHighlighted ? 'text-vibe-ink font-semibold' : 'text-vibe-ink-muted'
-                          }`}
-                        >
-                          {day.label}
-                        </span>
-                        <span
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-sans font-semibold tabular-nums transition-colors ${
-                            isSelected
-                              ? 'bg-amber-400 text-[#181A1C] shadow-xs'
-                              : day.isToday
-                              ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
-                              : 'text-vibe-ink'
-                          }`}
-                        >
-                          {day.dayNum}
-                        </span>
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            day.minutes > 0 ? 'bg-vibe-accent' : 'bg-transparent'
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-2.5 border-t border-vibe-border/60 flex items-center justify-between gap-2 text-[11.5px]">
-                  <span className="text-vibe-ink-muted truncate">
-                    {selectedDayMinutes > 0
-                      ? `${selectedDayMinutes}m quiet reading logged`
-                      : 'No session logged yet'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onStartTimer(
-                        bookOfTheWeek.title,
-                        bookOfTheWeek.author,
-                        bookOfTheWeek.coverImageUrl
-                      )
-                    }
-                    className="text-vibe-accent font-semibold hover:underline cursor-pointer flex-shrink-0"
-                  >
-                    + Log session
-                  </button>
-                </div>
-              </div>
-
-              {/* Bottom Right Card: Live Co-Reading Presence (Or Reader Friends if Community re-enabled) */}
+              {/* Live Co-Reading Presence (Or Reader Friends if Community re-enabled) */}
               {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? (
                 <div className="editorial-card p-5 space-y-4 flex-1">
                   <div className="flex items-center justify-between">
