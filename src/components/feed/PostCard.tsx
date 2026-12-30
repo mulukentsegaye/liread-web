@@ -624,7 +624,7 @@ export const PostCard: React.FC<PostCardProps> = ({
               }}
               aria-expanded={isShelfMenuOpen}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white px-3.5 py-1.5 text-[11.5px] font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white px-3.5 py-1.5 text-[11.5px] font-semibold shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
             >
               {isUpdatingShelf ? (
                 <Loader2 className="w-3 h-3 animate-spin" />
@@ -837,7 +837,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   type="submit"
                   disabled={isSubmittingComment}
                   aria-label="Post comment"
-                  className="ml-2 shrink-0 inline-flex items-center gap-1 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white px-3.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  className="ml-2 shrink-0 inline-flex items-center gap-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white px-3.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {isSubmittingComment ? (
                     <Loader2 className="w-3 h-3 animate-spin" />

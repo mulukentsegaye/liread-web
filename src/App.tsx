@@ -1008,7 +1008,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => openAuthModal('signup')}
-              className="px-3 py-1 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white font-medium text-[11px] transition-colors shadow-2xs cursor-pointer"
+              className="px-3 py-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white font-medium text-[11px] transition-colors shadow-2xs cursor-pointer"
             >
               Sign Up Free
             </button>

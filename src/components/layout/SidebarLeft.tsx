@@ -138,7 +138,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                     : 'w-full h-9 px-3 rounded-[14px] justify-between gap-2 text-[13px] font-medium'
                 } ${
                   isActive
-                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-[0_8px_18px_-8px_rgba(24,26,28,0.42)]'
+                    ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-[0_8px_18px_-8px_rgba(45,106,79,0.42)]'
                     : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
                 }`}
               >
@@ -156,8 +156,8 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                   <span
                     className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full font-sans tabular-nums text-[9.5px] font-semibold flex items-center justify-center ring-2 ring-vibe-card ${
                       isActive
-                        ? 'bg-vibe-accent text-white dark:bg-[#181A1C] dark:text-white'
-                        : 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
+                        ? 'bg-white text-vibe-accent dark:bg-[#064E3B] dark:text-white'
+                        : 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B]'
                     }`}
                   >
                     {item.badge}
@@ -177,7 +177,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
                 )}
 
                 {collapsed && (
-                  <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                  <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
                     {tooltipText}
                   </span>
                 )}
@@ -199,7 +199,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               <SlidersHorizontal className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
               {!collapsed && <span className="truncate">Daily Goal</span>}
               {collapsed && (
-                <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+                <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
                   Daily Goal
                 </span>
               )}
@@ -220,7 +220,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
               </span>
             )}
             {collapsed && (
-              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
                 {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? 'Help & community' : 'Help & guide'}
               </span>
             )}
@@ -244,7 +244,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             <Settings className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
             {!collapsed && <span className="truncate">Settings</span>}
             {collapsed && (
-              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+              <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
                 Profile & Settings
               </span>
             )}
@@ -270,7 +270,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             <span className="truncate">{isAuthenticated && !isGuest ? 'Sign Out' : 'Sign In'}</span>
           )}
           {collapsed && (
-            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
               {isAuthenticated && !isGuest ? 'Sign Out' : 'Sign In'}
             </span>
           )}
@@ -311,7 +311,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
             </div>
           )}
           {collapsed && (
-            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full bottom-1 ml-3 px-3 py-1.5 rounded-full bg-[#181A1C] dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-black/10 dark:border-vibe-border">
+            <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full bottom-1 ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
               {user?.fullName ?? 'Guest Explorer'}
             </span>
           )}

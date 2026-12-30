@@ -217,7 +217,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.08] pb-3.5 mb-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
+              <div className="w-10 h-10 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
                 {tab === 'forgot' ? <KeyRound className="w-4 h-4" /> : <User className="w-4 h-4" />}
               </div>
               <div className="min-w-0">
@@ -266,7 +266,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="button"
                     disabled={isResending || !email}
                     onClick={handleResendInModal}
-                    className="self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white font-semibold text-xs disabled:opacity-50 transition-colors cursor-pointer"
+                    className="self-start inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white font-semibold text-xs disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     {isResending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
                     <span>Resend confirmation link</span>
@@ -319,7 +319,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />}
                 <span>Sign In to Liread</span>
@@ -343,7 +343,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="space-y-4">
               {resetSent ? (
                 <div className="space-y-4 py-3 text-center animate-in fade-in duration-200">
-                  <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] mx-auto flex items-center justify-center shadow-sm">
+                  <div className="w-12 h-12 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] mx-auto flex items-center justify-center shadow-sm">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div className="space-y-1.5">
@@ -362,7 +362,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setStatusMessage(null);
                         setResetSent(false);
                       }}
-                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Return to Sign In</span>
@@ -394,7 +394,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSendingReset}
-                    className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
                   >
                     {isSendingReset ? (
                       <>
@@ -520,7 +520,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />}
                 <span>Create Free Account</span>

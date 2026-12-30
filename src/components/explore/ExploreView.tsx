@@ -290,7 +290,7 @@ const HorizontalBookShelf: React.FC<{
             onClick={() => onSeeAll(category)}
             className="w-full aspect-[2/3] rounded-[14px] border border-dashed border-vibe-border hover:border-vibe-accent bg-[#F5F2EA]/70 hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle/40 dark:hover:bg-vibe-card-subtle p-4 flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer group transition-all"
           >
-            <div className="w-10 h-10 rounded-full bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-full bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center group-hover:scale-105 transition-transform">
               <ElongatedArrowSvg className="w-5 h-2.5" />
             </div>
             <div>
@@ -408,7 +408,7 @@ const CategoryBrowseView: React.FC<{
       {/* Bento Header Card */}
       <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 mt-0.5">
+          <div className="w-11 h-11 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 mt-0.5">
             {getCategoryIcon(config.iconName)}
           </div>
           <div className="space-y-1 min-w-0">
@@ -509,7 +509,7 @@ const CategoryBrowseView: React.FC<{
                   onClick={() => handlePageChange(item)}
                   className={`min-w-8 h-8 px-2.5 rounded-full text-xs font-medium tabular-nums transition-all cursor-pointer flex items-center justify-center ${
                     isActive
-                      ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold shadow-2xs'
+                      ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold shadow-2xs'
                       : 'bg-vibe-card border border-vibe-border/80 text-vibe-ink hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle'
                   }`}
                 >
@@ -545,7 +545,7 @@ const CategoryBrowseView: React.FC<{
               />
               <button
                 type="submit"
-                className="px-3.5 py-1 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
+                className="px-3.5 py-1 rounded-full bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
               >
                 Go
               </button>
@@ -884,7 +884,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                           onClick={() => handlePageChange(item)}
                           className={`min-w-8 h-8 px-2.5 rounded-full text-xs font-medium tabular-nums transition-all cursor-pointer flex items-center justify-center ${
                             isActive
-                              ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold shadow-2xs'
+                              ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold shadow-2xs'
                               : 'bg-vibe-card border border-vibe-border/80 text-vibe-ink hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-subtle'
                           }`}
                         >
@@ -918,7 +918,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       />
                       <button
                         type="submit"
-                        className="px-3.5 py-1 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
+                        className="px-3.5 py-1 rounded-full bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] text-xs font-medium hover:opacity-90 transition-colors cursor-pointer"
                       >
                         Go
                       </button>
@@ -958,7 +958,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mx-auto">
                     <BookOpen className="w-6 h-6" />
                   </div>
                   <p className="font-display text-xl font-normal text-vibe-ink">
@@ -971,7 +971,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     <button
                       type="button"
                       onClick={handleClearSearch}
-                      className="px-5 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white text-xs font-medium transition-all cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white text-xs font-medium transition-all cursor-pointer"
                     >
                       Explore Library Shelves
                     </button>

@@ -142,7 +142,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
                 <div 
                   className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
                     item.isToday 
-                      ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs' 
+                      ? 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs' 
                       : item.completed 
                       ? 'bg-vibe-accent text-white dark:text-[#064E3B]' 
                       : 'bg-vibe-card text-vibe-ink-muted/50 border border-black/[0.05] dark:border-white/[0.06]'

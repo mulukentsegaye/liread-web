@@ -78,7 +78,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
         <button
           type="button"
           onClick={onOpenCreateModal}
-          className="self-start sm:self-center flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+          className="self-start sm:self-center flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5 text-amber-300 dark:text-[#064E3B]" strokeWidth={2.25} />
           <span>Share</span>
@@ -111,7 +111,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
         </div>
         <button
           onClick={(e) => { e.stopPropagation(); onOpenCreateModal(); }}
-          className="hidden sm:inline-flex flex-shrink-0 items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold transition-colors cursor-pointer"
+          className="hidden sm:inline-flex flex-shrink-0 items-center gap-1.5 px-4 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5 text-amber-300 dark:text-[#064E3B]" strokeWidth={2.25} />
           <span>New Note</span>
@@ -125,7 +125,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
             onClick={() => setFeedTab('for_you')}
             className={`px-4 py-1.5 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
               feedTab === 'for_you'
-                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
                 : 'text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
@@ -135,7 +135,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
             onClick={() => setFeedTab('following')}
             className={`px-4 py-1.5 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
               feedTab === 'following'
-                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
                 : 'text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
@@ -164,7 +164,7 @@ export const FeedContainer: React.FC<FeedContainerProps> = ({
 
         {!isLoading && sortedPosts.length === 0 && (
           <div className="editorial-card p-12 text-center space-y-3 feed-card-stagger">
-            <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mx-auto shadow-sm">
+            <div className="w-12 h-12 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mx-auto shadow-sm">
               <BookOpen className="w-5 h-5" strokeWidth={1.9} />
             </div>
             <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">

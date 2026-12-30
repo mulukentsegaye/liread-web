@@ -28,7 +28,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#F4F1EA] text-[#181A1C] font-sans">
           <div className="max-w-md w-full bg-white p-8 rounded-[22px] border border-black/[0.055] shadow-[0_14px_34px_-12px_rgba(24,26,28,0.12)] text-center space-y-4">
-            <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 flex items-center justify-center mx-auto text-xl shadow-sm">
+            <div className="w-12 h-12 rounded-[14px] bg-[#2D6A4F] text-amber-300 flex items-center justify-center mx-auto text-xl shadow-sm">
               📖
             </div>
             <h1 className="text-2xl font-normal font-display text-[#181A1C] tracking-tight">Something went wrong</h1>
@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 window.location.hash = '';
                 window.location.reload();
               }}
-              className="w-full py-3 px-6 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+              className="w-full py-3 px-6 rounded-full bg-[#2D6A4F] hover:bg-[#22533D] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
             >
               Reload Page
             </button>

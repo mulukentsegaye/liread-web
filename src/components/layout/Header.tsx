@@ -380,7 +380,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleSeeAll}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] hover:opacity-90 shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] hover:opacity-90 shadow-xs transition-all active:scale-95 cursor-pointer"
                   title={`See all ${totalFound.toLocaleString()} books for "${searchVal}"`}
                 >
                   <span>See all</span>
@@ -469,7 +469,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={handleSeeAll}
-                className="w-full py-2.5 px-4 rounded-full bg-[#181A1C] text-white hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-xs font-semibold flex items-center justify-between transition-all group cursor-pointer shadow-xs"
+                className="w-full py-2.5 px-4 rounded-full bg-vibe-accent text-white hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-xs font-semibold flex items-center justify-between transition-all group cursor-pointer shadow-xs"
               >
                 <span className="truncate">
                   {totalFound > suggestions.length
@@ -626,7 +626,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => onSelectCategory(pill.id)}
                   className={`h-10 px-4 rounded-full text-xs font-medium inline-flex items-center gap-2 transition-all duration-150 cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                      ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
                       : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
                   }`}
                 >
@@ -678,7 +678,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-expanded={isMobileSearchOpen}
             className={`md:hidden w-9 h-9 flex items-center justify-center rounded-full transition-colors cursor-pointer active:scale-95 ${
               isMobileSearchOpen
-                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                 : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink'
             }`}
           >
@@ -743,7 +743,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : onViewAnalytics || onViewProfile
             }
             aria-label={isGuest ? 'Sign in or create free account' : `Current streak: ${currentStreak} days`}
-            className="hidden md:inline-flex h-11 px-5 rounded-full bg-[#181A1C] hover:bg-[#2a2d30] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            className="hidden md:inline-flex h-11 px-5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             title={isGuest ? 'Create free account to sync shelves' : 'View reading streak & analytics'}
           >
             <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
@@ -838,7 +838,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={handleSeeAll}
-                  className="px-3 py-1 rounded-full bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] hover:opacity-90 text-[11px] font-semibold transition-all cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] hover:opacity-90 text-[11px] font-semibold transition-all cursor-pointer"
                   title="Search catalog (Enter)"
                 >
                   Search
@@ -924,7 +924,7 @@ export const Header: React.FC<HeaderProps> = ({
                         openAuthModal('signup');
                       }
                     }}
-                    className="w-full h-10 rounded-full bg-[#181A1C] hover:bg-[#2a2d30] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium inline-flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full h-10 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium inline-flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
                     <span>Sign Up Free</span>
@@ -934,7 +934,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       type="button"
                       onClick={handleMobileStreakClick}
-                      className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] text-left active:scale-[0.98] transition-all cursor-pointer"
+                      className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] text-left active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B] flex-shrink-0" />
                       <div className="min-w-0">
@@ -990,7 +990,7 @@ export const Header: React.FC<HeaderProps> = ({
                     aria-pressed={!isDark}
                     className={`h-7 px-2.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1 transition-all cursor-pointer ${
                       !isDark
-                        ? 'bg-[#181A1C] text-white shadow-xs'
+                        ? 'bg-vibe-accent text-white shadow-xs'
                         : 'text-vibe-ink-muted hover:text-vibe-ink'
                     }`}
                   >

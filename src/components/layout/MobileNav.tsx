@@ -56,7 +56,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) 
             <div
               className={`flex items-center justify-center px-4 py-1.5 rounded-full transition-colors duration-200 ${
                 active
-                  ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                  ? 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted/80'
               }`}
             >

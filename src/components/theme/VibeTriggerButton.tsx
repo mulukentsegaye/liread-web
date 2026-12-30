@@ -94,7 +94,7 @@ export const VibeTriggerButton: React.FC<VibeTriggerButtonProps> = ({
       <span
         className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-all duration-200 ${
           !isDark
-            ? 'bg-[#181A1C] text-white shadow-xs'
+            ? 'bg-vibe-accent text-white shadow-xs'
             : 'text-vibe-ink-muted hover:text-vibe-ink'
         }`}
       >

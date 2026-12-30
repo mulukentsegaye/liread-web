@@ -195,7 +195,7 @@ export const StartReadingButton: React.FC<StartReadingButtonProps> = ({
   const variantClasses =
     variant === 'accent'
       ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] shadow-[0_12px_24px_-8px_rgba(45,106,79,0.45)]'
-      : 'bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-white shadow-[0_12px_24px_-8px_rgba(24,26,28,0.28)]';
+      : 'bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-white shadow-[0_12px_24px_-8px_rgba(45,106,79,0.28)]';
 
   const sizeClasses =
     size === 'sm' ? 'px-5 py-2 text-xs' : 'px-6 py-2.5 text-xs sm:text-[13px]';

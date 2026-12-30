@@ -93,14 +93,14 @@ export const VibeSelector: React.FC<VibeSelectorProps> = ({ isOpen, onClose }) =
                 }}
                 className={`w-full min-h-[60px] p-3.5 rounded-[16px] flex items-center justify-between text-left transition-colors border cursor-pointer ${
                   isSelected
-                    ? 'bg-[#F5F2EA] dark:bg-vibe-accent-subtle border-[#181A1C]/25 dark:border-vibe-accent/50'
+                    ? 'bg-[#F5F2EA] dark:bg-vibe-accent-subtle border-[#2D6A4F]/35 dark:border-[#52A882]/50'
                     : 'bg-[#F5F2EA]/60 dark:bg-vibe-card-subtle border-transparent hover:bg-[#ECE8DD]/80 dark:hover:bg-vibe-card-hover'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`w-10 h-10 rounded-[12px] flex items-center justify-center flex-shrink-0 ${
                     isSelected
-                      ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
+                      ? 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
                       : 'bg-vibe-card text-vibe-ink-muted'
                   }`}>
                     <Icon className="w-5 h-5" />

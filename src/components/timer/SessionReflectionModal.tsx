@@ -124,7 +124,7 @@ export const SessionReflectionModal: React.FC = () => {
         {/* Header & Session Milestone */}
         <div className="space-y-3 mb-5 pr-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans uppercase tracking-wider font-semibold text-white bg-[#181A1C] dark:bg-vibe-accent dark:text-[#064E3B] px-3 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-sans uppercase tracking-wider font-semibold text-white bg-vibe-accent dark:bg-vibe-accent dark:text-[#064E3B] px-3 py-1 rounded-full">
               <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-300 dark:text-[#064E3B] dark:fill-[#064E3B]" />
               Session Complete
             </span>
@@ -232,7 +232,7 @@ export const SessionReflectionModal: React.FC = () => {
               type="button"
               disabled={isSubmitting || !insightText.trim()}
               onClick={handlePublishToCommunity}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
               title="Publish as an Insight Card to Community Feed"
             >
               <Share2 className="w-3.5 h-3.5" />

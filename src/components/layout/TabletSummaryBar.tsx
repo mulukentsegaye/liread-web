@@ -128,7 +128,7 @@ export const TabletSummaryBar: React.FC<TabletSummaryBarProps> = ({
               {streakDays.map((item, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-1.5 flex-1">
                   <span className="font-sans text-[10px] font-medium text-vibe-ink-muted">{item.day}</span>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${item.isToday ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs' : item.completed ? 'bg-vibe-accent text-white dark:text-[#064E3B]' : 'bg-vibe-card text-vibe-ink-muted border border-black/[0.06] dark:border-white/[0.08]'}`}>
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${item.isToday ? 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs' : item.completed ? 'bg-vibe-accent text-white dark:text-[#064E3B]' : 'bg-vibe-card text-vibe-ink-muted border border-black/[0.06] dark:border-white/[0.08]'}`}>
                     <Check className="w-3 h-3 stroke-[2.5]" />
                   </div>
                 </div>

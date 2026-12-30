@@ -17,7 +17,7 @@ export const CelebrationToast: React.FC = () => {
         <div className="flex items-start gap-3.5">
           {/* Trophy / Celebration Icon */}
           <div className="relative flex-shrink-0 mt-0.5">
-            <div className="w-11 h-11 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center shadow-sm">
+            <div className="w-11 h-11 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center shadow-sm">
               <Trophy className="w-5 h-5 animate-bounce-subtle" />
             </div>
             <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-amber-950 flex items-center justify-center shadow-xs">
@@ -59,7 +59,7 @@ export const CelebrationToast: React.FC = () => {
 
         {/* Subtle timer progress countdown bar */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#F5F2EA] dark:bg-vibe-card-subtle overflow-hidden">
-          <div className="h-full bg-[#181A1C] dark:bg-vibe-accent celebration-progress-shrink" />
+          <div className="h-full bg-vibe-accent dark:bg-vibe-accent celebration-progress-shrink" />
         </div>
       </div>
     </div>

@@ -123,7 +123,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
           </p>
         </div>
         <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle self-start sm:self-auto">
-          <span className="w-7 h-7 rounded-full bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
+          <span className="w-7 h-7 rounded-full bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
             <Award className="w-3.5 h-3.5" />
           </span>
           <span className="text-xs font-semibold text-vibe-ink pr-1">
@@ -140,7 +140,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         <div className="editorial-card p-4 sm:p-5 transition-all duration-300 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="font-sans text-[10.5px] font-medium uppercase tracking-[0.12em] text-vibe-ink-muted">Today</span>
-            <div className="w-9 h-9 rounded-[12px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-[12px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -240,7 +240,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               onClick={() => setTimeRange('7days')}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
                 timeRange === '7days'
-                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                  ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -250,7 +250,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               onClick={() => setTimeRange('30days')}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all cursor-pointer ${
                 timeRange === '30days'
-                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                  ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -266,8 +266,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
               <defs>
                 {/* Active / Today Bar Gradient */}
                 <linearGradient id="barGradientToday" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={isDark ? '#52A882' : '#181A1C'} stopOpacity={1} />
-                  <stop offset="100%" stopColor={isDark ? '#68BE98' : '#2D6A4F'} stopOpacity={0.92} />
+                  <stop offset="0%" stopColor={isDark ? '#52A882' : '#2D6A4F'} stopOpacity={1} />
+                  <stop offset="100%" stopColor={isDark ? '#68BE98' : '#22533D'} stopOpacity={0.92} />
                 </linearGradient>
 
                 {/* Past Reading Sessions Gradient */}
@@ -337,7 +337,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
       <div className="editorial-card p-5 sm:p-6 space-y-4 transition-all duration-300">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
               <Trophy className="w-4 h-4" strokeWidth={1.9} />
             </div>
             <h3 className="font-display text-xl font-normal text-vibe-ink">
@@ -357,7 +357,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ onBack }) => {
         <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 space-y-2.5">
           <div className="w-full rounded-full h-2.5 overflow-hidden bg-vibe-card p-0.5">
             <div 
-              className="h-full rounded-full transition-all duration-1000 bg-[#181A1C] dark:bg-vibe-accent"
+              className="h-full rounded-full transition-all duration-1000 bg-vibe-accent dark:bg-vibe-accent"
               style={{ 
                 width: `${Math.min(100, Math.max(2, (user!.totalMinutesRead / 1200) * 100))}%`,
               }}

@@ -117,7 +117,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between pb-3 mb-2">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
+            <div className="w-11 h-11 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
@@ -144,7 +144,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
 
         {isSuccess ? (
           <div className="space-y-4 py-4 text-center animate-in fade-in duration-300">
-            <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] mx-auto flex items-center justify-center shadow-sm">
+            <div className="w-12 h-12 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] mx-auto flex items-center justify-center shadow-sm">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-1">
@@ -236,7 +236,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               <button
                 type="submit"
                 disabled={loading || !newPassword || !confirmPassword}
-                className="flex-1 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>

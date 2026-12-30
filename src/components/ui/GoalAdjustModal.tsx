@@ -65,7 +65,7 @@ export const GoalAdjustModal: React.FC = () => {
 
         <div className="flex flex-col items-center text-center mt-1">
           {/* Target Icon */}
-          <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mb-3.5 shadow-sm">
+          <div className="w-12 h-12 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center mb-3.5 shadow-sm">
             <Target className="w-6 h-6" />
           </div>
 
@@ -148,7 +148,7 @@ export const GoalAdjustModal: React.FC = () => {
                     onClick={() => setMinutes(preset)}
                     className={`py-2 px-1 text-xs font-sans tabular-nums font-semibold rounded-full transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                        ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                         : 'bg-[#F5F2EA] text-vibe-ink hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover'
                     }`}
                   >
@@ -171,7 +171,7 @@ export const GoalAdjustModal: React.FC = () => {
             <button
               type="button"
               onClick={handleSave}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm font-semibold transition-colors cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm font-semibold transition-colors cursor-pointer"
             >
               <Check className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />
               <span>Save Goal</span>

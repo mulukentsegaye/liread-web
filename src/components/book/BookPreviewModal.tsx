@@ -593,7 +593,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
               className={`h-9 px-4 sm:px-5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                 tone === 'night'
                   ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-[#064E3B]'
-                  : 'bg-[#181A1C] hover:bg-[#2c2f33] text-white'
+                  : 'bg-[#2D6A4F] hover:bg-[#22533D] text-white'
               }`}
             >
               <Clock className={`w-3.5 h-3.5 ${tone === 'night' ? 'text-[#064E3B]' : 'text-amber-300'}`} />

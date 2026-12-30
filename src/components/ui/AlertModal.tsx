@@ -82,7 +82,7 @@ export const AlertModal: React.FC = () => {
                 ? 'bg-rose-500 text-white'
                 : isWarning
                 ? 'bg-amber-500 text-white'
-                : 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
+                : 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
             }`}
           >
             {isGuest ? (
@@ -129,7 +129,7 @@ export const AlertModal: React.FC = () => {
               className={`w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
                 isError
                   ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                  : 'bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white'
+                  : 'bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white'
               }`}
             >
               <span>{confirmText}</span>

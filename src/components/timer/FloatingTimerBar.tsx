@@ -130,7 +130,7 @@ export const FloatingTimerBar: React.FC = () => {
           type="button"
           onClick={handleTogglePlay}
           aria-label={isRunning ? 'Pause timer' : (seconds > 0 ? 'Resume timer' : 'Start timer')}
-          className="h-9 px-3.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+          className="h-9 px-3.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] dark:hover:bg-vibe-accent-hover text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
         >
           {isRunning ? (
             <>

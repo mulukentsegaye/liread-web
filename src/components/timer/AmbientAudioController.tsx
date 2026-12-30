@@ -93,7 +93,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
           aria-label={isPlaying ? `Pause ambient sound: ${activeTrack.name}` : `Play ambient sound: ${activeTrack.name}`}
           className={`min-w-[40px] min-h-[40px] px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-semibold border transition-all active:scale-95 ${
             isPlaying
-              ? 'bg-[#181A1C] text-white border-[#181A1C] dark:bg-vibe-accent dark:text-[#064E3B] dark:border-vibe-accent shadow-xs'
+              ? 'bg-vibe-accent text-white border-vibe-accent dark:bg-vibe-accent dark:text-[#064E3B] dark:border-vibe-accent shadow-xs'
               : 'bg-[#F5F2EA] dark:bg-vibe-card text-vibe-ink-secondary border-black/[0.06] dark:border-white/[0.08] hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-subtle'
           }`}
           title={`${isPlaying ? 'Playing' : 'Toggle'}: ${activeTrack.name} (${activeTrack.themeVibe})`}
@@ -131,7 +131,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
             aria-label={isPlaying ? 'Pause ambient audio' : 'Play ambient audio'}
             className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-95 cursor-pointer ${
               isPlaying
-                ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                ? 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
                 : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-secondary hover:text-vibe-ink'
             }`}
             title={isPlaying ? 'Pause ambient sound' : 'Play ambient sound'}
@@ -195,7 +195,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
                 onClick={() => setAutoPairWithTheme(!autoPairWithTheme)}
                 className={`text-[10px] font-sans px-2.5 py-0.5 rounded-full transition-all cursor-pointer ${
                   autoPairWithTheme
-                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
+                    ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
                     : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted hover:text-vibe-ink'
                 }`}
                 title="When enabled, changing your visual theme automatically changes the background ambient sound"
@@ -222,7 +222,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
                     }}
                     className={`min-h-[48px] p-2.5 rounded-[14px] border text-left flex items-center justify-between transition-all group overflow-hidden cursor-pointer ${
                       isSelected
-                        ? 'bg-[#F5F2EA] dark:bg-vibe-card-subtle border-[#181A1C]/25 dark:border-vibe-accent/60'
+                        ? 'bg-[#F5F2EA] dark:bg-vibe-card-subtle border-[#2D6A4F]/35 dark:border-[#52A882]/60'
                         : 'bg-[#F5F2EA]/60 dark:bg-vibe-card-subtle/60 border-transparent hover:bg-[#ECE8DD]/80 dark:hover:bg-vibe-card-hover'
                     }`}
                   >
@@ -230,7 +230,7 @@ export const AmbientAudioController: React.FC<AmbientAudioControllerProps> = ({ 
                       <div 
                         className={`w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0 transition-colors ${
                           isSelected
-                            ? 'bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
+                            ? 'bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B]'
                             : 'bg-vibe-card text-vibe-ink-muted group-hover:text-vibe-ink'
                         }`}
                       >

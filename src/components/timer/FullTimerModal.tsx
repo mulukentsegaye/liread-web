@@ -227,7 +227,7 @@ export const FullTimerModal: React.FC<FullTimerModalProps> = ({ previousTab = 'e
             type="button"
             onClick={isRunning ? pauseTimer : resumeTimer}
             aria-label={isRunning ? 'Pause reading' : (seconds > 0 ? 'Resume reading' : 'Start reading')}
-            className="h-12 sm:h-[52px] flex items-center justify-center gap-2.5 px-7 sm:px-9 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm sm:text-base font-semibold shadow-sm transition-all active:scale-[0.98] flex-shrink-0 cursor-pointer"
+            className="h-12 sm:h-[52px] flex items-center justify-center gap-2.5 px-7 sm:px-9 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm sm:text-base font-semibold shadow-sm transition-all active:scale-[0.98] flex-shrink-0 cursor-pointer"
           >
             {isRunning ? (
               <>

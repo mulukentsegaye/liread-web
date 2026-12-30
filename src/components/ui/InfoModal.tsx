@@ -51,7 +51,7 @@ export const InfoModal: React.FC = () => {
         {/* Modal Header */}
         <div className="flex items-start justify-between p-6 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
+            <div className="w-11 h-11 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 shadow-sm">
               {isHelp && <HelpCircle className="w-5 h-5" />}
               {isTerms && <FileText className="w-5 h-5" />}
               {isPrivacy && <ShieldCheck className="w-5 h-5" />}
@@ -214,7 +214,7 @@ export const InfoModal: React.FC = () => {
           <button
             type="button"
             onClick={closeInfoModal}
-            className="px-6 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm font-semibold transition-colors cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
             Got it
           </button>

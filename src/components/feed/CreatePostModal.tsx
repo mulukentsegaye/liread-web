@@ -270,7 +270,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
               </button>
 
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-[10px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-[10px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
                   <Quote className="w-3.5 h-3.5" strokeWidth={2} />
                 </div>
                 <h2 className="font-display text-xl font-normal tracking-tight text-vibe-ink">
@@ -295,7 +295,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
               onClick={() => setPostType('passage')}
               className={`py-2 px-2 text-center rounded-full transition-all cursor-pointer ${
                 postType === 'passage'
-                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                  ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -306,7 +306,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
               onClick={() => setPostType('finished_book')}
               className={`py-2 px-2 text-center rounded-full transition-all cursor-pointer ${
                 postType === 'finished_book'
-                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                  ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -317,7 +317,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
               onClick={() => setPostType('recommendation')}
               className={`py-2 px-2 text-center rounded-full transition-all cursor-pointer ${
                 postType === 'recommendation'
-                  ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
+                  ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-xs'
                   : 'text-vibe-ink-muted hover:text-vibe-ink'
               }`}
             >
@@ -594,7 +594,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({ isOpen, onClos
             disabled={!isPublishable}
             className={`px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-all ${
               isPublishable
-                ? 'bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white cursor-pointer shadow-sm'
+                ? 'bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] text-white cursor-pointer shadow-sm'
                 : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted opacity-60 cursor-not-allowed'
             }`}
           >

@@ -173,7 +173,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             onClick={() => setActiveTab('circle')}
             className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'circle'
-                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                 : 'text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
@@ -185,7 +185,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             onClick={() => setActiveTab('curators')}
             className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'curators'
-                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                 : 'text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
@@ -197,7 +197,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
             onClick={() => setActiveTab('streaks')}
             className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'streaks'
-                ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
+                ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
                 : 'text-vibe-ink-muted hover:text-vibe-ink'
             }`}
           >
@@ -218,7 +218,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
       <div className="editorial-card p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
               <Users className="w-4 h-4" />
             </div>
             <div>
@@ -237,7 +237,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
           <button
             type="button"
             onClick={() => onStartTimer?.(user?.currentlyReadingBook || 'Focus Session', user?.currentlyReadingAuthor || '')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#181A1C] hover:bg-[#2c2f33] dark:bg-vibe-accent dark:text-[#064E3B] text-white text-xs font-medium transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white text-xs font-medium transition-colors cursor-pointer self-start sm:self-auto shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>Start Focus Session</span>
@@ -268,7 +268,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                       className="w-9 h-9 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/10"
                     />
                   ) : (
-                    <div className="w-9 h-9 rounded-full bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-semibold text-xs">
+                    <div className="w-9 h-9 rounded-full bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-semibold text-xs">
                       {coReader.initials}
                     </div>
                   )}
@@ -316,7 +316,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                 onClick={() => handleSetQuickGoal(mins)}
                 className={`px-3.5 py-1.5 rounded-full font-sans tabular-nums text-xs font-medium transition-colors cursor-pointer ${
                   goal === mins
-                    ? 'bg-[#181A1C] text-white dark:bg-vibe-accent dark:text-[#064E3B]'
+                    ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B]'
                     : 'bg-[#F5F2EA] text-vibe-ink-secondary hover:bg-[#ECE8DD] dark:bg-vibe-card-subtle dark:hover:bg-vibe-card-hover hover:text-vibe-ink'
                 }`}
                 title={`Set daily plan to ${mins} minutes`}
@@ -338,7 +338,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
         {/* Progress Strip */}
         <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-[14px] bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-sans tabular-nums font-semibold text-base flex-shrink-0">
+            <div className="w-12 h-12 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-sans tabular-nums font-semibold text-base flex-shrink-0">
               {todayMinutesRead}m
             </div>
             <div>
@@ -506,7 +506,7 @@ export const SanctuaryView: React.FC<SanctuaryViewProps> = ({
                           className="w-10 h-10 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/10"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-[#181A1C] text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-semibold text-xs">
+                        <div className="w-10 h-10 rounded-full bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center font-semibold text-xs">
                           {reader.initials}
                         </div>
                       )}
