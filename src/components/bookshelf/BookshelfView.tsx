@@ -218,30 +218,44 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
 
       {effectiveSubTab === 'bookshelf' ? (
         <div className="space-y-5">
-          {/* Bookshelf Category Filter Pills (Explore Bento Pill Pod style) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pr-1 sm:pr-0 scrollbar-none">
+          {/* Bookshelf Category Filter: 4-col segmented stats bar on mobile, wrapping pills on desktop */}
+          <div
+            role="tablist"
+            aria-label="Filter bookshelf by shelf"
+            className="grid grid-cols-4 gap-1 p-1 rounded-[18px] bg-vibe-card border border-black/[0.05] dark:border-white/[0.07] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.07)] sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:p-0 sm:rounded-none sm:bg-transparent sm:dark:bg-transparent sm:border-0 sm:dark:border-0 sm:shadow-none"
+          >
             {[
-              { id: 'all' as const, label: 'All Books', count: countAll },
-              { id: 'want_to_read' as const, label: 'Want to Read', count: countWant },
-              { id: 'currently_reading' as const, label: 'Currently Reading', count: countReading },
-              { id: 'finished' as const, label: 'Finished', count: countFinished },
+              { id: 'all' as const, label: 'All Books', shortLabel: 'All', count: countAll },
+              { id: 'want_to_read' as const, label: 'Want to Read', shortLabel: 'To Read', count: countWant },
+              { id: 'currently_reading' as const, label: 'Currently Reading', shortLabel: 'Reading', count: countReading },
+              { id: 'finished' as const, label: 'Finished', shortLabel: 'Finished', count: countFinished },
             ].map((tab) => {
               const isActive = shelfFilter === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`${tab.label}, ${tab.count} ${tab.count === 1 ? 'book' : 'books'}`}
                   onClick={() => setShelfFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  className={`min-h-[50px] sm:min-h-0 px-1 sm:px-3.5 py-2 sm:py-1.5 rounded-[14px] sm:rounded-full transition-all duration-200 flex flex-col-reverse sm:flex-row items-center justify-center gap-1 sm:gap-1.5 cursor-pointer active:scale-[0.97] ${
                     isActive
-                      ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-2xs'
-                      : 'bento-pill-pod text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle'
+                      ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] shadow-sm'
+                      : 'text-vibe-ink-secondary hover:text-vibe-ink hover:bg-vibe-card-subtle sm:bg-vibe-card sm:border sm:border-black/[0.05] sm:dark:border-white/[0.07] sm:shadow-[0_8px_28px_-12px_rgba(15,23,42,0.07)]'
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  <span className="text-[11px] font-medium leading-tight whitespace-nowrap sm:hidden">
+                    {tab.shortLabel}
+                  </span>
+                  <span className="hidden sm:inline text-xs font-medium whitespace-nowrap">
+                    {tab.label}
+                  </span>
                   <span
-                    className={`text-[10.5px] font-sans tabular-nums px-1.5 py-0.5 rounded-full ${
-                      isActive ? 'bg-white/20 text-white dark:bg-[#064E3B]/20 dark:text-[#064E3B]' : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink-muted'
+                    className={`tabular-nums leading-none transition-colors text-[15px] font-semibold sm:text-[10.5px] sm:font-medium sm:font-sans sm:px-1.5 sm:py-0.5 sm:rounded-full ${
+                      isActive
+                        ? 'text-white dark:text-[#064E3B] sm:bg-white/20 sm:dark:bg-[#064E3B]/20'
+                        : `${tab.count === 0 ? 'text-vibe-ink-muted/75' : 'text-vibe-ink'} sm:text-vibe-ink-muted sm:bg-[#F5F2EA] sm:dark:bg-vibe-card-subtle`
                     }`}
                   >
                     {tab.count}
