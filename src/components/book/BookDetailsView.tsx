@@ -132,7 +132,7 @@ function renderMarkdownContent(rawContent: string, fontClass: string): React.Rea
           return (
             <h4
               key={idx}
-              className="font-display text-lg sm:text-xl font-medium text-vibe-ink pt-4 pb-1.5 border-b border-vibe-border/50 tracking-tight"
+              className={`font-display text-lg sm:text-xl font-medium text-vibe-ink ${idx === 0 ? 'pt-0' : 'pt-4'} pb-1.5 border-b border-vibe-border/50 tracking-tight`}
             >
               {headingText}
             </h4>
@@ -189,6 +189,123 @@ function extractCleanLeadExcerpt(raw?: string, maxLength = 340): string {
   const cut = cleaned.slice(0, maxLength);
   const lastSpace = cut.lastIndexOf(' ');
   return `${cut.slice(0, lastSpace > 180 ? lastSpace : maxLength)}…`;
+}
+
+const OVERVIEW_STOPWORDS = new Set([
+  'the', 'and', 'for', 'that', 'with', 'this', 'from', 'into', 'about', 'what',
+  'when', 'where', 'which', 'their', 'there', 'they', 'them', 'then', 'than',
+  'were', 'was', 'are', 'but', 'not', 'you', 'your', 'our', 'his', 'her', 'its',
+  'has', 'have', 'had', 'been', 'will', 'would', 'could', 'should', 'can', 'may',
+  'most', 'more', 'some', 'such', 'only', 'also', 'over', 'who', 'how', 'why',
+  'all', 'one', 'two', 'between', 'through', 'written', 'book', 'author', 'readers',
+  'reader', 'life', 'work', 'works', 'world',
+]);
+
+function cleanEditorialBlock(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/\r\n/g, '\n')
+    .replace(/###\s*How to Apply These Insights Today[\s\S]*/gi, '')
+    .replace(/1\.\s*\*\*Establish a Daily Sanctuary\*\*[\s\S]*/gi, '')
+    .replace(/\*\*Establish a Daily Sanctuary\*\*[\s\S]*/gi, '')
+    .trim();
+}
+
+function normalizeForComparison(text: string): string {
+  return text
+    .replace(/###\s+[^\n]+/g, ' ')
+    .replace(/[*_`~>[\]()]/g, ' ')
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getContentTokens(text: string): Set<string> {
+  const words = normalizeForComparison(text).split(' ');
+  const tokens = new Set<string>();
+  for (const w of words) {
+    if (w.length >= 4 && !OVERVIEW_STOPWORDS.has(w)) {
+      tokens.add(w);
+    }
+  }
+  return tokens;
+}
+
+function hasSignificantOverlap(a: string, b: string): boolean {
+  const normA = normalizeForComparison(a);
+  const normB = normalizeForComparison(b);
+  if (!normA || !normB) return false;
+  if (normA === normB || normA.includes(normB) || normB.includes(normA)) {
+    return true;
+  }
+  const tokensA = getContentTokens(normA);
+  const tokensB = getContentTokens(normB);
+  const minSize = Math.min(tokensA.size, tokensB.size);
+  if (minSize < 4) return false;
+  let shared = 0;
+  for (const token of tokensA) {
+    if (tokensB.has(token)) shared += 1;
+  }
+  return shared / minSize >= 0.35;
+}
+
+/**
+ * Blends a book's catalog description and summary markdown into a single,
+ * non-repetitive overview for the "About" section.
+ */
+function buildUnifiedBookOverview(description?: string, fullSummaryMarkdown?: string): string {
+  const cleanDesc = cleanEditorialBlock(description);
+  const rawSummary = cleanEditorialBlock(fullSummaryMarkdown);
+  const cleanSummary =
+    rawSummary && !rawSummary.startsWith('An acclaimed work by') ? rawSummary : '';
+
+  if (!cleanDesc) return cleanSummary;
+  if (!cleanSummary) return cleanDesc;
+
+  // Identical or contained text — show only the fuller version once
+  if (normalizeForComparison(cleanDesc) === normalizeForComparison(cleanSummary)) {
+    return cleanSummary.length >= cleanDesc.length ? cleanSummary : cleanDesc;
+  }
+
+  // Normalize heading spacing so section splits are reliable
+  const normalizedSummary = cleanSummary
+    .replace(/([^\n])\n(###\s+)/g, '$1\n\n$2')
+    .replace(/(###[^\n]+)\n([^\n#])/g, '$1\n\n$2');
+
+  const hasHeadings = /(?:^|\n)###\s+/.test(normalizedSummary);
+
+  if (hasHeadings) {
+    const sections = normalizedSummary.split(/\n{2,}(?=###\s+)/).filter((s) => s.trim().length > 0);
+    const firstSection = sections[0] || '';
+    const firstSectionBody = firstSection.replace(/^###\s+[^\n]+\n*/m, '').trim();
+    const restSections = sections.slice(1);
+
+    // When the opening section overlaps the description (like curated & AI summaries),
+    // show the unified summary directly so the intro is never repeated.
+    if (hasSignificantOverlap(cleanDesc, firstSectionBody)) {
+      if (cleanDesc.length > firstSectionBody.length * 1.4 && restSections.length > 0) {
+        return [cleanDesc, ...restSections].join('\n\n');
+      }
+      return normalizedSummary;
+    }
+
+    // Even when wording differs, avoid stacking two separate overview intros back-to-back
+    // if the description is just a short blurb and the summary already opens cleanly.
+    if (cleanDesc.length <= 360 && firstSectionBody.length >= 160) {
+      return normalizedSummary;
+    }
+
+    // Otherwise blend the full unique description with any remaining distinct sections
+    return [cleanDesc, ...sections].join('\n\n');
+  }
+
+  // Plain unstructured summary: avoid repeating if it overlaps the description
+  if (hasSignificantOverlap(cleanDesc, normalizedSummary)) {
+    return normalizedSummary.length >= cleanDesc.length ? normalizedSummary : cleanDesc;
+  }
+
+  return `${cleanDesc}\n\n${normalizedSummary}`;
 }
 
 /** Miniature tactile cover thumbnail used in the right vertical bookshelf rail. */
@@ -770,6 +887,11 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
     }
     return '';
   }, [detailedBook.description, summary?.fullSummaryMarkdown]);
+
+  const unifiedOverview = useMemo(
+    () => buildUnifiedBookOverview(detailedBook.description, summary?.fullSummaryMarkdown),
+    [detailedBook.description, summary?.fullSummaryMarkdown]
+  );
 
   const availableFormatsLabel = useMemo(() => {
     if (!ENABLE_INSTANT_DOWNLOADS) return 'PDF & EPUB (Telegram)';
@@ -1487,12 +1609,8 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   <Loader2 className="w-4 h-4 animate-spin text-vibe-accent" />
                   <span>Loading book details…</span>
                 </div>
-              ) : detailedBook.description ? (
-                <div>{renderMarkdownContent(detailedBook.description, bodyFontClass)}</div>
-              ) : summary?.fullSummaryMarkdown &&
-                summary.fullSummaryMarkdown.length > 50 &&
-                !summary.fullSummaryMarkdown.startsWith('An acclaimed work by') ? (
-                <div>{renderMarkdownContent(summary.fullSummaryMarkdown, bodyFontClass)}</div>
+              ) : unifiedOverview ? (
+                <div>{renderMarkdownContent(unifiedOverview, bodyFontClass)}</div>
               ) : (
                 <p className={bodyFontClass}>
                   {detailedBook.title} is an acclaimed work by {detailedBook.author || 'the author'}. Launch the distraction-free reading timer or add it to your personal bookshelf to track your progress.
@@ -1517,20 +1635,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               )}
             </div>
 
-            {/* 2. Deep-Dive Chapter Summary (when distinct and curated) */}
-            {summary?.fullSummaryMarkdown &&
-              summary.fullSummaryMarkdown.length > 100 &&
-              summary.fullSummaryMarkdown !== detailedBook.description &&
-              !summary.fullSummaryMarkdown.startsWith('An acclaimed work by') && (
-                <div className="editorial-card p-6 sm:p-8 space-y-5">
-                  <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
-                    Summary & Chapter Overview
-                  </h3>
-                  <div>{renderMarkdownContent(summary.fullSummaryMarkdown, bodyFontClass)}</div>
-                </div>
-              )}
-
-            {/* 3. Key Themes & Insights */}
+            {/* 2. Key Themes & Insights */}
             {summary?.keyIdeas && summary.keyIdeas.length > 0 && (
               <div className="editorial-card p-6 sm:p-8 space-y-5">
                 <h3 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">

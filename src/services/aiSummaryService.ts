@@ -353,8 +353,9 @@ function synthesizeBookSummary(title: string, author: string, rawDesc?: string):
     takeaway = candidate ? candidate.trim() : cleanDesc.slice(0, 160) + '...';
   }
 
-  const fullText = cleanDesc;
-  const wordCount = fullText ? fullText.split(/\s+/).length : 0;
+  // Do not echo the catalog description back into fullSummaryMarkdown, which
+  // caused duplicate copy when rendered alongside the About section.
+  const wordCount = cleanDesc ? cleanDesc.split(/\s+/).length : 0;
 
   return {
     bookTitle: title,
@@ -362,7 +363,7 @@ function synthesizeBookSummary(title: string, author: string, rawDesc?: string):
     readTimeMinutes: Math.max(1, Math.min(10, Math.ceil(wordCount / 200))),
     oneSentenceTakeaway: takeaway,
     keyIdeas: [],
-    fullSummaryMarkdown: fullText,
+    fullSummaryMarkdown: '',
     notableQuotes: [],
     generatedAt: new Date().toISOString(),
     cached: false,
