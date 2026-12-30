@@ -94,34 +94,36 @@ function getPaginationRange(current: number, total: number): (number | 'ellipsis
   return [1, 'ellipsis', current - 1, current, current + 1, 'ellipsis', total];
 }
 
-function getCategoryIcon(iconName: string): React.ReactNode {
+function getCategoryIcon(iconName: string, className = 'w-4 h-4'): React.ReactNode {
   switch (iconName) {
     case 'Compass':
-      return <Compass className="w-4 h-4 text-sky-500" />;
+      return <Compass className={className} strokeWidth={1.75} />;
     case 'Brain':
-      return <Brain className="w-4 h-4 text-amber-500" />;
+      return <Brain className={className} strokeWidth={1.75} />;
     case 'TrendingUp':
-      return <TrendingUp className="w-4 h-4 text-emerald-500" />;
+      return <TrendingUp className={className} strokeWidth={1.75} />;
     case 'BookOpen':
-      return <BookOpen className="w-4 h-4 text-purple-500" />;
+      return <BookOpen className={className} strokeWidth={1.75} />;
     case 'Flame':
-      return <Flame className="w-4 h-4 text-rose-500" />;
+      return <Flame className={className} strokeWidth={1.75} />;
     case 'Landmark':
-      return <Landmark className="w-4 h-4 text-stone-500" />;
+      return <Landmark className={className} strokeWidth={1.75} />;
     case 'User':
-      return <User className="w-4 h-4 text-indigo-500" />;
+      return <User className={className} strokeWidth={1.75} />;
     case 'Briefcase':
-      return <Briefcase className="w-4 h-4 text-blue-500" />;
+      return <Briefcase className={className} strokeWidth={1.75} />;
     case 'Atom':
-      return <Atom className="w-4 h-4 text-teal-500" />;
+      return <Atom className={className} strokeWidth={1.75} />;
+    case 'Cpu':
+      return <Cpu className={className} strokeWidth={1.75} />;
     case 'Palette':
-      return <Palette className="w-4 h-4 text-pink-500" />;
+      return <Palette className={className} strokeWidth={1.75} />;
     case 'Feather':
-      return <Feather className="w-4 h-4 text-amber-600" />;
+      return <Feather className={className} strokeWidth={1.75} />;
     case 'ShieldAlert':
-      return <ShieldAlert className="w-4 h-4 text-red-500" />;
+      return <ShieldAlert className={className} strokeWidth={1.75} />;
     default:
-      return <BookOpen className="w-4 h-4 text-vibe-accent" />;
+      return <BookOpen className={className} strokeWidth={1.75} />;
   }
 }
 
@@ -211,15 +213,15 @@ const HorizontalBookShelf: React.FC<{
   return (
     <div className="space-y-5">
       {/* Shelf Header */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-vibe-border/60">
-        <div className="flex items-center gap-2.5">
-          {icon}
-          <h2 className="font-display text-xl sm:text-2xl font-normal tracking-tight text-vibe-ink">
+      <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-vibe-border/60">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-vibe-ink-muted flex-shrink-0">{icon}</span>
+          <h2 className="font-display text-[19px] sm:text-[22px] font-normal tracking-tight text-vibe-ink leading-tight truncate">
             {title}
           </h2>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 flex-shrink-0">
           {/* Scroll arrow buttons */}
           <div className="hidden sm:flex items-center gap-1">
             <button
@@ -244,10 +246,10 @@ const HorizontalBookShelf: React.FC<{
           <button
             type="button"
             onClick={() => onSeeAll(category)}
-            className="text-xs text-vibe-accent hover:text-vibe-ink flex items-center gap-2 font-medium cursor-pointer ml-1 transition-colors"
+            className="inline-flex items-center gap-0.5 text-xs font-medium text-vibe-ink-secondary hover:text-vibe-accent whitespace-nowrap flex-shrink-0 cursor-pointer transition-colors"
           >
             <span>See all</span>
-            <ElongatedArrowSvg className="w-6 h-2.5" />
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
           </button>
         </div>
       </div>
@@ -298,7 +300,7 @@ const HorizontalBookShelf: React.FC<{
                 See All
               </p>
               <p className="text-[11px] italic text-vibe-ink-muted mt-0.5">
-                {category}
+                {title}
               </p>
             </div>
           </button>
@@ -409,7 +411,7 @@ const CategoryBrowseView: React.FC<{
       <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
           <div className="w-11 h-11 rounded-[14px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0 mt-0.5">
-            {getCategoryIcon(config.iconName)}
+            {getCategoryIcon(config.iconName, 'w-5 h-5')}
           </div>
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
