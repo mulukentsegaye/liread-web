@@ -103,36 +103,24 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({
 
           {/* Right: Editorial Access Actions + Staggered 3-Line Menu Trigger */}
           <div className="flex items-center gap-3 sm:gap-5">
-            {isSignedInMember ? (
+            {!isSignedInMember && (
               <button
                 type="button"
                 onClick={onContinueAsGuest}
-                className="px-4 py-2 rounded-[3px] text-[12.5px] font-semibold border border-vibe-accent bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5"
+                className="hidden sm:inline-flex text-[13px] font-medium text-[#5A5E66] hover:text-vibe-accent transition-colors cursor-pointer"
               >
-                <span>Open Library</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                Guest Mode
               </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={onContinueAsGuest}
-                  className="hidden sm:inline-flex text-[13px] font-medium text-[#5A5E66] hover:text-vibe-accent transition-colors cursor-pointer"
-                >
-                  Guest Mode
-                </button>
-
-                {onGoToLogin && (
-                  <button
-                    type="button"
-                    onClick={onGoToLogin}
-                    className="px-4 py-2 rounded-[3px] text-[12.5px] font-semibold border border-vibe-accent text-vibe-accent hover:bg-vibe-accent hover:text-white transition-all duration-200 cursor-pointer"
-                  >
-                    Sign In
-                  </button>
-                )}
-              </>
             )}
+
+            <button
+              type="button"
+              onClick={onGoToLogin ?? onContinueAsGuest}
+              className="px-4 py-2 rounded-[3px] text-[12.5px] font-semibold border border-vibe-accent bg-vibe-accent text-white hover:bg-vibe-accent-hover transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <span>Get Started</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
 
             <button
               type="button"
@@ -252,46 +240,30 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({
             </div>
 
             <div className="space-y-3 pt-6 border-t border-[#E7E4DC]">
-              {isSignedInMember ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  (onGoToLogin ?? onContinueAsGuest)();
+                }}
+                className="w-full py-3.5 px-5 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[3px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              {!isSignedInMember && (
                 <button
                   type="button"
                   onClick={() => {
                     setDrawerOpen(false);
                     onContinueAsGuest();
                   }}
-                  className="w-full py-3.5 px-5 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[3px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 px-5 bg-white hover:bg-[#F3F2EC] text-[#1E2022] border border-[#E2DFD5] text-xs font-medium rounded-[3px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Open Your Library</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-vibe-accent" />
+                  <span>Explore as Guest</span>
                 </button>
-              ) : (
-                <>
-                  {onGoToLogin && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        onGoToLogin();
-                      }}
-                      className="w-full py-3.5 px-5 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[3px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <span>Sign In / Create Account</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDrawerOpen(false);
-                      onContinueAsGuest();
-                    }}
-                    className="w-full py-3 px-5 bg-white hover:bg-[#F3F2EC] text-[#1E2022] border border-[#E2DFD5] text-xs font-medium rounded-[3px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-vibe-accent" />
-                    <span>Explore as Guest</span>
-                  </button>
-                </>
               )}
             </div>
           </aside>
