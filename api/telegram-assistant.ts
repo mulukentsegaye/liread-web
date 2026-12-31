@@ -196,6 +196,8 @@ interface AiProviderConfig {
   model: string;
 }
 
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
 function getAiProviderConfig(): AiProviderConfig | null {
   const geminiKey = cleanEnvValue(
     process.env.GEMINI_API_KEY ||
@@ -206,7 +208,7 @@ function getAiProviderConfig(): AiProviderConfig | null {
     return {
       provider: 'gemini',
       apiKey: geminiKey,
-      model: cleanEnvValue(process.env.TELEGRAM_ASSISTANT_GEMINI_MODEL) || 'gemini-2.5-flash',
+      model: cleanEnvValue(process.env.TELEGRAM_ASSISTANT_GEMINI_MODEL) || DEFAULT_GEMINI_MODEL,
     };
   }
 
@@ -2303,33 +2305,57 @@ async function callAiJson<T>(
 
   try {
     if (config.provider === 'gemini') {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        config.model
-      )}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
+      const sendGeminiRequest = async (modelName: string) => {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          modelName
+        )}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
 
-      const generationConfig: Record<string, any> = {
-        responseMimeType: 'application/json',
-        temperature: 0.2,
+        const generationConfig: Record<string, any> = {
+          responseMimeType: 'application/json',
+        };
+        if (modelName.startsWith('gemini-2.5')) {
+          generationConfig.temperature = 0.2;
+          generationConfig.thinkingConfig = { thinkingBudget: 0 };
+        } else if (!modelName.startsWith('gemini-3')) {
+          generationConfig.temperature = 0.2;
+        }
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig,
+          }),
+          signal: controller.signal,
+        });
+
+        const payload = (await res.json().catch(() => null)) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          error?: { message?: string };
+        } | null;
+
+        return { res, payload };
       };
-      if (config.model.startsWith('gemini-2.5')) {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+      let { res, payload } = await sendGeminiRequest(config.model);
+
+      if (!res.ok) {
+        const firstErrMsg = payload?.error?.message || `Gemini HTTP ${res.status}`;
+        const isModelRetired =
+          config.model !== DEFAULT_GEMINI_MODEL &&
+          /(no longer available|not found|deprecated|retired|not supported for generatecontent)/i.test(
+            firstErrMsg
+          );
+
+        if (isModelRetired) {
+          console.warn(
+            `[telegram-assistant] Gemini model "${config.model}" unavailable (${firstErrMsg}); retrying with "${DEFAULT_GEMINI_MODEL}"`
+          );
+          ({ res, payload } = await sendGeminiRequest(DEFAULT_GEMINI_MODEL));
+        }
       }
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig,
-        }),
-        signal: controller.signal,
-      });
-
-      const payload = (await res.json().catch(() => null)) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        error?: { message?: string };
-      } | null;
 
       if (!res.ok) {
         const errMsg = payload?.error?.message || `Gemini HTTP ${res.status}`;
@@ -3153,17 +3179,22 @@ async function runAutoFillPipeline(
       openrouter: 'OpenRouter AI',
     };
 
+    const isMissingAiKey = !outcome.aiError || outcome.aiError === 'AI API key not configured';
     const metaSourceText = outcome.aiUsed
       ? `${aiLabelMap[outcome.aiProvider || 'gemini']}${
           outcome.catalogSource ? ` + ${outcome.catalogSource}` : ''
         }`
       : outcome.catalogSource
       ? `${outcome.catalogSource} Catalog${
-          outcome.aiError ? ` (${escapeHtml(outcome.aiError)})` : ''
-        } — add GEMINI_API_KEY on Vercel for AI summaries`
+          isMissingAiKey
+            ? ' — add GEMINI_API_KEY on Vercel for AI summaries'
+            : ` (${escapeHtml(outcome.aiError || '')})`
+        }`
       : `Filename parser${
-          outcome.aiError ? ` (${escapeHtml(outcome.aiError)})` : ''
-        } — add GEMINI_API_KEY on Vercel for AI auto-fill`;
+          isMissingAiKey
+            ? ' — add GEMINI_API_KEY on Vercel for AI auto-fill'
+            : ` (${escapeHtml(outcome.aiError || '')})`
+        }`;
 
     const coverStatusText = outcome.coverSource
       ? `✅ ${escapeHtml(outcome.coverSource)} (Verified Original)`
