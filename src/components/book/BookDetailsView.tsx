@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   ArrowLeft,
-  Clock,
   BookOpen,
   Bookmark,
   Share2,
@@ -62,7 +61,6 @@ interface ShelfRailBook {
 interface BookDetailsViewProps {
   book: BookDetailsData;
   onBack: () => void;
-  onStartTimer: (title: string, author: string, cover?: string) => void;
   onShareBook: (book: {
     title: string;
     author: string;
@@ -351,7 +349,6 @@ const RailCoverThumbnail: React.FC<{
 export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
   book,
   onBack,
-  onStartTimer,
   onShareBook,
   onViewBookDetails,
   onOpenBookshelf,
@@ -1010,20 +1007,10 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-4">
                     <StartReadingButton
-                      label="Start reading"
+                      label="Open Preview"
                       variant="charcoal"
-                      onClick={() =>
-                        onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl)
-                      }
-                    />
-                    <button
-                      type="button"
                       onClick={() => setIsPreviewOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-vibe-border/80 bg-vibe-card hover:border-vibe-accent text-xs font-medium text-vibe-ink transition-colors cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5 text-vibe-accent" />
-                      <span>Open Preview</span>
-                    </button>
+                    />
                   </div>
                 </div>
 
@@ -1192,7 +1179,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
             {/* ===================================================================
                 BOTTOM-RIGHT BENTO ACTION DOCK
                 Holds Download, Format Switcher (PDF/EPUB), Telegram Request,
-                Start Reading Timer, Shelf Selector & Share.
+                Shelf Selector & Share.
                 =================================================================== */}
             <div className="mt-6 pt-2 flex flex-col items-end gap-2">
               <div className="w-full lg:w-auto lg:max-w-3xl rounded-[20px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-2.5 sm:p-3 transition-all">
@@ -1323,19 +1310,8 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   {/* Subtle Vertical Hairline Divider on Desktop */}
                   <div className="hidden sm:block w-px h-7 bg-vibe-border flex-shrink-0" />
 
-                  {/* Group 2: Timer, Shelf Status & Share Actions */}
-                  <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2">
-                    {/* Start Reading Timer */}
-                    <button
-                      type="button"
-                      onClick={() => onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl)}
-                      className="h-10 px-3.5 rounded-full text-xs font-medium bg-vibe-card border border-vibe-border/70 text-vibe-ink hover:border-vibe-accent hover:bg-vibe-card-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                      title="Start focus reading session for this book"
-                    >
-                      <Clock className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
-                      <span>Timer</span>
-                    </button>
-
+                  {/* Group 2: Shelf Status & Share Actions */}
+                  <div className={`grid ${FEATURE_FLAGS.ENABLE_FEED_UI ? 'grid-cols-2' : 'grid-cols-1'} sm:flex items-center gap-1.5 sm:gap-2`}>
                     {/* Shelf Status Dropdown (opens upward cleanly) */}
                     <div className="relative" ref={shelfDropdownRef}>
                       <button
@@ -1613,7 +1589,7 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                 <div>{renderMarkdownContent(unifiedOverview, bodyFontClass)}</div>
               ) : (
                 <p className={bodyFontClass}>
-                  {detailedBook.title} is an acclaimed work by {detailedBook.author || 'the author'}. Launch the distraction-free reading timer or add it to your personal bookshelf to track your progress.
+                  {detailedBook.title} is an acclaimed work by {detailedBook.author || 'the author'}. Add it to your personal bookshelf or request a PDF or EPUB edition on Telegram.
                 </p>
               )}
 
@@ -1694,23 +1670,23 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
               </div>
             )}
 
-            {/* 5. Bento Invitation to Start Reading */}
+            {/* 5. Bento Invitation to Preview & Save */}
             <div className="editorial-card p-8 sm:p-10 text-center space-y-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F2EA] dark:bg-vibe-card-subtle text-[10.5px] font-sans uppercase tracking-[0.14em] text-vibe-accent font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
-                Begin Reading
+                Start Exploring
               </span>
               <h4 className="font-display text-xl sm:text-2xl font-normal text-vibe-ink">
-                Ready to immerse yourself in {detailedBook.title}?
+                Ready to dive into {detailedBook.title}?
               </h4>
               <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed max-w-xl mx-auto">
-                Step into quiet, distraction-free reading mode with customizable interval chimes and ambient soundscapes.
+                Open a quick preview, save it to your personal bookshelf, or request a PDF or EPUB edition via our Telegram bot.
               </p>
               <div className="pt-2">
                 <StartReadingButton
-                  label="Launch Reading Timer"
+                  label="Open Preview"
                   variant="charcoal"
-                  onClick={() => onStartTimer(detailedBook.title, detailedBook.author, detailedBook.coverImageUrl)}
+                  onClick={() => setIsPreviewOpen(true)}
                 />
               </div>
             </div>
@@ -1748,7 +1724,6 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
                   <PostCard
                     key={post.id}
                     post={post}
-                    onSelectBookForTimer={onStartTimer}
                     onViewBookDetails={onViewBookDetails}
                     onViewUserProfile={onViewUserProfile}
                   />
@@ -1795,7 +1770,6 @@ export const BookDetailsView: React.FC<BookDetailsViewProps> = ({
         availability={availability}
         selectedFormat={selectedFormat}
         onDownload={handleDownload}
-        onStartTimer={onStartTimer}
         onShareBook={onShareBook}
         telegramUrl={telegramBotUrl}
       />

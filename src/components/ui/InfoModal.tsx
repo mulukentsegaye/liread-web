@@ -4,11 +4,9 @@ import {
   HelpCircle, 
   ShieldCheck, 
   FileText, 
-  Timer, 
   BookOpen, 
-  Users,
-  Trophy, 
-  Flame, 
+  Send,
+  Eye,
   CheckCircle2, 
   Heart,
   Lock
@@ -66,9 +64,9 @@ export const InfoModal: React.FC = () => {
                 {isPrivacy && 'Privacy Policy'}
               </h3>
               <p className="text-xs text-vibe-ink-muted">
-                {isHelp && 'Everything you need to explore books, organize shelves, and focus'}
+                {isHelp && 'Everything you need to discover books, organize shelves, and download editions'}
                 {isTerms && 'Simple, respectful guidelines for using Liread'}
-                {isPrivacy && 'How your bookshelves and reading sessions remain yours'}
+                {isPrivacy && 'How your bookshelves and account remain yours'}
               </p>
             </div>
           </div>
@@ -85,21 +83,9 @@ export const InfoModal: React.FC = () => {
 
         {/* Scrollable Content Body */}
         <div className="p-6 overflow-y-auto space-y-4 text-sm text-vibe-ink-secondary leading-relaxed">
-          {/* Help & Community Content */}
+          {/* Help Content */}
           {isHelp && (
             <div className="space-y-3">
-              <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-[12px] bg-vibe-card text-vibe-accent flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
-                  <Timer className="w-4.5 h-4.5" />
-                </div>
-                <div>
-                  <h4 className="font-display text-base font-normal text-vibe-ink">Focus Reading Timer</h4>
-                  <p className="text-xs text-vibe-ink-secondary mt-1">
-                    Track intentional reading minutes with peaceful background ambient soundscapes (rain, crackling hearth, coffee shop). Every completed session logs toward your daily goal.
-                  </p>
-                </div>
-              </div>
-
               <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-[12px] bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <BookOpen className="w-4.5 h-4.5" />
@@ -107,31 +93,31 @@ export const InfoModal: React.FC = () => {
                 <div>
                   <h4 className="font-display text-base font-normal text-vibe-ink">Explore & Personal Bookshelves</h4>
                   <p className="text-xs text-vibe-ink-secondary mt-1">
-                    Search millions of titles, inspect real Open Library ratings and summaries, organize your shelves, and request PDF or EPUB files via our Telegram bot.
+                    Search millions of titles, inspect real Open Library ratings, and organize books across Want to Read, Currently Reading, and Finished shelves.
                   </p>
                 </div>
               </div>
 
               <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-[12px] bg-vibe-card text-vibe-accent flex items-center justify-center flex-shrink-0 mt-0.5 shadow-xs">
-                  <Users className="w-4.5 h-4.5" />
+                  <Eye className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="font-display text-base font-normal text-vibe-ink">Live Co-Reading & Consistency</h4>
+                  <h4 className="font-display text-base font-normal text-vibe-ink">Book Previews & Summaries</h4>
                   <p className="text-xs text-vibe-ink-secondary mt-1">
-                    Calm, pressure-free silent company while you read. Track your personal daily reading commitment alongside live co-readers.
+                    Open any title to browse its synopsis, key ideas, and a clean reader preview before you add it to your shelf.
                   </p>
                 </div>
               </div>
 
               <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-[12px] bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Flame className="w-4.5 h-4.5" />
+                <div className="w-9 h-9 rounded-[12px] bg-[#229ED9]/15 text-[#229ED9] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Send className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="font-display text-base font-normal text-vibe-ink">Daily Habit Streaks</h4>
+                  <h4 className="font-display text-base font-normal text-vibe-ink">Telegram Book Delivery</h4>
                   <p className="text-xs text-vibe-ink-secondary mt-1">
-                    Consistency is everything. Read every day to build a streak that reinforces a lifetime reading ritual.
+                    Sign in to request clean PDF or EPUB editions of any book directly through our Telegram librarian bot.
                   </p>
                 </div>
               </div>
@@ -144,20 +130,20 @@ export const InfoModal: React.FC = () => {
               <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <Heart className="w-4 h-4 text-vibe-accent" />
-                  1. Respectful & Personal Sanctuary
+                  1. Respectful & Personal Library
                 </h4>
                 <p className="text-xs text-vibe-ink-secondary">
-                  Liread is a peaceful reading workspace. We aim to keep discovery, shelf tracking, and daily reading focus calm and distraction-free.
+                  Liread is a calm place to discover books and organize your bookshelf without ads or clutter.
                 </p>
               </div>
 
               <div className="p-4 rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle space-y-1.5">
                 <h4 className="font-display text-base font-normal text-vibe-ink flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-vibe-accent" />
-                  2. Honest Reading Logs
+                  2. Personal Bookshelves
                 </h4>
                 <p className="text-xs text-vibe-ink-secondary">
-                  Reading sessions and daily commitment minutes reflect your personal focus time so your streaks and analytics remain meaningful.
+                  Your saved shelves belong to your account so you can pick up your reading list on any device.
                 </p>
               </div>
 

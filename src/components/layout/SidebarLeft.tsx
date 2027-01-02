@@ -2,13 +2,10 @@ import React from 'react';
 import {
   Compass,
   MessageSquare,
-  Clock,
-  BarChart3,
   Users,
   Library,
   Bookmark,
   HelpCircle,
-  SlidersHorizontal,
   Settings,
   LogOut,
   LogIn,
@@ -22,8 +19,6 @@ import { FEATURE_FLAGS } from '../../utils/featureFlags';
 export type NavigationTab =
   | 'feed'
   | 'explore'
-  | 'timer'
-  | 'analytics'
   | 'sanctuary'
   | 'leaderboard'
   | 'bookshelf'
@@ -34,7 +29,6 @@ export type NavigationTab =
 interface SidebarLeftProps {
   activeTab: NavigationTab;
   onTabChange: (tab: NavigationTab) => void;
-  onAdjustGoal?: () => void;
   onGoToLanding?: () => void;
   onGoToLogin?: () => void;
   onSignOut?: () => void;
@@ -44,7 +38,6 @@ interface SidebarLeftProps {
 export const SidebarLeft: React.FC<SidebarLeftProps> = ({
   activeTab,
   onTabChange,
-  onAdjustGoal,
   onSignOut,
   collapsed = true,
 }) => {
@@ -77,8 +70,6 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           },
         ]
       : []),
-    { id: 'timer', label: 'Focus Timer', icon: Clock },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     ...(FEATURE_FLAGS.ENABLE_COMMUNITY_UI
       ? [{ id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users }]
       : []),
@@ -186,26 +177,8 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({
           })}
         </nav>
 
-        {/* Pod 2: Utility Controls (Goal, Help & Guide, Account Settings) */}
+        {/* Pod 2: Utility Controls (Help & Guide, Account Settings) */}
         <div className={podContainerClass}>
-          {onAdjustGoal && (
-            <button
-              type="button"
-              onClick={onAdjustGoal}
-              title={collapsed ? 'Daily reading goal' : undefined}
-              aria-label="Adjust daily reading goal"
-              className={utilityBtnBase}
-            >
-              <SlidersHorizontal className="w-[16px] h-[16px] flex-shrink-0" strokeWidth={1.75} />
-              {!collapsed && <span className="truncate">Daily Goal</span>}
-              {collapsed && (
-                <span className="hidden lg:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-full ml-3 px-3 py-1.5 rounded-full bg-vibe-accent dark:bg-vibe-card text-white dark:text-vibe-ink text-[11px] font-medium whitespace-nowrap shadow-lg transition-opacity duration-150 z-50 border border-[#22533D]/20 dark:border-vibe-border">
-                  Daily Goal
-                </span>
-              )}
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => openInfoModal('help')}

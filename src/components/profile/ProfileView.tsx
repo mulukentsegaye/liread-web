@@ -6,9 +6,7 @@ import {
   Edit3, 
   MapPin, 
   Users, 
-  Flame, 
   BookOpen, 
-  Clock, 
   Settings, 
   Sun, 
   Moon, 
@@ -43,8 +41,6 @@ interface ProfileViewProps {
   onViewUserProfile?: (userId: string) => void;
   onBack?: () => void;
   onSignedOut?: () => void;
-  onStartTimer?: (book: { title: string; author: string; coverImageUrl?: string }) => void;
-  onAdjustGoal?: () => void;
   onOpenAuthModal?: (tab: 'signin' | 'signup') => void;
   onViewBookDetails?: (title: string, author: string, cover?: string) => void;
 }
@@ -76,8 +72,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onViewUserProfile,
   onBack, 
   onSignedOut,
-  onStartTimer,
-  onAdjustGoal,
   onOpenAuthModal,
   onViewBookDetails
 }) => {
@@ -118,7 +112,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [editBookTitle, setEditBookTitle] = useState('');
   const [editBookAuthor, setEditBookAuthor] = useState('');
   const [editBookProgress, setEditBookProgress] = useState<number>(0);
-  const [editDailyGoal, setEditDailyGoal] = useState<number>(30);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [isPrivateProfile, setIsPrivateProfile] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -173,7 +166,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       setEditBookTitle(user.currentlyReadingBook || '');
       setEditBookAuthor(user.currentlyReadingAuthor || '');
       setEditBookProgress(user.currentlyReadingProgress ?? 0);
-      setEditDailyGoal(user.dailyGoalMinutes || 30);
       setSelectedGenres(user.favoriteGenres && user.favoriteGenres.length > 0 
         ? user.favoriteGenres 
         : []
@@ -311,7 +303,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         currentlyReadingBook: editBookTitle.trim(),
         currentlyReadingAuthor: editBookAuthor.trim(),
         currentlyReadingProgress: editBookProgress,
-        dailyGoalMinutes: editDailyGoal,
         favoriteGenres: selectedGenres,
         isPrivate: isPrivateProfile,
       });
@@ -514,53 +505,23 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           /* CASE B: PROFILE IS PUBLIC (DEFAULT) */
           <div className="space-y-5">
 
-            {/* Reader Habit Progress Strip */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-5">
+            {/* Reader Shelf Summary */}
+            <div className="grid grid-cols-1 gap-3 sm:gap-5">
               {(() => {
                 const shelfCount = targetUser.bookshelfCount ?? targetBooks.length;
-                const streakCount = targetUser.currentStreak ?? 0;
-                const minsCount = targetUser.totalMinutesRead ?? 0;
                 return (
-                  <>
-                    <div className="editorial-card p-4 sm:p-5 text-center">
-                      <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
-                        <BookOpen className="w-3.5 h-3.5" />
-                        <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Shelf</span>
-                      </div>
-                      <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
-                        {shelfCount}
-                      </span>
-                      <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
-                        {shelfCount === 1 ? 'book' : 'books'}
-                      </span>
+                  <div className="editorial-card p-4 sm:p-5 text-center">
+                    <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Bookshelf</span>
                     </div>
-
-                    <div className="editorial-card p-4 sm:p-5 text-center">
-                      <div className="flex items-center justify-center gap-1.5 text-amber-500 mb-1.5">
-                        <Flame className="w-3.5 h-3.5 fill-current" />
-                        <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Streak</span>
-                      </div>
-                      <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
-                        {streakCount}
-                      </span>
-                      <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
-                        {streakCount === 1 ? 'day' : 'days'}
-                      </span>
-                    </div>
-
-                    <div className="editorial-card p-4 sm:p-5 text-center">
-                      <div className="flex items-center justify-center gap-1.5 text-vibe-accent mb-1.5">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span className="text-[10.5px] font-sans font-medium uppercase tracking-wider">Focus</span>
-                      </div>
-                      <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
-                        {minsCount}
-                      </span>
-                      <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
-                        {minsCount === 1 ? 'min' : 'mins'}
-                      </span>
-                    </div>
-                  </>
+                    <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums">
+                      {shelfCount}
+                    </span>
+                    <span className="block text-[11px] text-vibe-ink-muted mt-0.5">
+                      {shelfCount === 1 ? 'book saved' : 'books saved'}
+                    </span>
+                  </div>
                 );
               })()}
             </div>
@@ -668,9 +629,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       <PostCard
                         key={post.id}
                         post={post}
-                        onSelectBookForTimer={(title, author, cover) =>
-                          onStartTimer?.({ title, author, coverImageUrl: cover })
-                        }
                         onViewBookDetails={onViewBookDetails}
                         onViewUserProfile={onViewUserProfile}
                       />
@@ -767,10 +725,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </h1>
           <p className="text-xs text-vibe-ink-muted mt-0.5">
             {isGuest
-              ? 'Sign in to sync your shelves and reading progress across devices'
+              ? 'Sign in to save books to your personal bookshelf across devices'
               : accountView === 'settings'
-              ? 'Manage your reading target, profile details, and appearance'
-              : 'Your reading identity, streak momentum, and favorite genres'}
+              ? 'Manage your profile details and appearance'
+              : 'Your reading identity, bookshelf, and favorite genres'}
           </p>
         </div>
 
@@ -842,7 +800,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-vibe-accent-subtle text-vibe-accent">
                       {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI
                         ? user.rankTier || 'Novice'
-                        : `Goal: ${user.dailyGoalMinutes || 30}m / day`}
+                        : 'Reader'}
                     </span>
                     {FEATURE_FLAGS.ENABLE_SOCIAL_PROFILE_UI && user.isPrivate && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-medium">
@@ -997,17 +955,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 )}
               </div>
 
-              {/* Reader Activity & Habit Progress Metrics Strip */}
+              {/* Reader Shelf Metrics Strip */}
               <div
                 className={`grid gap-3.5 sm:gap-5 ${
-                  FEATURE_FLAGS.ENABLE_FEED_UI ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'
+                  FEATURE_FLAGS.ENABLE_FEED_UI ? 'grid-cols-2' : 'grid-cols-1'
                 }`}
               >
                 {(() => {
                   const savedCount = user.savedPassagesCount ?? 0;
-                  const streakCount = user.currentStreak ?? 0;
                   const shelfCount = user.bookshelfCount ?? 0;
-                  const minsCount = user.totalMinutesRead ?? 0;
                   return (
                     <>
                       {FEATURE_FLAGS.ENABLE_FEED_UI && (
@@ -1031,25 +987,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                       <div className="editorial-card p-5 flex flex-col justify-between">
                         <div className="flex items-center justify-between mb-3">
-                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Streak</span>
-                          <div className="w-9 h-9 rounded-[12px] bg-amber-500/15 text-amber-500 flex items-center justify-center">
-                            <Flame className="w-4 h-4 fill-current" />
-                          </div>
-                        </div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums tracking-tight">
-                            {streakCount}
-                          </span>
-                          <span className="text-xs text-vibe-ink-muted">
-                            {streakCount === 1 ? 'day' : 'days'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="editorial-card p-5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Shelf</span>
-                          <div className="w-9 h-9 rounded-[12px] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink flex items-center justify-center">
+                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Bookshelf</span>
+                          <div className="w-9 h-9 rounded-[12px] bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-accent flex items-center justify-center">
                             <BookOpen className="w-4 h-4" />
                           </div>
                         </div>
@@ -1058,24 +997,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                             {shelfCount}
                           </span>
                           <span className="text-xs text-vibe-ink-muted">
-                            {shelfCount === 1 ? 'book' : 'books'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="editorial-card p-5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-[10.5px] font-sans uppercase font-medium tracking-[0.12em] text-vibe-ink-muted">Time</span>
-                          <div className="w-9 h-9 rounded-[12px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center">
-                            <Clock className="w-4 h-4" />
-                          </div>
-                        </div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-sans text-2xl sm:text-3xl font-semibold text-vibe-ink tabular-nums tracking-tight">
-                            {minsCount}
-                          </span>
-                          <span className="text-xs text-vibe-ink-muted">
-                            {minsCount === 1 ? 'min' : 'mins'}
+                            {shelfCount === 1 ? 'book saved' : 'books saved'}
                           </span>
                         </div>
                       </div>
@@ -1103,20 +1025,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         <h4 className="font-display text-lg font-normal text-vibe-ink truncate">{editBookTitle}</h4>
                         {editBookAuthor && <p className="text-xs text-vibe-ink-muted truncate mt-0.5">{editBookAuthor}</p>}
                       </div>
-                      <div className="flex items-center gap-2 self-start sm:self-auto">
-                        {onStartTimer && (
-                          <button
-                            type="button"
-                            onClick={() => onStartTimer({ title: editBookTitle, author: editBookAuthor })}
-                            className="px-4 py-1.5 rounded-full text-xs font-medium bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors cursor-pointer"
-                          >
-                            Read Now
-                          </button>
-                        )}
-                        <span className="text-xs font-sans tabular-nums text-vibe-ink-muted">
-                          Goal: {user.dailyGoalMinutes || 30}m / day
-                        </span>
-                      </div>
                     </div>
 
                     <div className="w-full h-2 rounded-full bg-vibe-card overflow-hidden">
@@ -1131,17 +1039,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <div className="editorial-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h4 className="font-display text-lg font-normal text-vibe-ink">No book currently selected</h4>
-                    <p className="text-xs text-vibe-ink-muted mt-0.5">Add a book from search or bookshelf to track reading progress.</p>
+                    <p className="text-xs text-vibe-ink-muted mt-0.5">Add a book from Explore or your bookshelf to feature it here.</p>
                   </div>
-                  {onStartTimer && (
-                    <button
-                      type="button"
-                      onClick={() => onStartTimer({ title: 'Focus Session', author: '' })}
-                      className="px-5 py-2.5 rounded-full text-xs font-medium bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
-                    >
-                      Start Reading
-                    </button>
-                  )}
                 </div>
               )}
 
@@ -1177,47 +1076,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           )}
 
-          {/* SUB-VIEW B: SETTINGS, HABIT GOALS & PREFERENCES */}
+          {/* SUB-VIEW B: SETTINGS & PREFERENCES */}
           {accountView === 'settings' && (
             <div className="space-y-5 animate-in fade-in duration-150">
-              
-              {/* Daily Reading Goal Preference */}
-              <div className="editorial-card p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-[12px] bg-vibe-accent text-amber-300 dark:bg-vibe-accent dark:text-[#064E3B] flex items-center justify-center flex-shrink-0">
-                      <Clock className="w-4 h-4" />
-                    </div>
-                    <h4 className="font-display text-lg font-normal text-vibe-ink">
-                      Daily Reading Target
-                    </h4>
-                  </div>
-                  <span className="font-sans tabular-nums text-xs font-semibold text-vibe-accent px-3 py-1 rounded-full bg-vibe-accent-subtle">
-                    {editDailyGoal} min / day
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {[15, 25, 30, 45, 60, 90].map((mins) => (
-                    <button
-                      key={mins}
-                      type="button"
-                      onClick={() => {
-                        setEditDailyGoal(mins);
-                        updateUser({ dailyGoalMinutes: mins });
-                      }}
-                      className={`px-4 py-2 rounded-full text-xs font-sans tabular-nums font-medium transition-colors cursor-pointer ${
-                        editDailyGoal === mins
-                          ? 'bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] font-semibold'
-                          : 'bg-[#F5F2EA] dark:bg-vibe-card-subtle text-vibe-ink hover:bg-[#ECE8DD] dark:hover:bg-vibe-card-hover'
-                      }`}
-                    >
-                      {mins}m
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Profile Metadata Inputs */}
               <div className="editorial-card space-y-4 p-5 sm:p-6">
                 <h4 className="font-display text-lg font-normal text-vibe-ink">
@@ -1402,7 +1263,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="rounded-[16px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4">
               <p className="text-xs sm:text-sm text-vibe-ink-secondary leading-relaxed">
-                Your reading timer history, custom ambience, and shelf items are stored locally in this browser. Create an account to permanently sync your reading progress, bookshelves, and analytics across devices.
+                You can browse books freely as a guest. Create a free account to save books to your personal bookshelf and download PDF or EPUB editions via our Telegram bot.
               </p>
             </div>
           </div>

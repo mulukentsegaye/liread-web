@@ -1,5 +1,5 @@
 import React from 'react';
-import { MessageSquare, Compass, Library, Users, Clock, BarChart3 } from 'lucide-react';
+import { MessageSquare, Compass, Library, Users } from 'lucide-react';
 import { NavigationTab } from './SidebarLeft';
 import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
@@ -9,24 +9,16 @@ interface MobileNavProps {
 }
 
 export const MobileNav: React.FC<MobileNavProps> = ({ activeTab, onTabChange }) => {
-  const items: { id: NavigationTab; label: string; icon: React.ComponentType<{ className?: string }> }[] =
-    FEATURE_FLAGS.ENABLE_FEED_UI || FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-      ? [
-          ...(FEATURE_FLAGS.ENABLE_FEED_UI
-            ? [{ id: 'feed' as NavigationTab, label: 'Feed', icon: MessageSquare }]
-            : []),
-          { id: 'explore', label: 'Explore', icon: Compass },
-          { id: 'bookshelf', label: 'Shelf', icon: Library },
-          ...(FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-            ? [{ id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users }]
-            : [{ id: 'analytics' as NavigationTab, label: 'Analytics', icon: BarChart3 }]),
-        ]
-      : [
-          { id: 'explore', label: 'Explore', icon: Compass },
-          { id: 'bookshelf', label: 'Shelf', icon: Library },
-          { id: 'timer', label: 'Timer', icon: Clock },
-          { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-        ];
+  const items: { id: NavigationTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    ...(FEATURE_FLAGS.ENABLE_FEED_UI
+      ? [{ id: 'feed' as NavigationTab, label: 'Feed', icon: MessageSquare }]
+      : []),
+    { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'bookshelf', label: 'Shelf', icon: Library },
+    ...(FEATURE_FLAGS.ENABLE_COMMUNITY_UI
+      ? [{ id: 'sanctuary' as NavigationTab, label: 'Community', icon: Users }]
+      : []),
+  ];
 
   const isTabActive = (id: NavigationTab) => {
     if (id === activeTab) return true;

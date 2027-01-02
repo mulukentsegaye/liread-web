@@ -1,14 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/layout/Header';
 import { SidebarLeft, NavigationTab } from './components/layout/SidebarLeft';
-import { SidebarRight } from './components/layout/SidebarRight';
-import { TabletSummaryBar } from './components/layout/TabletSummaryBar';
 import { MobileNav } from './components/layout/MobileNav';
 import { FeedContainer } from './components/feed/FeedContainer';
 import { CreatePostModal } from './components/feed/CreatePostModal';
-import { FloatingTimerBar } from './components/timer/FloatingTimerBar';
-import { FullTimerModal } from './components/timer/FullTimerModal';
-import { AnalyticsView } from './components/analytics/AnalyticsView';
 import { SanctuaryView } from './components/sanctuary/SanctuaryView';
 import { BookshelfView } from './components/bookshelf/BookshelfView';
 import { BookDetailsView } from './components/book/BookDetailsView';
@@ -19,17 +14,11 @@ import { LandingPage } from './components/landing/LandingPage';
 import { LoginPage } from './components/auth/LoginPage';
 import { AuthModal } from './components/auth/AuthModal';
 import { ResetPasswordModal } from './components/auth/ResetPasswordModal';
-import { CelebrationToast } from './components/ui/CelebrationToast';
-import { SessionReflectionModal } from './components/timer/SessionReflectionModal';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AlertModal } from './components/ui/AlertModal';
-import { GoalAdjustModal } from './components/ui/GoalAdjustModal';
 import { InfoModal } from './components/ui/InfoModal';
-import { useNoticeStore } from './stores/noticeStore';
 import { WifiOff, X } from 'lucide-react';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
-import { useTimerStore } from './stores/timerStore';
-import { coReadingService } from './services/coReadingService';
 import { useAuthStore } from './stores/authStore';
 import { useFeedStore } from './stores/feedStore';
 import { useTheme } from './context/ThemeContext';
@@ -47,7 +36,6 @@ interface AppRouteSnapshot {
   searchQuery: string;
   bookDetails: BookDetailsData | null;
   viewingProfileUserId: string | null;
-  timerOpen: boolean;
 }
 
 const scrollViewportToTop = (behavior: ScrollBehavior = 'smooth') => {
@@ -118,7 +106,6 @@ export const App: React.FC = () => {
     searchQuery: '',
     bookDetails: null,
     viewingProfileUserId: null,
-    timerOpen: false,
   });
 
   const handleToggleSidebar = () => {
@@ -139,13 +126,11 @@ export const App: React.FC = () => {
   } | null>(null);
 
   const { isPopoverOpen, closePopover, theme } = useTheme();
-  const { isFullScreenOpen, setFullScreenOpen, setBook, startTimer, prepareTimerForBook } = useTimerStore();
   const { 
     user, 
     isAuthenticated, 
     isGuest, 
     authReady, 
-    updateUser, 
     initAuth,
     isAuthModalOpen,
     authModalTab,
@@ -155,51 +140,8 @@ export const App: React.FC = () => {
     openResetPasswordModal,
     closeResetPasswordModal,
   } = useAuthStore();
-  const { showAlertModal, openGoalModal } = useNoticeStore();
   const { fetchPosts } = useFeedStore();
   const isOnline = useOnlineStatus();
-
-  // Real-time Co-Reading Presence tracking
-  const isTimerRunning = useTimerStore((s) => s.isRunning);
-  const timerBookTitle = useTimerStore((s) => s.bookTitle);
-  const timerBookAuthor = useTimerStore((s) => s.bookAuthor);
-  const timerStartTime = useTimerStore((s) => s.startTime);
-
-  useEffect(() => {
-    if (isTimerRunning && timerBookTitle) {
-      coReadingService.track({
-        userId: user?.id || 'guest',
-        username: user?.username || 'reader',
-        fullName: user?.fullName || (isGuest ? 'Guest Explorer' : 'Quiet Reader'),
-        avatarUrl: user?.avatarUrl,
-        bookTitle: timerBookTitle,
-        bookAuthor: timerBookAuthor,
-        startedAt: timerStartTime || Date.now(),
-      });
-    } else {
-      coReadingService.untrack();
-    }
-  }, [
-    isTimerRunning,
-    timerBookTitle,
-    timerBookAuthor,
-    timerStartTime,
-    user?.id,
-    user?.username,
-    user?.fullName,
-    user?.avatarUrl,
-    isGuest,
-  ]);
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (isTimerRunning) {
-        coReadingService.untrack();
-      }
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isTimerRunning]);
 
   // Settle initial tranquil page entrance
   useEffect(() => {
@@ -322,11 +264,10 @@ export const App: React.FC = () => {
     searchQuery: '',
     bookDetails: null,
     viewingProfileUserId: null,
-    timerOpen: false,
     ...overrides,
   });
 
-  const applySnapshotState = (snapshot: AppRouteSnapshot, closeTimerIfNeeded = true) => {
+  const applySnapshotState = (snapshot: AppRouteSnapshot) => {
     routeStateRef.current = snapshot;
     setActiveTab(snapshot.tab);
     setPreviousTab(snapshot.previousTab);
@@ -334,24 +275,17 @@ export const App: React.FC = () => {
     setExploreSearchQuery(snapshot.searchQuery);
     setSelectedBookDetails(snapshot.bookDetails);
     setViewingProfileUserId(snapshot.viewingProfileUserId);
-
-    if (closeTimerIfNeeded) {
-      const timerCurrentlyOpen = useTimerStore.getState().isFullScreenOpen;
-      if (snapshot.timerOpen !== timerCurrentlyOpen) {
-        setFullScreenOpen(snapshot.timerOpen);
-      }
-    }
   };
 
   const pushInAppSnapshot = (snapshot: AppRouteSnapshot) => {
-    applySnapshotState(snapshot, false);
+    applySnapshotState(snapshot);
     if (typeof window === 'undefined' || isApplyingPopStateRef.current) return;
     window.history.pushState(snapshot, '', '#app');
     inAppDepthRef.current += 1;
   };
 
   const replaceInAppSnapshot = (snapshot: AppRouteSnapshot) => {
-    applySnapshotState(snapshot, false);
+    applySnapshotState(snapshot);
     if (typeof window === 'undefined' || isApplyingPopStateRef.current) return;
     window.history.replaceState(snapshot, '', '#app');
   };
@@ -376,33 +310,6 @@ export const App: React.FC = () => {
       window.history.replaceState(root, '', '#app');
     }
   }, []);
-
-  // Synchronize hardware/browser Back with FullTimerModal overlay
-  useEffect(() => {
-    if (currentView !== 'app') return;
-    if (isApplyingPopStateRef.current) {
-      routeStateRef.current = { ...routeStateRef.current, timerOpen: isFullScreenOpen };
-      return;
-    }
-
-    if (isFullScreenOpen && !routeStateRef.current.timerOpen) {
-      const snap: AppRouteSnapshot = {
-        ...routeStateRef.current,
-        view: 'app',
-        timerOpen: true,
-      };
-      routeStateRef.current = snap;
-      window.history.pushState(snap, '', '#app');
-      inAppDepthRef.current += 1;
-    } else if (!isFullScreenOpen && routeStateRef.current.timerOpen) {
-      routeStateRef.current = { ...routeStateRef.current, timerOpen: false };
-      if (window.history.state?.__lireadNav && window.history.state?.timerOpen === true && inAppDepthRef.current > 0) {
-        skipNextPopStateCountRef.current += 1;
-        inAppDepthRef.current = Math.max(0, inAppDepthRef.current - 1);
-        window.history.back();
-      }
-    }
-  }, [isFullScreenOpen, currentView]);
 
   const navigateWithTransition = (
     nextView: 'landing' | 'login' | 'app',
@@ -464,7 +371,7 @@ export const App: React.FC = () => {
             ...options.deepSnapshot,
             view: 'app',
           };
-          applySnapshotState(targetSnap, false);
+          applySnapshotState(targetSnap);
           window.history.replaceState(rootSnap, '', '#app');
           window.history.pushState(targetSnap, '', '#app');
           inAppDepthRef.current = 1;
@@ -478,9 +385,7 @@ export const App: React.FC = () => {
               searchQuery: exploreSearchQuery,
               bookDetails: selectedBookDetails,
               viewingProfileUserId,
-              timerOpen: useTimerStore.getState().isFullScreenOpen,
-            },
-            false
+            }
           );
           window.history.replaceState(routeStateRef.current, '', '#app');
         }
@@ -544,7 +449,7 @@ export const App: React.FC = () => {
         if (state?.__lireadNav && state.view === 'app') {
           isApplyingPopStateRef.current = true;
           inAppDepthRef.current = Math.max(0, inAppDepthRef.current - 1);
-          applySnapshotState(state, true);
+          applySnapshotState(state);
           scrollViewportToTop('auto');
           queueMicrotask(() => {
             isApplyingPopStateRef.current = false;
@@ -557,7 +462,7 @@ export const App: React.FC = () => {
           const homeSnap = buildRootAppSnapshot();
           inAppDepthRef.current = 0;
           isApplyingPopStateRef.current = true;
-          applySnapshotState(homeSnap, true);
+          applySnapshotState(homeSnap);
           window.history.replaceState(homeSnap, '', '#app');
           scrollViewportToTop('auto');
           queueMicrotask(() => {
@@ -599,7 +504,7 @@ export const App: React.FC = () => {
     // signInAsGuest already called by the calling page; reset cleanly to Explore root
     useFeedStore.getState().setFeedTab('for_you');
     const rootSnap = buildRootAppSnapshot();
-    applySnapshotState(rootSnap, false);
+    applySnapshotState(rootSnap);
     navigateWithTransition('app');
   };
 
@@ -619,7 +524,6 @@ export const App: React.FC = () => {
   const handleSignOut = () => {
     const resetRoot = buildRootAppSnapshot({ view: 'login' });
     inAppDepthRef.current = 0;
-    setFullScreenOpen(false);
     setSelectedBookDetails(null);
     setViewingProfileUserId(null);
     setExploreSearchQuery('');
@@ -632,9 +536,6 @@ export const App: React.FC = () => {
 
   const handleGoHomeInApp = () => {
     setViewingProfileUserId(null);
-    if (useTimerStore.getState().isFullScreenOpen) {
-      setFullScreenOpen(false);
-    }
     const homeSnap = buildRootAppSnapshot();
     const cur = routeStateRef.current;
     const isAlreadyHome =
@@ -662,16 +563,11 @@ export const App: React.FC = () => {
       previousTab: defaultHomeTab,
       bookDetails: resolvedFallback === 'book_details' ? cur.bookDetails : null,
       viewingProfileUserId: null,
-      timerOpen: false,
     });
     scrollViewportToTop();
   };
 
   const handleTabChange = (tab: NavigationTab) => {
-    if (tab === 'timer') {
-      setFullScreenOpen(true);
-      return;
-    }
     let resolvedTab = tab;
     if (resolvedTab === 'feed' && !FEATURE_FLAGS.ENABLE_FEED_UI) {
       resolvedTab = 'explore';
@@ -694,7 +590,6 @@ export const App: React.FC = () => {
       category: shouldResetExplore ? 'All' : cur.category,
       searchQuery: shouldResetExplore ? '' : cur.searchQuery,
       bookDetails: resolvedTab === 'book_details' ? cur.bookDetails : null,
-      timerOpen: false,
     };
 
     const changed =
@@ -718,33 +613,8 @@ export const App: React.FC = () => {
       previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
       tab: 'profile',
       viewingProfileUserId: userId,
-      timerOpen: false,
     });
     scrollViewportToTop();
-  };
-  const handleSelectBookForTimer = (title: string, author: string, cover?: string) => {
-    prepareTimerForBook(title, author, cover);
-  };
-
-  const handleAdjustGoal = () => {
-    if (!user) return;
-    if (isGuest) {
-      showAlertModal({
-        type: 'guest',
-        title: 'Guest Mode is Read-Only',
-        message: FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-          ? 'Create a free Liread account to set daily reading goals, protect your reading streaks, and join the Reading Community.'
-          : 'Create a free Liread account to save books to your shelves, set daily reading goals, and protect your streaks.',
-        confirmLabel: 'Create Account',
-        cancelLabel: 'Keep Browsing',
-        onConfirm: () => openAuthModal('signup'),
-      });
-      return;
-    }
-    const current = user.dailyGoalMinutes || 60;
-    openGoalModal(current, (newMinutes) => {
-      updateUser({ dailyGoalMinutes: newMinutes });
-    });
   };
 
   const handleOpenCreateModal = (initialBook?: {
@@ -788,7 +658,6 @@ export const App: React.FC = () => {
       previousTab: cur.tab === 'book_details' ? cur.previousTab : cur.tab,
       tab: 'book_details',
       bookDetails: bookData,
-      timerOpen: false,
     });
     scrollViewportToTop();
   };
@@ -804,7 +673,6 @@ export const App: React.FC = () => {
       category: 'All',
       searchQuery: query,
       bookDetails: null,
-      timerOpen: false,
     };
     if (cur.tab === 'explore' && cur.searchQuery !== '' && trimmed !== '') {
       replaceInAppSnapshot(nextSnap);
@@ -824,7 +692,6 @@ export const App: React.FC = () => {
       category,
       searchQuery: '',
       bookDetails: null,
-      timerOpen: false,
     };
     if (cur.tab !== 'explore' || cur.category !== category || cur.searchQuery !== '') {
       pushInAppSnapshot(nextSnap);
@@ -927,21 +794,6 @@ export const App: React.FC = () => {
               },
             });
           }}
-          onOpenTimer={() => {
-            const authState = useAuthStore.getState();
-            const hasAccess = authState.isAuthenticated || authState.isGuest;
-            if (!hasAccess) {
-              navigateWithTransition('login');
-              return;
-            }
-            navigateWithTransition('app', {
-              deepSnapshot: {
-                tab: defaultHomeTab,
-                timerOpen: true,
-              },
-            });
-            setFullScreenOpen(true);
-          }}
         />
         <VibeSelector
           isOpen={isPopoverOpen}
@@ -993,7 +845,7 @@ export const App: React.FC = () => {
       {!isOnline && (
         <div className="flex-shrink-0 w-full bg-amber-600 dark:bg-amber-700 text-white text-xs font-medium text-center py-1.5 px-4 flex items-center justify-center gap-2 shadow-xs transition-all">
           <WifiOff className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>You are offline. Reading timer and cached summaries remain accessible.</span>
+          <span>You are offline. Cached book summaries remain accessible.</span>
         </div>
       )}
 
@@ -1002,7 +854,7 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0 animate-pulse" />
             <span className="truncate">
-              You’re browsing as a guest. <span className="hidden sm:inline text-amber-800/80 dark:text-amber-300/80">Create a free account to save books to your shelf, log reading timers, and protect streaks.</span>
+              You’re browsing as a guest. <span className="hidden sm:inline text-amber-800/80 dark:text-amber-300/80">Create a free account to save books to your shelf and download editions on Telegram.</span>
             </span>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -1031,10 +883,7 @@ export const App: React.FC = () => {
         onGoToLogin={() => openAuthModal('signup')}
         onViewProfile={() => handleTabChange('profile')}
         onViewSanctuary={() => handleTabChange('sanctuary')}
-        onViewAnalytics={() => handleTabChange('analytics')}
-        onAdjustGoal={handleAdjustGoal}
         onSignOut={handleSignOut}
-        onSelectBookForTimer={handleSelectBookForTimer}
         onShareBook={(book) => handleOpenCreateModal(book)}
         onViewBookDetails={handleViewBookDetails}
         isSidebarCollapsed={isSidebarCollapsed}
@@ -1043,41 +892,23 @@ export const App: React.FC = () => {
         onSelectCategory={handleSelectTopCategory}
       />
 
-      <div 
-        className={`w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 flex-1 min-h-0 flex items-stretch gap-3 sm:gap-4 lg:gap-5 justify-between overflow-hidden transition-opacity duration-300 ease-out ${
-          isFullScreenOpen ? 'opacity-30 pointer-events-none' : 'opacity-100'
-        }`}
-      >
+      <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-6 lg:px-8 flex-1 min-h-0 flex items-stretch gap-3 sm:gap-4 lg:gap-5 justify-between overflow-hidden">
 
         <SidebarLeft
           activeTab={activeTab}
           onTabChange={handleTabChange}
-          onAdjustGoal={handleAdjustGoal}
           onSignOut={handleSignOut}
           collapsed={isSidebarCollapsed}
         />
 
         <main
           id="main-viewport"
-          className={`flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-none pt-1 px-0 w-full max-w-full ${
-            isTimerRunning 
-              ? 'pb-[calc(env(safe-area-inset-bottom)+8.5rem)] md:pb-24' 
-              : 'pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-24'
-          }`}
+          className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-none pt-1 px-0 w-full max-w-full pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-24"
         >
-
-          {activeTab !== 'book_details' && (
-            <TabletSummaryBar
-              onViewLeaderboard={() => handleTabChange('sanctuary')}
-              onAdjustGoal={handleAdjustGoal}
-            />
-          )}
-
           <div key={activeTab} className="tab-content-enter">
             {FEATURE_FLAGS.ENABLE_FEED_UI && activeTab === 'feed' && (
               <FeedContainer
                 onOpenCreateModal={handleOpenCreateModal}
-                onSelectBookForTimer={handleSelectBookForTimer}
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
                   handleViewBookDetails({ title, author, coverImageUrl: cover })
                 }
@@ -1088,11 +919,9 @@ export const App: React.FC = () => {
             {activeTab === 'explore' && (
               <ExploreView
                 onViewBookDetails={handleViewBookDetails}
-                onStartTimer={handleSelectBookForTimer}
                 onShareBook={handleOpenCreateModal}
                 onViewUserProfile={handleViewUserProfile}
                 onViewCommunity={() => handleTabChange('sanctuary')}
-                onAdjustGoal={handleAdjustGoal}
                 selectedCategory={exploreCategory}
                 onSelectCategory={handleSelectCategoryInExplore}
                 initialSearchQuery={exploreSearchQuery}
@@ -1105,7 +934,6 @@ export const App: React.FC = () => {
                 key={`${selectedBookDetails.title}-${selectedBookDetails.author}`}
                 book={selectedBookDetails}
                 onBack={() => handleAppBack(previousTab || defaultHomeTab)}
-                onStartTimer={handleSelectBookForTimer}
                 onShareBook={handleOpenCreateModal}
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
                   handleViewBookDetails({ title, author, coverImageUrl: cover })
@@ -1115,15 +943,9 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'analytics' && (
-              <AnalyticsView onBack={() => handleAppBack(defaultHomeTab)} />
-            )}
-
             {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && (activeTab === 'sanctuary' || activeTab === 'leaderboard') && (
               <SanctuaryView
                 onBack={() => handleAppBack(defaultHomeTab)}
-                onStartTimer={handleSelectBookForTimer}
-                onAdjustGoal={handleAdjustGoal}
                 onViewUserProfile={handleViewUserProfile}
               />
             )}
@@ -1145,8 +967,6 @@ export const App: React.FC = () => {
                 onViewUserProfile={handleViewUserProfile}
                 onBack={() => handleAppBack(previousTab || defaultHomeTab)}
                 onSignedOut={handleSignOut}
-                onStartTimer={(book) => handleSelectBookForTimer(book.title, book.author, book.coverImageUrl)}
-                onAdjustGoal={handleAdjustGoal}
                 onOpenAuthModal={(t) => openAuthModal(t)}
                 onViewBookDetails={(title: string, author: string, cover?: string) =>
                   handleViewBookDetails({ title, author, coverImageUrl: cover })
@@ -1156,20 +976,7 @@ export const App: React.FC = () => {
           </div>
         </main>
 
-        {activeTab !== 'book_details' && activeTab !== 'explore' && (
-          <SidebarRight
-            onViewLeaderboard={() => handleTabChange('sanctuary')}
-            onAdjustGoal={handleAdjustGoal}
-            onViewUserProfile={handleViewUserProfile}
-          />
-        )}
-
       </div>
-
-      <CelebrationToast />
-      <SessionReflectionModal />
-      <FloatingTimerBar />
-      <FullTimerModal previousTab={activeTab} />
 
       {FEATURE_FLAGS.ENABLE_FEED_UI && (
         <CreatePostModal
@@ -1201,7 +1008,6 @@ export const App: React.FC = () => {
 
       <ToastContainer />
       <AlertModal />
-      <GoalAdjustModal />
       <InfoModal />
 
       <MobileNav

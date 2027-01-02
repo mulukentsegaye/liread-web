@@ -94,7 +94,7 @@ export const FeatureShowcaseAndBanner: React.FC<FeatureShowcaseAndBannerProps> =
                 </h2>
 
                 <p className="text-[13.5px] sm:text-sm text-[#767980] leading-[1.75] max-w-[440px] mt-5">
-                  Liread brings open catalogs and calm reading rituals together—helping you explore any title and request clean PDF or EPUB editions through our Telegram library bot.
+                  Liread brings open catalogs and personal bookshelves together—helping you discover any title, organize what you read, and request clean PDF or EPUB editions through our Telegram library bot.
                 </p>
 
                 {/* 3-Column Serif Statistics Row */}

@@ -201,14 +201,14 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     workKey: '/works/OL30687578W',
     tagline: 'Private philosophical reflections on serenity and character.',
     description:
-      'Pair Marcus Aurelius’s timeless Stoic reflections with Liread’s focus timer, ambient audio, and passage bookmarking.',
+      'Read the concise summary, save Meditations to your bookshelf, and request a PDF or EPUB edition via Telegram.',
   },
   {
     id: 'grid-deep-work',
     title: 'Deep Work',
     author: 'Cal Newport',
     coverSrc: deepWorkCover,
-    badgeText: 'Summary + Notes',
+    badgeText: 'Summary + PDF/EPUB',
     accentLabel: '7m Summary',
     category: 'Habits',
     firstPublishYear: 2016,
@@ -222,21 +222,21 @@ export const FAVORITE_GRID_BOOKS: LandingBookItem[] = [
     title: 'Atomic Habits',
     author: 'James Clear',
     coverSrc: atomicHabitsCover,
-    badgeText: 'Summary + Tracker',
+    badgeText: 'Summary + Shelf',
     accentLabel: '7m Summary',
     category: 'Habits',
     firstPublishYear: 2018,
     workKey: '/works/OL17930368W',
     tagline: 'Tiny daily improvements that compound over years.',
     description:
-      'Turn reading into an effortless identity-based habit by stacking 15 quiet minutes daily inside Liread.',
+      'Save Atomic Habits to your personal bookshelf and explore its key ideas right inside Liread.',
   },
   {
     id: 'grid-creative-act',
     title: 'The Creative Act',
     author: 'Rick Rubin',
     coverSrc: creativeActCover,
-    badgeText: 'Summary + Quotes',
+    badgeText: 'Summary + PDF/EPUB',
     accentLabel: '6m Summary',
     category: 'Art',
     firstPublishYear: 2023,
@@ -311,7 +311,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     firstPublishYear: 1813,
     tagline: 'Beloved Regency classic ready for your bookshelf.',
     description:
-      'Request PDF or EPUB via our Telegram librarian bot and bookmark your favorite witty exchanges in Liread.',
+      'Request PDF or EPUB via our Telegram librarian bot and save it to your personal bookshelf in Liread.',
   },
   {
     id: 'cls-crime',
@@ -324,7 +324,7 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
     firstPublishYear: 1866,
     tagline: 'Russian literature at its most gripping and profound.',
     description:
-      'Request any classic EPUB or PDF edition via Telegram and track every quiet reading session inside Liread.',
+      'Request any classic EPUB or PDF edition via Telegram and add it to your personal bookshelf in Liread.',
   },
   {
     id: 'cls-republic',
@@ -357,23 +357,22 @@ export const OFFLINE_CLASSICS_BOOKS: LandingBookItem[] = [
 
 export const READER_EXPERIENCE_CARDS: LandingExperienceCard[] = [
   {
-    id: 'exp-focus-shield',
+    id: 'exp-discovery',
     ratingStars: 5,
     quote:
-      'Stay immersed during every reading chapter. Liread clears away visual noise behind a serene full-screen focus canvas with gentle milestone chimes.',
-    title: 'Deep Focus Mode',
-    subtitle: 'Distraction-Free Studio',
-    tag: 'Focus Sanctuary',
+      'Search millions of titles by book name, author, or ISBN, browse 14+ curated genres, and read concise summaries with real Open Library ratings.',
+    title: 'Effortless Book Discovery',
+    subtitle: 'Millions of Titles',
+    tag: 'Discover',
   },
   {
-    id: 'exp-ambient-audio',
+    id: 'exp-bookshelves',
     ratingStars: 5,
     quote:
-      'Built-in Web Audio synthesis layers crisp Window Rain, Hearth Fireplace, Morning Birds, and Deep Space loops locally in your browser with zero audio files to download.',
-    title: 'Ambient Soundscapes',
-    subtitle: 'Zero-Data Native Audio',
-    tag: 'Interactive Preview',
-    supportsAudioToggle: true,
+      'Organize every book you care about across Want to Read, Currently Reading, and Finished shelves—synced cleanly to your personal account.',
+    title: 'Personal Bookshelves',
+    subtitle: 'Organized Reading Library',
+    tag: 'Bookshelf',
   },
   {
     id: 'exp-telegram-bot',
@@ -383,32 +382,5 @@ export const READER_EXPERIENCE_CARDS: LandingExperienceCard[] = [
     title: 'Telegram Book Bot',
     subtitle: 'EPUB • PDF • Any Title',
     tag: 'All Books',
-  },
-  {
-    id: 'exp-zen-timer',
-    ratingStars: 5,
-    quote:
-      'Track 15m, 30m, or 60m daily reading goals with a serene full-screen stopwatch and subtle 25-minute chimes—growing steady streaks without noisy guilt.',
-    title: 'Zen Focus Timer',
-    subtitle: 'Automated Habit Streaks',
-    tag: 'Habit Rhythm',
-  },
-  {
-    id: 'exp-bookshelves',
-    ratingStars: 5,
-    quote:
-      'Organize books across Want to Read, Currently Reading, and Finished shelves with real Open Library ratings and effortless progress syncing across devices.',
-    title: 'Personal Bookshelves',
-    subtitle: 'Organized Reading Library',
-    tag: 'Bookshelf',
-  },
-  {
-    id: 'exp-sanctuary',
-    ratingStars: 5,
-    quote:
-      'See readers quietly focused on books across the world at the same hour—calm digital company that encourages consistency without chat noise.',
-    title: 'Live Co-Reading',
-    subtitle: 'Quiet Co-Reading Presence',
-    tag: 'Co-Reading',
   },
 ];

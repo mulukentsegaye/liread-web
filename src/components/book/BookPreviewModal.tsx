@@ -4,7 +4,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Download,
   BookOpen,
   Share2,
@@ -29,7 +28,6 @@ interface BookPreviewModalProps {
   } | null;
   selectedFormat: 'PDF' | 'EPUB';
   onDownload: (format: 'PDF' | 'EPUB') => void;
-  onStartTimer: (title: string, author: string, cover?: string) => void;
   onShareBook: (book: {
     title: string;
     author: string;
@@ -68,7 +66,6 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
   availability,
   selectedFormat,
   onDownload,
-  onStartTimer,
   onShareBook,
   telegramUrl,
 }) => {
@@ -435,7 +432,7 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
                   ) : (
                     <div className="space-y-4 font-serif text-sm leading-relaxed">
                       <p className={t.prose}>
-                        Read {book.title} at an intentional pace using Liread’s focus timer and bookmark key passages as you discover them.
+                        Save {book.title} to your personal bookshelf in Liread or request a PDF or EPUB edition on Telegram.
                       </p>
                     </div>
                   )}
@@ -586,18 +583,14 @@ export const BookPreviewModal: React.FC<BookPreviewModalProps> = ({
 
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                onStartTimer(book.title, book.author, book.coverImageUrl);
-              }}
+              onClick={onClose}
               className={`h-9 px-4 sm:px-5 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                 tone === 'night'
                   ? 'bg-vibe-accent hover:bg-vibe-accent-hover text-[#064E3B]'
                   : 'bg-[#2D6A4F] hover:bg-[#22533D] text-white'
               }`}
             >
-              <Clock className={`w-3.5 h-3.5 ${tone === 'night' ? 'text-[#064E3B]' : 'text-amber-300'}`} />
-              <span>Start Reading</span>
+              <span>Done</span>
             </button>
           </div>
         </footer>

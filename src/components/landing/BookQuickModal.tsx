@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowRight, BookOpen, Clock, Download, ExternalLink, Send, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, ExternalLink, Send, X } from 'lucide-react';
 import { findPublicDomainBook } from '../../data/publicDomainRegistry';
 import { LandingBookItem } from './landingTypes';
 import { SmartBookCover } from './SmartBookCover';
@@ -17,7 +17,6 @@ interface BookQuickModalProps {
   book: LandingBookItem | null;
   onClose: () => void;
   onOpenInLiread: (book: LandingBookItem) => void;
-  onStartTimerForBook: (book: LandingBookItem) => void;
 }
 
 function getSafeDownloadHref(fileUrl: string, title: string, ext: 'epub' | 'pdf'): string {
@@ -34,7 +33,6 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
   book,
   onClose,
   onOpenInLiread,
-  onStartTimerForBook,
 }) => {
   const { isAuthenticated, isGuest, user } = useAuthStore();
 
@@ -215,15 +213,6 @@ export const BookQuickModal: React.FC<BookQuickModalProps> = ({
               <BookOpen className="w-3.5 h-3.5" />
               <span>Open in Liread Library</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onStartTimerForBook(book)}
-              className="py-3 px-4 bg-[#FAF9F6] hover:bg-[#EFECE4] text-[#1E2022] border border-[#E2DFD5] text-xs font-medium rounded-[2px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <Clock className="w-3.5 h-3.5 text-vibe-accent" />
-              <span>Focus Timer</span>
             </button>
           </div>
         </div>

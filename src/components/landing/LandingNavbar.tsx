@@ -1,30 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import { X, ArrowRight, Clock, Volume2, Pause, Play, Sparkles } from 'lucide-react';
+import { X, ArrowRight, Sparkles } from 'lucide-react';
 import { LireadLogo } from '../ui/LireadLogo';
-import { useAmbientAudioStore } from '../../stores/ambientAudioStore';
 import { useAuthStore } from '../../stores/authStore';
 
 interface LandingNavbarProps {
   onGoToLogin?: () => void;
   onContinueAsGuest: () => void;
-  onOpenTimer?: () => void;
 }
 
 const NAV_ITEMS = [
   { label: 'Discover', href: '#hero' },
   { label: 'Library', href: '#popular-books' },
   { label: 'Classics', href: '#classics-shelf' },
-  { label: 'Focus', href: '#designed-for-focus' },
+  { label: 'Features', href: '#features' },
 ];
 
 export const LandingNavbar: React.FC<LandingNavbarProps> = ({
   onGoToLogin,
   onContinueAsGuest,
-  onOpenTimer,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { isPlaying, activeSoundId, play, pause } = useAmbientAudioStore();
   const { isAuthenticated, isGuest } = useAuthStore();
   const isSignedInMember = isAuthenticated && !isGuest;
 
@@ -156,7 +152,7 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({
                 <div className="flex items-center gap-2.5">
                   <LireadLogo size="sm" className="!rounded-[3px]" />
                   <span className="font-display text-lg font-semibold text-[#1E2022]">
-                    Liread Sanctuary
+                    Liread
                   </span>
                 </div>
                 <button
@@ -194,49 +190,6 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({
                   Book of the Week
                 </a>
               </nav>
-
-              {/* Quick Tools inside Drawer */}
-              <div className="pt-4 border-t border-[#E7E4DC] space-y-3">
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#7D8087]">
-                  Reading Sanctuary Tools
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isPlaying) pause();
-                    else play(activeSoundId || 'rain');
-                  }}
-                  className="w-full flex items-center justify-between px-4 py-3 bg-white border border-[#E7E4DC] rounded-[4px] text-xs font-medium text-[#1E2022] hover:border-vibe-accent transition-colors cursor-pointer"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Volume2 className="w-4 h-4 text-vibe-accent" />
-                    <span>{isPlaying ? 'Pause Ambient Rain' : 'Preview Window Rain Audio'}</span>
-                  </span>
-                  {isPlaying ? (
-                    <Pause className="w-3.5 h-3.5 text-vibe-accent" />
-                  ) : (
-                    <Play className="w-3.5 h-3.5 text-[#6E7175]" />
-                  )}
-                </button>
-
-                {onOpenTimer && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDrawerOpen(false);
-                      onOpenTimer();
-                    }}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-white border border-[#E7E4DC] rounded-[4px] text-xs font-medium text-[#1E2022] hover:border-vibe-accent transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Clock className="w-4 h-4 text-vibe-accent" />
-                      <span>Open Focus Timer</span>
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#6E7175]" />
-                  </button>
-                )}
-              </div>
             </div>
 
             <div className="space-y-3 pt-6 border-t border-[#E7E4DC]">

@@ -24,8 +24,6 @@ import {
   AlertCircle,
   MoreHorizontal,
   Check,
-  Plus,
-  Clock,
   ArrowUpRight
 } from 'lucide-react';
 import { 
@@ -54,7 +52,6 @@ import {
 import { SmartBookCover } from '../landing/SmartBookCover';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeedStore } from '../../stores/feedStore';
-import { LiveCoReadingCard } from '../coReading/LiveCoReadingCard';
 import { FEATURE_FLAGS } from '../../utils/featureFlags';
 
 interface ExploreViewProps {
@@ -68,11 +65,9 @@ interface ExploreViewProps {
     ratingAverage?: number;
     ratingCount?: number;
   }) => void;
-  onStartTimer: (title: string, author: string, cover?: string) => void;
   onShareBook: (book: { title: string; author: string; coverImageUrl?: string }) => void;
   onViewUserProfile?: (userId: string) => void;
   onViewCommunity?: () => void;
-  onAdjustGoal?: () => void;
   selectedCategory?: CuratedCategory;
   onSelectCategory?: (category: CuratedCategory) => void;
   initialSearchQuery?: string;
@@ -561,10 +556,8 @@ const CategoryBrowseView: React.FC<{
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
   onViewBookDetails,
-  onStartTimer,
   onViewUserProfile,
   onViewCommunity,
-  onAdjustGoal,
   selectedCategory: controlledCategory,
   onSelectCategory: onControlledSelectCategory,
   initialSearchQuery,
@@ -993,115 +986,118 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       ) : (
         /* Unified Quest-Inspired Bento Discovery Dashboard */
         <div className="space-y-6">
-          {/* Top 12-Column Aligned Bento Workspace Grid */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-            {/* LEFT 8 COLUMNS: Greeting + Book Spotlight + Quick Shelves */}
-            <div className="xl:col-span-8 flex flex-col gap-5 min-w-0">
-              {/* Row 1: Greeting Header */}
-              <div className="editorial-card p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h1 className="font-display text-2xl sm:text-[28px] font-normal tracking-tight text-vibe-ink leading-tight">
-                      Hello, {firstName}
-                    </h1>
-                    <p className="text-xs text-vibe-ink-muted mt-0.5">
-                      What book would you like to explore today?
-                    </p>
-                  </div>
+          {/* Top Hero Section: Greeting + Book of the Week */}
+          <div className="flex flex-col gap-5 min-w-0">
+            {/* Row 1: Greeting Header */}
+            <div className="editorial-card p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="font-display text-2xl sm:text-[28px] font-normal tracking-tight text-vibe-ink leading-tight">
+                    Hello, {firstName}
+                  </h1>
+                  <p className="text-xs text-vibe-ink-muted mt-0.5">
+                    What book would you like to explore today?
+                  </p>
+                </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = document.getElementById('explore-categories-bar');
-                        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      }}
-                      className="h-9 px-3.5 rounded-full bg-vibe-card-subtle hover:bg-vibe-card-hover text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
-                    >
-                      All Genres
-                    </button>
-                    {onAdjustGoal && (
-                      <button
-                        type="button"
-                        onClick={onAdjustGoal}
-                        className="h-9 px-3.5 rounded-full bg-vibe-card-subtle hover:bg-vibe-card-hover border border-vibe-border/60 text-xs font-medium text-vibe-ink inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5 text-vibe-accent" />
-                        <span>Add Your Goal</span>
-                      </button>
-                    )}
-                  </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('explore-categories-bar');
+                      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }}
+                    className="h-9 px-3.5 rounded-full bg-vibe-card-subtle hover:bg-vibe-card-hover text-xs font-medium text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
+                  >
+                    All Genres
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Row 2: Featured Spotlight Card (Full Width) */}
+            <div className="editorial-card p-5 flex flex-col justify-between gap-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-vibe-accent font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
+                    Book of the Week · {daysRemainingInWeek}d left
+                  </span>
+                  <h2
+                    onClick={() =>
+                      onViewBookDetails({
+                        title: bookOfTheWeek.title,
+                        author: bookOfTheWeek.author,
+                        coverImageUrl: bookOfTheWeek.coverImageUrl,
+                        firstPublishYear: bookOfTheWeek.firstPublishYear,
+                        workKey: bookOfTheWeek.workKey,
+                        description: bookOfTheWeek.description || bookOfTheWeek.tagline,
+                      })
+                    }
+                    className="font-display text-xl sm:text-[22px] font-normal text-vibe-ink hover:text-vibe-accent transition-colors leading-snug mt-0.5 cursor-pointer line-clamp-2"
+                  >
+                    {bookOfTheWeek.title}
+                  </h2>
+                  <p className="text-xs text-vibe-ink-muted truncate">
+                    by {bookOfTheWeek.author} · {bookOfTheWeek.categoryLabel}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onViewBookDetails({
+                        title: bookOfTheWeek.title,
+                        author: bookOfTheWeek.author,
+                        coverImageUrl: bookOfTheWeek.coverImageUrl,
+                        firstPublishYear: bookOfTheWeek.firstPublishYear,
+                        workKey: bookOfTheWeek.workKey,
+                        description: bookOfTheWeek.description || bookOfTheWeek.tagline,
+                      })
+                    }
+                    title="View book details & Telegram download"
+                    aria-label="View book details"
+                    className="w-9 h-9 rounded-full bg-vibe-card-subtle hover:bg-vibe-card-hover flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
+                  >
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
 
-              {/* Row 2: Featured Spotlight Card (Full Width) */}
-              <div className="editorial-card p-5 flex flex-col justify-between gap-4 flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-wider text-vibe-accent font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-vibe-accent" />
-                        Book of the Week · {daysRemainingInWeek}d left
-                      </span>
-                      <h2
-                        onClick={() =>
-                          onViewBookDetails({
-                            title: bookOfTheWeek.title,
-                            author: bookOfTheWeek.author,
-                            coverImageUrl: bookOfTheWeek.coverImageUrl,
-                            firstPublishYear: bookOfTheWeek.firstPublishYear,
-                            workKey: bookOfTheWeek.workKey,
-                            description: bookOfTheWeek.description || bookOfTheWeek.tagline,
-                          })
-                        }
-                        className="font-display text-xl sm:text-[22px] font-normal text-vibe-ink hover:text-vibe-accent transition-colors leading-snug mt-0.5 cursor-pointer line-clamp-2"
-                      >
-                        {bookOfTheWeek.title}
-                      </h2>
-                      <p className="text-xs text-vibe-ink-muted truncate">
-                        by {bookOfTheWeek.author} · {bookOfTheWeek.categoryLabel}
-                      </p>
-                    </div>
+              {/* Inner Showcase Stage */}
+              <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div
+                  onClick={() =>
+                    onViewBookDetails({
+                      title: bookOfTheWeek.title,
+                      author: bookOfTheWeek.author,
+                      coverImageUrl: bookOfTheWeek.coverImageUrl,
+                      firstPublishYear: bookOfTheWeek.firstPublishYear,
+                      workKey: bookOfTheWeek.workKey,
+                      description: bookOfTheWeek.description || bookOfTheWeek.tagline,
+                    })
+                  }
+                  className="w-28 sm:w-32 aspect-[2/3] rounded-[6px] overflow-hidden editorial-book-shadow flex-shrink-0 cursor-pointer hover:scale-[1.03] transition-transform duration-300"
+                >
+                  <SmartBookCover
+                    title={bookOfTheWeek.title}
+                    author={bookOfTheWeek.author}
+                    src={bookOfTheWeek.coverImageUrl}
+                    showSpineLight={true}
+                    className="w-full h-full"
+                  />
+                </div>
 
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onStartTimer(
-                            bookOfTheWeek.title,
-                            bookOfTheWeek.author,
-                            bookOfTheWeek.coverImageUrl
-                          )
-                        }
-                        title="Open focus timer"
-                        aria-label="Open focus timer"
-                        className="w-9 h-9 rounded-full bg-vibe-card-subtle hover:bg-vibe-card-hover flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
-                      >
-                        <Clock className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onViewBookDetails({
-                            title: bookOfTheWeek.title,
-                            author: bookOfTheWeek.author,
-                            coverImageUrl: bookOfTheWeek.coverImageUrl,
-                            firstPublishYear: bookOfTheWeek.firstPublishYear,
-                            workKey: bookOfTheWeek.workKey,
-                            description: bookOfTheWeek.description || bookOfTheWeek.tagline,
-                          })
-                        }
-                        title="View book details & Telegram download"
-                        aria-label="View book details"
-                        className="w-9 h-9 rounded-full bg-vibe-card-subtle hover:bg-vibe-card-hover flex items-center justify-center text-vibe-ink-secondary hover:text-vibe-ink transition-colors cursor-pointer"
-                      >
-                        <ArrowUpRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
+                <div className="flex-1 min-w-0 space-y-3 text-center sm:text-left">
+                  <p className="text-xs sm:text-[13px] text-vibe-ink-secondary leading-relaxed line-clamp-4 max-w-2xl">
+                    {bookOfTheWeek.description || bookOfTheWeek.tagline}
+                  </p>
 
-                  {/* Inner Showcase Stage */}
-                  <div className="rounded-[18px] bg-[#F5F2EA] dark:bg-vibe-card-subtle p-4 flex flex-col sm:flex-row items-center gap-4 flex-1">
-                    <div
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+                    <StartReadingButton
+                      label="Read summary"
+                      variant="charcoal"
                       onClick={() =>
                         onViewBookDetails({
                           title: bookOfTheWeek.title,
@@ -1112,81 +1108,31 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                           description: bookOfTheWeek.description || bookOfTheWeek.tagline,
                         })
                       }
-                      className="w-28 sm:w-32 aspect-[2/3] rounded-[6px] overflow-hidden editorial-book-shadow flex-shrink-0 cursor-pointer hover:scale-[1.03] transition-transform duration-300"
-                    >
-                      <SmartBookCover
-                        title={bookOfTheWeek.title}
-                        author={bookOfTheWeek.author}
-                        src={bookOfTheWeek.coverImageUrl}
-                        showSpineLight={true}
-                        className="w-full h-full"
-                      />
-                    </div>
-
-                    <div className="flex-1 min-w-0 space-y-3 text-center sm:text-left">
-                      <p className="text-xs text-vibe-ink-secondary leading-relaxed line-clamp-4">
-                        {bookOfTheWeek.description || bookOfTheWeek.tagline}
-                      </p>
-
-                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
-                        <StartReadingButton
-                          label="Start reading"
-                          variant="charcoal"
-                          onClick={() =>
-                            onStartTimer(
-                              bookOfTheWeek.title,
-                              bookOfTheWeek.author,
-                              bookOfTheWeek.coverImageUrl
-                            )
-                          }
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onViewBookDetails({
-                              title: bookOfTheWeek.title,
-                              author: bookOfTheWeek.author,
-                              coverImageUrl: bookOfTheWeek.coverImageUrl,
-                              firstPublishYear: bookOfTheWeek.firstPublishYear,
-                              workKey: bookOfTheWeek.workKey,
-                              description: bookOfTheWeek.description || bookOfTheWeek.tagline,
-                            })
-                          }
-                          className="h-9 px-4 rounded-full bg-vibe-card border border-vibe-border hover:border-vibe-accent text-xs font-medium text-vibe-ink transition-colors cursor-pointer"
-                        >
-                          View details
-                        </button>
-                      </div>
-                    </div>
+                    />
                   </div>
                 </div>
+              </div>
             </div>
 
-            {/* RIGHT 4 COLUMNS: Live Co-Reading Widget */}
-            <div className="xl:col-span-4 flex flex-col gap-5 min-w-0">
-              {/* Live Co-Reading Presence (Or Reader Friends if Community re-enabled) */}
-              {FEATURE_FLAGS.ENABLE_COMMUNITY_UI ? (
-                <div className="editorial-card p-5 space-y-4 flex-1">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-display text-lg font-normal text-vibe-ink">
-                      Reader Friends
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => onViewCommunity?.()}
-                      className="p-1.5 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
-                    >
-                      <MoreHorizontal className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <p className="text-xs text-vibe-ink-muted">
-                    Community passages and recent notes appear here.
-                  </p>
+            {FEATURE_FLAGS.ENABLE_COMMUNITY_UI && (
+              <div className="editorial-card p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-normal text-vibe-ink">
+                    Reader Friends
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onViewCommunity?.()}
+                    className="p-1.5 rounded-full text-vibe-ink-muted hover:text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
+                  >
+                    <MoreHorizontal className="w-4 h-4" />
+                  </button>
                 </div>
-              ) : (
-                <LiveCoReadingCard variant="card" className="flex-1 flex flex-col justify-between" />
-              )}
-            </div>
+                <p className="text-xs text-vibe-ink-muted">
+                  Community passages and recent notes appear here.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Inline Catalog Search & Book Exploration Anchor */}

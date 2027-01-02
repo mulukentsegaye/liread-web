@@ -2,18 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { 
   BookOpen, 
   Bookmark, 
-  Play, 
   ArrowLeft, 
   Check, 
   Trash2, 
   MoreVertical, 
   Compass, 
-  Clock,
   Copy 
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useFeedStore } from '../../stores/feedStore';
-import { useTimerStore } from '../../stores/timerStore';
 import { bookshelfService, BookshelfItem } from '../../services/bookshelfService';
 import { sanitizeOpenLibraryCover } from '../../services/bookSearchService';
 import { toast } from '../../stores/noticeStore';
@@ -40,7 +37,6 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
 
   const { user, isGuest, refreshProfile } = useAuthStore();
   const { posts, toggleSave } = useFeedStore();
-  const { prepareTimerForBook } = useTimerStore();
   const [dbBooks, setDbBooks] = useState<BookshelfItem[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -86,10 +82,6 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
     if (shelfFilter === 'all') return true;
     return b.statusCode === shelfFilter;
   });
-
-  const handleStartTimerForBook = (title: string, author: string, cover?: string) => {
-    prepareTimerForBook(title, author, cover);
-  };
 
   const handleUpdateStatus = async (
     e: React.MouseEvent,
@@ -296,8 +288,8 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                   {shelfFilter === 'want_to_read'
                     ? 'Click "Want to Read" on any book details page to queue up your next literary adventures.'
                     : shelfFilter === 'all'
-                    ? 'Books you track or add to your wishlists will appear here automatically across all your devices.'
-                    : 'Change book statuses or start a reading session with the timer to update this shelf.'}
+                    ? 'Books you add from Explore will appear here automatically across all your devices.'
+                    : 'Move books between shelves from any book card or book details page.'}
                 </p>
               </div>
 
@@ -420,13 +412,13 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleStartTimerForBook(b.title, b.author, b.coverUrl);
+                          onViewBookDetails?.(b.title, b.author, b.coverUrl);
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white text-[10.5px] font-medium transition-colors cursor-pointer shrink-0"
-                        title={`Start reading timer for "${b.title}"`}
+                        title={`View details for "${b.title}"`}
                       >
-                        <Clock className="w-3 h-3" />
-                        <span>{isFinished ? 'Re-read' : 'Read'}</span>
+                        <BookOpen className="w-3 h-3" />
+                        <span>View</span>
                       </button>
                     </div>
                   </div>
@@ -514,23 +506,13 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onViewBookDetails(post.bookTitle, post.bookAuthor, post.coverImageUrl)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-vibe-border/80 bg-vibe-card text-vibe-ink text-[11px] font-medium hover:border-vibe-accent transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-medium bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white text-[11px] transition-colors cursor-pointer"
                         title="View book overview and summary"
                       >
-                        <BookOpen className="w-3 h-3 text-vibe-accent" />
+                        <BookOpen className="w-3 h-3" />
                         <span>Book Info</span>
                       </button>
                     )}
-
-                    {/* Start Timer */}
-                    <button 
-                      onClick={() => handleStartTimerForBook(post.bookTitle, post.bookAuthor, post.coverImageUrl)} 
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-medium bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:text-[#064E3B] text-white text-[11px] transition-colors cursor-pointer"
-                      title="Start reading timer for this book"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Read</span>
-                    </button>
                   </div>
                 </div>
               </div>

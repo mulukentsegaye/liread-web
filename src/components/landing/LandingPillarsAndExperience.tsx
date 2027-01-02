@@ -1,20 +1,11 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
-  Clock,
-  Download,
-  Flame,
-  Pause,
-  Play,
-  Quote,
-  ShieldCheck,
-  Star,
-  Users,
-  Volume2,
+  Compass,
   Send,
+  Star,
 } from 'lucide-react';
 import { LireadLogo } from '../ui/LireadLogo';
-import { useAmbientAudioStore } from '../../stores/ambientAudioStore';
 import { READER_EXPERIENCE_CARDS } from './landingData';
 import { ScrollRevealCard } from './ScrollRevealCard';
 import experienceReaderImg from '../../assets/images/landing/experience-reader.jpg';
@@ -23,36 +14,24 @@ interface LandingPillarsAndExperienceProps {
   onGoToLogin?: () => void;
   onContinueAsGuest: () => void;
   onExploreLibrary: () => void;
-  onOpenTimer?: () => void;
 }
 
 function getCardIcon(id: string) {
   switch (id) {
-    case 'exp-focus-shield':
-      return <ShieldCheck className="w-4 h-4 text-vibe-accent" />;
-    case 'exp-ambient-audio':
-      return <Volume2 className="w-4 h-4 text-vibe-accent" />;
+    case 'exp-discovery':
+      return <Compass className="w-4 h-4 text-vibe-accent" />;
     case 'exp-telegram-bot':
       return <Send className="w-4 h-4 text-[#229ED9]" />;
-    case 'exp-instant-downloads':
-    case 'exp-offline-reader':
-      return <Download className="w-4 h-4 text-vibe-accent" />;
-    case 'exp-zen-timer':
-      return <Clock className="w-4 h-4 text-vibe-accent" />;
     case 'exp-bookshelves':
       return <BookOpen className="w-4 h-4 text-vibe-accent" />;
-    case 'exp-commonplace':
-      return <Quote className="w-4 h-4 text-vibe-accent" />;
-    case 'exp-sanctuary':
-      return <Users className="w-4 h-4 text-vibe-accent" />;
     default:
-      return <Flame className="w-4 h-4 text-vibe-accent" />;
+      return <BookOpen className="w-4 h-4 text-vibe-accent" />;
   }
 }
 
 /**
  * Sections 6, 7 & Editorial Footer:
- * - 3-Card Focus & Experience Carousel (with minimal line pagination + green right arrow)
+ * - 3-Card Core Features Row (Discovery, Bookshelves, Telegram Book Bot)
  * - 50/50 Editorial Monochrome Reader Photo + Warm Cream Split CTA Banner
  * - Restrained Architectural Footer
  */
@@ -60,13 +39,10 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
   onGoToLogin,
   onContinueAsGuest,
   onExploreLibrary,
-  onOpenTimer,
 }) => {
   const PAGE_SIZE = 3;
   const totalPages = Math.max(1, Math.ceil(READER_EXPERIENCE_CARDS.length / PAGE_SIZE));
   const [pageIndex, setPageIndex] = useState(0);
-
-  const { isPlaying, activeSoundId, play, pause } = useAmbientAudioStore();
 
   const visibleCards = READER_EXPERIENCE_CARDS.slice(
     pageIndex * PAGE_SIZE,
@@ -79,90 +55,60 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
   return (
     <>
       {/* ========================================================================
-          SECTION 6: 3-CARD DESIGNED FOR DEEP FOCUS CAROUSEL
+          SECTION 6: 3-CARD CORE FEATURES
           ======================================================================== */}
-      <section id="designed-for-focus" className="w-full scroll-mt-20 py-20 sm:py-24 bg-white">
+      <section id="features" className="w-full scroll-mt-20 py-20 sm:py-24 bg-white">
         <div className="max-w-[1160px] mx-auto px-6 sm:px-10 lg:px-14">
           <h2 className="font-display text-3xl sm:text-[38px] font-normal text-[#1E2022] tracking-[-0.01em] text-center mb-12 sm:mb-14">
-            Designed for Focus
+            Made for Readers
           </h2>
 
           <div
             key={pageIndex}
             className="grid grid-cols-1 md:grid-cols-3 gap-7 landing-carousel-slide"
           >
-            {visibleCards.map((card) => {
-              const isRainPlaying = isPlaying && (activeSoundId === 'rain' || !!activeSoundId);
-              return (
-                <article
-                  key={card.id}
-                  className="bg-white rounded-[3px] p-7 sm:p-8 shadow-[0_14px_40px_-18px_rgba(15,23,42,0.09)] border border-[#F1EFEA] flex flex-col justify-between min-h-[250px] transition-shadow duration-300 hover:shadow-[0_20px_48px_-18px_rgba(15,23,42,0.14)]"
-                >
-                  <div>
-                    {/* Amber Rating Accents + Optional Interactive Pill */}
-                    <div className="flex items-center justify-between gap-2 mb-5">
-                      <div className="flex items-center gap-1" aria-label={`${card.ratingStars} out of 5`}>
-                        {Array.from({ length: card.ratingStars }).map((_, starIdx) => (
-                          <Star
-                            key={starIdx}
-                            className="w-3 h-3 text-[#F5A623] fill-[#F5A623]"
-                          />
-                        ))}
-                      </div>
-
-                      {card.supportsAudioToggle ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (isRainPlaying) pause();
-                            else play('rain');
-                          }}
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[2px] text-[10.5px] font-semibold transition-colors cursor-pointer ${
-                            isRainPlaying
-                              ? 'bg-vibe-accent text-white'
-                              : 'bg-vibe-accent-subtle text-vibe-accent hover:bg-vibe-accent hover:text-white'
-                          }`}
-                        >
-                          {isRainPlaying ? (
-                            <>
-                              <Pause className="w-2.5 h-2.5" />
-                              <span>Pause Rain</span>
-                            </>
-                          ) : (
-                            <>
-                              <Play className="w-2.5 h-2.5" />
-                              <span>Play Rain</span>
-                            </>
-                          )}
-                        </button>
-                      ) : (
-                        <span className="text-[10.5px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
-                          {card.tag}
-                        </span>
-                      )}
+            {visibleCards.map((card) => (
+              <article
+                key={card.id}
+                className="bg-white rounded-[3px] p-7 sm:p-8 shadow-[0_14px_40px_-18px_rgba(15,23,42,0.09)] border border-[#F1EFEA] flex flex-col justify-between min-h-[250px] transition-shadow duration-300 hover:shadow-[0_20px_48px_-18px_rgba(15,23,42,0.14)]"
+              >
+                <div>
+                  {/* Amber Rating Accents + Tag */}
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <div className="flex items-center gap-1" aria-label={`${card.ratingStars} out of 5`}>
+                      {Array.from({ length: card.ratingStars }).map((_, starIdx) => (
+                        <Star
+                          key={starIdx}
+                          className="w-3 h-3 text-[#F5A623] fill-[#F5A623]"
+                        />
+                      ))}
                     </div>
 
-                    {/* Concise Body Prose */}
-                    <p className="text-[13px] text-[#767980] leading-[1.7] mb-7">
-                      {card.quote}
-                    </p>
+                    <span className="text-[10.5px] font-medium text-vibe-accent bg-vibe-accent-subtle px-2 py-0.5 rounded-[2px]">
+                      {card.tag}
+                    </span>
                   </div>
 
-                  {/* Card Footer Emblem + Name + Role */}
-                  <div className="flex items-center gap-3 pt-2">
-                    <div className="w-9 h-9 rounded-full bg-[#F5F4EE] border border-[#E7E4DC] flex items-center justify-center shrink-0">
-                      {getCardIcon(card.id)}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-[13.5px] font-bold text-[#1E2022] truncate">
-                        {card.title}
-                      </h3>
-                      <p className="text-[11px] text-[#8A8D93] truncate">{card.subtitle}</p>
-                    </div>
+                  {/* Concise Body Prose */}
+                  <p className="text-[13px] text-[#767980] leading-[1.7] mb-7">
+                    {card.quote}
+                  </p>
+                </div>
+
+                {/* Card Footer Emblem + Name + Role */}
+                <div className="flex items-center gap-3 pt-2">
+                  <div className="w-9 h-9 rounded-full bg-[#F5F4EE] border border-[#E7E4DC] flex items-center justify-center shrink-0">
+                    {getCardIcon(card.id)}
                   </div>
-                </article>
-              );
-            })}
+                  <div className="min-w-0">
+                    <h3 className="text-[13.5px] font-bold text-[#1E2022] truncate">
+                      {card.title}
+                    </h3>
+                    <p className="text-[11px] text-[#8A8D93] truncate">{card.subtitle}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
 
           {/* Minimal Line Pagination + Elongated Botanical Green Arrow */}
@@ -261,13 +207,13 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
               {/* Right 50%: Warm Cream Panel + Serif Heading + Thin Rule + Solid Green CTA */}
               <div className="bg-[#F5F4EE] flex flex-col items-center justify-center text-center px-8 py-14 sm:px-14 sm:py-20">
                 <h2 className="font-display text-[28px] sm:text-[36px] font-normal text-[#1E2022] leading-[1.2] max-w-[330px]">
-                  We Give Your Focus Back
+                  Discover Your Next Great Book
                 </h2>
 
                 <div className="w-28 h-[1px] bg-[#D9D6CD] my-5" aria-hidden="true" />
 
                 <p className="text-[13px] text-[#767980] leading-[1.68] max-w-[300px] mb-8">
-                  Explore any book you want to read next, get PDF &amp; EPUB editions on Telegram, and build a calm daily reading habit.
+                  Search millions of titles, organize your personal bookshelf, and request clean PDF or EPUB editions on Telegram.
                 </p>
 
                 <button
@@ -275,7 +221,7 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
                   onClick={onExploreLibrary || onGoToLogin}
                   className="group inline-flex items-center gap-4 px-7 py-3.5 bg-vibe-accent hover:bg-vibe-accent-hover text-white text-xs font-semibold rounded-[2px] shadow-[0_10px_24px_-8px_rgba(45,106,79,0.45)] transition-all duration-200 active:scale-95 cursor-pointer"
                 >
-                  <span>Explore free books</span>
+                  <span>Explore Library</span>
                   <svg
                     className="w-6 h-3 transition-transform duration-300 group-hover:translate-x-1"
                     viewBox="0 0 26 12"
@@ -326,18 +272,9 @@ export const LandingPillarsAndExperience: React.FC<LandingPillarsAndExperiencePr
             <a href="#classics-shelf" className="hover:text-[#1E2022] transition-colors">
               Classics
             </a>
-            <a href="#designed-for-focus" className="hover:text-[#1E2022] transition-colors">
-              Focus Tools
+            <a href="#features" className="hover:text-[#1E2022] transition-colors">
+              Features
             </a>
-            {onOpenTimer && (
-              <button
-                type="button"
-                onClick={onOpenTimer}
-                className="hover:text-vibe-accent transition-colors font-medium cursor-pointer"
-              >
-                Focus Timer
-              </button>
-            )}
             <button
               type="button"
               onClick={onContinueAsGuest}

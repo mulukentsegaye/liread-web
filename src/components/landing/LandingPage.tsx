@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
-import { useTimerStore } from '../../stores/timerStore';
 import { OFFLINE_CLASSICS_BOOKS, POPULAR_FREE_BOOKS } from './landingData';
 import { LandingBookItem } from './landingTypes';
 import { LandingNavbar } from './LandingNavbar';
@@ -12,7 +11,6 @@ import { BookQuickModal } from './BookQuickModal';
 
 interface LandingPageProps {
   onEnterApp: () => void;
-  onOpenTimer?: () => void;
   onGoToLogin?: () => void;
   onGuest?: () => void;
   onOpenExploreWithQuery?: (query: string) => void;
@@ -28,14 +26,12 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onEnterApp,
-  onOpenTimer,
   onGoToLogin,
   onGuest,
   onOpenExploreWithQuery,
   onOpenBookFromLanding,
 }) => {
   const { signInAsGuest, isAuthenticated } = useAuthStore();
-  const { prepareTimerForBook } = useTimerStore();
   const [selectedBook, setSelectedBook] = useState<LandingBookItem | null>(null);
 
   const handleContinueAsGuest = () => {
@@ -75,16 +71,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     handleContinueAsGuest();
   };
 
-  const handleStartTimerForBook = (book: LandingBookItem) => {
-    setSelectedBook(null);
-    prepareTimerForBook(book.title, book.author, book.coverSrc);
-    if (onOpenTimer) {
-      onOpenTimer();
-    } else {
-      handleContinueAsGuest();
-    }
-  };
-
   return (
     <div
       data-theme="light"
@@ -94,7 +80,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <LandingNavbar
         onGoToLogin={onGoToLogin}
         onContinueAsGuest={handleContinueAsGuest}
-        onOpenTimer={onOpenTimer}
       />
 
       {/* Main Content Flow Matching Editorial Architecture */}
@@ -127,12 +112,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onSelectBook={setSelectedBook}
         />
 
-        {/* 7 & 8. 3-Card Focus Carousel, 50/50 Monochrome Reader + Cream CTA, Editorial Footer */}
+        {/* 7 & 8. 3-Card Features Row, 50/50 Monochrome Reader + Cream CTA, Editorial Footer */}
         <LandingPillarsAndExperience
           onGoToLogin={onGoToLogin}
           onContinueAsGuest={handleContinueAsGuest}
           onExploreLibrary={() => handleExploreSearch('')}
-          onOpenTimer={onOpenTimer}
         />
       </main>
 
@@ -141,7 +125,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         book={selectedBook}
         onClose={() => setSelectedBook(null)}
         onOpenInLiread={handleOpenInLiread}
-        onStartTimerForBook={handleStartTimerForBook}
       />
     </div>
   );

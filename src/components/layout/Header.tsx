@@ -4,7 +4,7 @@ import {
   Search,
   Bell,
   BookOpen,
-  Flame,
+  UserPlus,
   X,
   Loader2,
   ChevronRight,
@@ -17,7 +17,6 @@ import {
   Menu,
   Sun,
   Moon,
-  SlidersHorizontal,
   Settings,
   HelpCircle,
   LogOut,
@@ -53,10 +52,7 @@ interface HeaderProps {
   onGoToLogin?: () => void;
   onViewProfile?: () => void;
   onViewSanctuary?: () => void;
-  onViewAnalytics?: () => void;
-  onAdjustGoal?: () => void;
   onSignOut?: () => void;
-  onSelectBookForTimer?: (title: string, author: string, cover?: string) => void;
   onShareBook?: (book: { title: string; author: string; coverImageUrl?: string }) => void;
   onViewBookDetails?: (book: SuggestedBook) => void;
   isSidebarCollapsed?: boolean;
@@ -71,18 +67,14 @@ export const Header: React.FC<HeaderProps> = ({
   onGoHome,
   onGoToLogin,
   onViewProfile,
-  onViewSanctuary,
-  onViewAnalytics,
-  onAdjustGoal,
   onSignOut,
-  onSelectBookForTimer,
   onViewBookDetails,
   isSidebarCollapsed = true,
   onToggleSidebar,
   selectedCategory = 'All',
   onSelectCategory,
 }) => {
-  const { user, todayMinutesRead, isAuthenticated, isGuest, signOut, openAuthModal } = useAuthStore();
+  const { user, isAuthenticated, isGuest, signOut, openAuthModal } = useAuthStore();
   const { openInfoModal } = useNoticeStore();
   const { isDark, setTheme } = useTheme();
 
@@ -445,18 +437,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowDropdown(false);
-                      onSelectBookForTimer?.(book.title, book.author, book.coverImageUrl);
-                    }}
-                    className="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full border border-vibe-border/80 bg-vibe-card hover:bg-[#F5F2EA] dark:hover:bg-vibe-card-hover text-vibe-ink text-[11px] font-medium transition-colors cursor-pointer"
-                    title={`Start reading timer for "${book.title}"`}
-                  >
-                    <span>Read</span>
-                  </button>
                   <div className="pr-1 text-vibe-ink-muted group-hover:text-vibe-accent transition-colors">
                     <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -508,15 +488,6 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
-  const handleMobileStreakClick = () => {
-    setMobileMenuOpen(false);
-    if (FEATURE_FLAGS.ENABLE_COMMUNITY_UI) {
-      (onViewSanctuary || onViewProfile)?.();
-    } else {
-      (onViewAnalytics || onViewProfile)?.();
-    }
-  };
-
   const handleMobileAuthAction = async () => {
     setMobileMenuOpen(false);
     if (isAuthenticated && !isGuest) {
@@ -530,9 +501,6 @@ export const Header: React.FC<HeaderProps> = ({
       openAuthModal('signin');
     }
   };
-
-  const dailyGoalMinutes = user?.dailyGoalMinutes || 60;
-  const currentStreak = user?.currentStreak ?? 0;
 
   return (
     <header className="relative flex-shrink-0 z-40 w-full bg-vibe-bg pt-[env(safe-area-inset-top)] transition-colors duration-300">
@@ -721,9 +689,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <div className="p-3 rounded-[14px] bg-vibe-card-subtle border border-vibe-border/60">
                       <p className="font-medium text-vibe-ink">Welcome to Liread</p>
                       <p className="text-vibe-ink-muted text-[11px] mt-0.5 leading-relaxed">
-                        {FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                          ? 'Start your reading timer today to log your first streak session and join the Consistent Circle.'
-                          : 'Start your focus timer or explore any book to add it to your reading shelf.'}
+                        Explore any book, read quick summaries, and add favorites to your personal bookshelf.
                       </p>
                     </div>
                   </div>
@@ -732,25 +698,19 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Desktop-only Primary Right Pill (Streak / Sign Up — lives inside mobile menu on phones) */}
-          <button
-            type="button"
-            onClick={
-              isGuest && onGoToLogin
-                ? onGoToLogin
-                : FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                ? onViewSanctuary || onViewProfile
-                : onViewAnalytics || onViewProfile
-            }
-            aria-label={isGuest ? 'Sign in or create free account' : `Current streak: ${currentStreak} days`}
-            className="hidden md:inline-flex h-11 px-5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-            title={isGuest ? 'Create free account to sync shelves' : 'View reading streak & analytics'}
-          >
-            <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
-            <span className="tabular-nums">
-              {isGuest ? 'Sign Up Free' : `${currentStreak}d Streak`}
-            </span>
-          </button>
+          {/* Desktop-only Primary Right Pill (Guests only) */}
+          {isGuest && (
+            <button
+              type="button"
+              onClick={onGoToLogin ?? (() => openAuthModal('signup'))}
+              aria-label="Sign in or create free account"
+              className="hidden md:inline-flex h-11 px-5 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              title="Create a free account to save books to your shelf"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Sign Up Free</span>
+            </button>
+          )}
 
           {/* Mobile Profile Avatar (Direct 1-tap access to profile) */}
           <button
@@ -913,7 +873,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <ChevronRight className="w-4 h-4 text-vibe-ink-muted flex-shrink-0" />
                 </button>
 
-                {isGuest ? (
+                {isGuest && (
                   <button
                     type="button"
                     onClick={() => {
@@ -926,50 +886,9 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className="w-full h-10 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover text-white dark:text-[#064E3B] text-xs font-medium inline-flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B]" />
+                    <UserPlus className="w-3.5 h-3.5" />
                     <span>Sign Up Free</span>
                   </button>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={handleMobileStreakClick}
-                      className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-vibe-accent text-white dark:bg-vibe-accent dark:text-[#064E3B] text-left active:scale-[0.98] transition-all cursor-pointer"
-                    >
-                      <Flame className="w-3.5 h-3.5 fill-current text-amber-400 dark:text-[#064E3B] flex-shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tabular-nums leading-tight truncate">
-                          {currentStreak}d Streak
-                        </p>
-                        <p className="text-[10px] opacity-75 leading-tight truncate">
-                          View stats
-                        </p>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        if (onAdjustGoal) {
-                          onAdjustGoal();
-                        } else {
-                          (onViewAnalytics || onViewProfile)?.();
-                        }
-                      }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-vibe-card-subtle hover:bg-vibe-card-hover text-vibe-ink text-left border border-vibe-border/60 active:scale-[0.98] transition-all cursor-pointer"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-vibe-accent flex-shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tabular-nums leading-tight truncate">
-                          {todayMinutesRead}/{dailyGoalMinutes}m
-                        </p>
-                        <p className="text-[10px] text-vibe-ink-muted leading-tight truncate">
-                          Daily goal
-                        </p>
-                      </div>
-                    </button>
-                  </div>
                 )}
               </div>
 
@@ -1034,28 +953,9 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="mx-2 mb-1.5 p-3 rounded-[14px] bg-vibe-card-subtle border border-vibe-border/60 text-xs">
                     <p className="font-medium text-vibe-ink">Welcome to Liread</p>
                     <p className="text-vibe-ink-muted text-[11px] mt-0.5 leading-relaxed">
-                      {FEATURE_FLAGS.ENABLE_COMMUNITY_UI
-                        ? 'Start your reading timer today to log your first streak session and join the Consistent Circle.'
-                        : 'Start your focus timer or explore any book to add it to your reading shelf.'}
+                      Explore any book, read quick summaries, and add favorites to your personal bookshelf.
                     </p>
                   </div>
-                )}
-
-                {isGuest && onAdjustGoal && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onAdjustGoal();
-                    }}
-                    className="w-full h-11 px-3 rounded-[14px] flex items-center justify-between text-[13px] font-medium text-vibe-ink hover:bg-vibe-card-subtle transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <SlidersHorizontal className="w-4 h-4 text-vibe-ink-secondary" strokeWidth={1.8} />
-                      <span>Daily Reading Goal</span>
-                    </span>
-                    <span className="font-sans tabular-nums font-medium text-[11px] text-vibe-ink-muted">{dailyGoalMinutes}m</span>
-                  </button>
                 )}
 
                 <button
