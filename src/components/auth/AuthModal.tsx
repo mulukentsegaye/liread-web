@@ -17,6 +17,7 @@ import { useNoticeStore } from '../../stores/noticeStore';
 import { useFeedStore } from '../../stores/feedStore';
 import { describeAuthError } from '../../lib/authErrors';
 import { emailValidationService, EmailTypoSuggestion } from '../../services/emailValidationService';
+import { GoogleIcon } from './GoogleIcon';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -31,6 +32,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 }) => {
   const { 
     signIn, 
+    signInWithGoogle,
     signUp, 
     isLoading,
     resendConfirmationEmail,
@@ -47,6 +49,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [fullName, setFullName] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [isSendingReset, setIsSendingReset] = useState(false);
   const [resetSent, setResetSent] = useState(false);
@@ -125,6 +128,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       showToast({ type: 'error', title: 'Unable to Send Link', message: msg });
     } finally {
       setIsSendingReset(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setStatusMessage(null);
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+    } catch (err: any) {
+      const msg = describeAuthError(err);
+      setStatusMessage({ type: 'error', text: msg });
+      showToast({ type: 'error', title: 'Google Sign-In Notice', message: msg });
+      setGoogleLoading(false);
     }
   };
 
@@ -318,11 +334,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || googleLoading}
                 className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
-                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />}
+                {isLoading && !googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />}
                 <span>Sign In to Liread</span>
+              </button>
+
+              <div className="flex items-center gap-3 py-0.5">
+                <div className="flex-1 h-px bg-vibe-border" />
+                <span className="text-[11px] text-vibe-ink-muted">or</span>
+                <div className="flex-1 h-px bg-vibe-border" />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={isLoading || googleLoading}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-full bg-vibe-card hover:bg-vibe-card-subtle border border-vibe-border text-vibe-ink text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {googleLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-vibe-ink-muted" />
+                ) : (
+                  <GoogleIcon className="w-4 h-4 shrink-0" />
+                )}
+                <span>Continue with Google</span>
               </button>
 
               <div className="pt-2 text-center text-xs text-vibe-ink-muted">
@@ -519,11 +555,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || googleLoading}
                 className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-vibe-accent hover:bg-vibe-accent-hover dark:bg-vibe-accent dark:hover:bg-vibe-accent-hover dark:text-[#064E3B] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
               >
-                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />}
+                {isLoading && !googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4 text-amber-300 dark:text-[#064E3B]" />}
                 <span>Create Free Account</span>
+              </button>
+
+              <div className="flex items-center gap-3 py-0.5">
+                <div className="flex-1 h-px bg-vibe-border" />
+                <span className="text-[11px] text-vibe-ink-muted">or</span>
+                <div className="flex-1 h-px bg-vibe-border" />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={isLoading || googleLoading}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-full bg-vibe-card hover:bg-vibe-card-subtle border border-vibe-border text-vibe-ink text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {googleLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-vibe-ink-muted" />
+                ) : (
+                  <GoogleIcon className="w-4 h-4 shrink-0" />
+                )}
+                <span>Continue with Google</span>
               </button>
 
               <div className="pt-2 text-center text-xs text-vibe-ink-muted">

@@ -17,6 +17,7 @@ import { useNoticeStore } from '../../stores/noticeStore';
 import { useFeedStore } from '../../stores/feedStore';
 import { describeAuthError } from '../../lib/authErrors';
 import { emailValidationService, EmailTypoSuggestion } from '../../services/emailValidationService';
+import { GoogleIcon } from './GoogleIcon';
 import authSanctuaryBg from '../../assets/images/auth-sanctuary-bg.jpg';
 
 interface LoginPageProps {
@@ -33,6 +34,7 @@ const CREAM_INPUT_WRAPPER =
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoBack, onGuest }) => {
   const {
     signIn,
+    signInWithGoogle,
     signUp,
     signInAsGuest,
     pendingConfirmationEmail,
@@ -53,6 +55,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoBack, onGue
 
   // Status feedback
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [typoSuggestion, setTypoSuggestion] = useState<EmailTypoSuggestion | null>(null);
   const [isResending, setIsResending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -178,6 +181,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoBack, onGue
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+    } catch (err: any) {
+      const msg = describeAuthError(err);
+      setErrorMsg(msg);
+      showToast({
+        type: 'error',
+        title: 'Google Sign-In Notice',
+        message: msg,
+      });
+      setGoogleLoading(false);
     }
   };
 
@@ -651,6 +672,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onGoBack, onGue
                 <span className="text-[11.5px] text-[#8D8277]">or</span>
                 <div className="flex-1 h-px bg-[#E6D9CC]" />
               </div>
+
+              {/* Google OAuth Button */}
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={loading || googleLoading}
+                className="w-full h-[46px] rounded-[11px] bg-white hover:bg-[#FAF6F1] text-[#1C1917] text-[13px] font-medium shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] border border-[#EFE4D8] active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer"
+              >
+                {googleLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#574E45]" />
+                ) : (
+                  <GoogleIcon className="w-4 h-4 shrink-0" />
+                )}
+                <span>Continue with Google</span>
+              </button>
 
               {/* Pure White Secondary Elevated Button */}
               <button

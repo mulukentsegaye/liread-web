@@ -85,6 +85,15 @@ export const describeAuthError = (error: unknown): string => {
     return 'That email address could not be validated. Please use a valid address.';
   }
 
+  // 10. OAuth / Google sign-in errors
+  if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
+    return 'Google sign-in is not enabled yet. Please use email and password for now.';
+  }
+
+  if (lower.includes('access_denied') || lower.includes('popup closed') || lower.includes('cancelled')) {
+    return 'Google sign-in was cancelled. Please try again whenever you are ready.';
+  }
+
   // Final safety check: never leak internal rate limits, quotas, or infrastructure messages to the reader
   if (lower.includes('limit') || lower.includes('rate') || lower.includes('quota') || lower.includes('throttle')) {
     return 'Unable to access this service right now. Please try again later.';

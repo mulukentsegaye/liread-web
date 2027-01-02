@@ -21,6 +21,7 @@ import { WifiOff, X } from 'lucide-react';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useAuthStore } from './stores/authStore';
 import { useFeedStore } from './stores/feedStore';
+import { useNoticeStore } from './stores/noticeStore';
 import { useTheme } from './context/ThemeContext';
 import { authService } from './services/authService';
 import { BookDetailsData } from './types';
@@ -197,7 +198,7 @@ export const App: React.FC = () => {
     };
   }, [currentView, theme]);
 
-  // Boot: handle the Supabase email-confirmation callback, then initialise auth.
+  // Boot: handle Supabase email-confirmation and OAuth (Google) callbacks, then initialise auth.
   // PKCE confirmation links arrive as ?token_hash=...&type=signup, which the
   // SDK's detectSessionInUrl does NOT process on its own.
   useEffect(() => {
@@ -207,6 +208,25 @@ export const App: React.FC = () => {
       const params = new URLSearchParams(window.location.search);
       const tokenHash = params.get('token_hash') || params.get('token');
       const type = params.get('type') || 'signup';
+      const oauthCode = params.get('code');
+      const hash = window.location.hash || '';
+      const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+      const oauthError = params.get('error_description') || params.get('error') || hashParams.get('error_description') || hashParams.get('error');
+      const isOAuthReturn = Boolean(oauthCode || hash.includes('access_token=') || hash.includes('refresh_token='));
+
+      if (oauthError) {
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('error');
+        clean.searchParams.delete('error_code');
+        clean.searchParams.delete('error_description');
+        clean.hash = '';
+        window.history.replaceState({}, '', clean.toString());
+        useNoticeStore.getState().showToast({
+          type: 'error',
+          title: 'Sign In Notice',
+          message: 'Google sign-in was cancelled or could not be completed. Please try again.',
+        });
+      }
 
       if (tokenHash) {
         try {
@@ -225,7 +245,6 @@ export const App: React.FC = () => {
       }
 
       // Check URL hash for recovery or reset-password
-      const hash = window.location.hash || '';
       if (hash.includes('type=recovery') || hash.includes('reset-password')) {
         openResetPasswordModal();
       }
@@ -233,7 +252,20 @@ export const App: React.FC = () => {
       if (cancelled) return;
       await initAuth();
 
-      if (!cancelled && tokenHash && type !== 'recovery') {
+      if (!cancelled && isOAuthReturn) {
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('code');
+        clean.searchParams.delete('state');
+        const { isAuthenticated, isGuest } = useAuthStore.getState();
+        if (isAuthenticated && !isGuest) {
+          clean.hash = '#app';
+          window.history.replaceState({}, '', clean.toString());
+          navigateWithTransition('app');
+        } else {
+          clean.hash = '';
+          window.history.replaceState({}, '', clean.toString());
+        }
+      } else if (!cancelled && tokenHash && type !== 'recovery') {
         const { isAuthenticated } = useAuthStore.getState();
         if (isAuthenticated) navigateWithTransition('app');
       }

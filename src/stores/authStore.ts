@@ -27,6 +27,7 @@ interface AuthStore {
   closeResetPasswordModal: () => void;
   initAuth: () => Promise<void>;
   signIn: (email: string, pass: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signUp: (email: string, pass: string, username: string, fullName: string) => Promise<void>;
   signInAsGuest: () => void;
   signOut: () => Promise<void>;
@@ -59,9 +60,16 @@ export const useAuthStore = create<AuthStore>()(
       closeResetPasswordModal: () => set({ isResetPasswordOpen: false }),
 
       initAuth: async () => {
-        // If already in guest mode from persisted storage, keep it
+        // Detect OAuth redirect callbacks so returning Google users always replace any persisted guest state
+        const hasOAuthCallback =
+          typeof window !== 'undefined' &&
+          (window.location.search.includes('code=') ||
+            window.location.hash.includes('access_token=') ||
+            window.location.hash.includes('refresh_token='));
+
+        // If already in guest mode from persisted storage (and not returning from OAuth), keep it
         const { isGuest, user: persistedUser } = get();
-        if (isGuest && persistedUser) {
+        if (isGuest && persistedUser && !hasOAuthCallback) {
           set({ authReady: true });
           return;
         }
@@ -92,6 +100,9 @@ export const useAuthStore = create<AuthStore>()(
             } else {
               set({ isAuthenticated: true, isGuest: false, authReady: true });
             }
+          } else if (isGuest && persistedUser) {
+            // OAuth didn't establish a session (e.g. cancelled); keep existing guest session intact
+            set({ authReady: true });
           } else {
             // No session and not guest -> unauthenticated
             set({ isAuthenticated: false, isGuest: false, user: null, authReady: true });
@@ -132,6 +143,16 @@ export const useAuthStore = create<AuthStore>()(
           set({ authReady: true });
         } finally {
           set({ isLoading: false });
+        }
+      },
+
+      signInWithGoogle: async () => {
+        set({ isLoading: true });
+        try {
+          await authService.signInWithGoogle();
+        } catch (err) {
+          set({ isLoading: false });
+          throw err;
         }
       },
 

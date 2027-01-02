@@ -104,6 +104,24 @@ export const authService = {
   },
 
   /**
+   * Sign in or create an account via Google OAuth using Supabase Auth.
+   */
+  async signInWithGoogle() {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: getAppOrigin(),
+        queryParams: {
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error) throw error;
+    return data;
+  },
+
+  /**
    * Send a password reset email to a user with a secure recovery link.
    */
   async resetPasswordForEmail(email: string) {
@@ -251,17 +269,24 @@ export const authService = {
     const existing = await this.getUserProfile(user.id);
     if (existing) return existing;
 
-    // 2. Prepare profile metadata
+    // 2. Prepare profile metadata (supports email signup and OAuth providers like Google)
     const rawUsername = (user.user_metadata?.username as string) || `reader_${user.id.slice(0, 8)}`;
     const cleanUsername = rawUsername.toLowerCase().replace(/^@/, '').trim() || `reader_${user.id.slice(0, 8)}`;
-    const fullName = (user.user_metadata?.full_name as string) || (user.email ? user.email.split('@')[0] : 'Avid Reader');
+    const fullName =
+      (user.user_metadata?.full_name as string) ||
+      (user.user_metadata?.name as string) ||
+      (user.email ? user.email.split('@')[0] : 'Avid Reader');
+    const avatarUrl =
+      (user.user_metadata?.avatar_url as string) ||
+      (user.user_metadata?.picture as string) ||
+      DEFAULT_USER_AVATAR;
 
     try {
       const { error: insertError } = await supabase.from('profiles').insert({
         id: user.id,
         username: cleanUsername,
         full_name: fullName,
-        avatar_url: DEFAULT_USER_AVATAR,
+        avatar_url: avatarUrl,
         daily_goal_minutes: 60,
         rank_tier: 'Novice Reader',
       });
@@ -273,7 +298,7 @@ export const authService = {
             id: user.id,
             username: `${cleanUsername}_${user.id.slice(0, 4)}`,
             full_name: fullName,
-            avatar_url: DEFAULT_USER_AVATAR,
+            avatar_url: avatarUrl,
             daily_goal_minutes: 60,
             rank_tier: 'Novice Reader',
           });
